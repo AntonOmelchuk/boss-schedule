@@ -8,6 +8,7 @@ import {
   YAxis,
 } from "recharts";
 
+import logoImg from "../../assets/logo.png";
 import {
   MEMBER_COLORS,
   MEMBERS_MAP,
@@ -74,13 +75,23 @@ export const CustomizedBarWithAvatar = (props) => {
         />
       )}
 
-      {avatarUrl && (
+      {avatarUrl ? (
         <image
           x={cx - avatarSize / 2}
           y={cy > 0 ? cy : 0}
           width={avatarSize}
           height={avatarSize}
           href={avatarUrl}
+          clipPath="circle(50% at 50% 50%)"
+          className="object-cover z-10"
+        />
+      ) : (
+        <image
+          x={cx - avatarSize / 2}
+          y={cy > 0 ? cy : 0}
+          width={avatarSize}
+          height={avatarSize}
+          href={logoImg}
           clipPath="circle(50% at 50% 50%)"
           className="object-cover z-10"
         />
