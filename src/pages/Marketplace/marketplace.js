@@ -4,6 +4,8 @@ import { LOOT_CATEGORIES, LOOT_PRESETS } from "../../constants/lootItems";
 export const LISTING_TYPES = { SELL: "sell", BUY: "buy", TRADE: "trade" };
 export const PRICE_MODES = { FIXED: "fixed", NEGOTIABLE: "negotiable" };
 export const CURRENCIES = { ADENA: "Adena", GB: "GB" };
+export const ADENA_PER_KK = 1_000_000;
+export const MAX_KK_FRACTION_DIGITS = 6;
 export const ADENA_PER_GB = 500_000_000;
 export const LISTING_SORT = { NEWEST: "newest", PRICE_ASC: "priceAsc", PRICE_DESC: "priceDesc" };
 export const ITEM_CATEGORIES = {
@@ -22,7 +24,7 @@ export const LIMITS = {
   contact: 64,
   description: 800,
   tradeTerms: 500,
-  minAdena: 1_000_000,
+  minAdena: ADENA_PER_KK,
   maxAdena: 2_000_000_000,
 };
 
@@ -148,6 +150,8 @@ export function newItem(item = {}) {
 }
 
 export function createListingDraft(listing, user) {
+  const price = listing?.price;
+  const amount = price?.currency === CURRENCIES.ADENA ? price.amount / ADENA_PER_KK : price?.amount;
   return {
     type: listing?.type || LISTING_TYPES.SELL,
     items: listing ? Object.values(listing.items).map(newItem) : [newItem()],
@@ -162,15 +166,22 @@ export function createListingDraft(listing, user) {
     },
     description: listing?.description || "",
     tradeTerms: listing?.tradeTerms || "",
-    priceMode: listing?.price?.mode || PRICE_MODES.NEGOTIABLE,
-    amount: String(listing?.price?.amount ?? ""),
-    currency: listing?.price?.currency || CURRENCIES.ADENA,
+    priceMode: price?.mode || PRICE_MODES.NEGOTIABLE,
+    amount: String(price?.amount == null ? "" : amount),
+    currency: price?.currency || CURRENCIES.ADENA,
   };
 }
 
 function parseWholeNumber(value) {
   const digits = String(value).replace(/\s/gu, "");
   return /^\d+$/.test(digits) ? Number(digits) : NaN;
+}
+
+function parseAdenaKK(value) {
+  const match = /^(\d+)(?:[.,](\d+))?(?:\s*(?:kk|кк))?$/iu.exec(value.trim());
+  if (!match || match[2]?.length > MAX_KK_FRACTION_DIGITS) return NaN;
+  const [, millions, fraction = ""] = match;
+  return Number(millions) * ADENA_PER_KK + Number(fraction.padEnd(MAX_KK_FRACTION_DIGITS, "0"));
 }
 
 export function prepareListing(draft) {
@@ -214,8 +225,8 @@ export function prepareListing(draft) {
   };
 
   if (!isTrade && draft.priceMode === PRICE_MODES.FIXED) {
-    const amount = parseWholeNumber(draft.amount);
     const isAdena = draft.currency === CURRENCIES.ADENA;
+    const amount = isAdena ? parseAdenaKK(draft.amount) : parseWholeNumber(draft.amount);
     const min = isAdena ? LIMITS.minAdena : 1;
     if (!Number.isSafeInteger(amount) || amount < min || (isAdena && amount > LIMITS.maxAdena)) {
       return { error: isAdena ? "invalidAdena" : "invalidGb" };

@@ -17,11 +17,14 @@ import toast from "react-hot-toast";
 
 import { getContactLink } from "../contactLinks";
 import {
+  ADENA_PER_KK,
+  CURRENCIES,
   findCatalogItem,
   getItemCategory,
   getPublicationTime,
   ITEM_CATEGORIES,
   LISTING_TYPES,
+  MAX_KK_FRACTION_DIGITS,
   PRICE_MODES,
 } from "../marketplace";
 
@@ -89,13 +92,17 @@ export default function ListingCard({
   const TypeIcon = typeIcons[listing.type];
   const isTrade = listing.type === LISTING_TYPES.TRADE;
   const fixedPrice = listing.price?.mode === PRICE_MODES.FIXED;
+  const isAdena = listing.price?.currency === CURRENCIES.ADENA;
   const items = Object.values(listing.items);
   const categories = new Set(items.map(getItemCategory));
   const category = categories.size === 1 ? getItemCategory(items[0]) : ITEM_CATEGORIES.OTHER;
   const publicationDate = new Date(getPublicationTime(listing));
   const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" })
     .format(publicationDate);
-  const amount = fixedPrice ? new Intl.NumberFormat(locale).format(listing.price.amount) : "";
+  const priceFormatter = new Intl.NumberFormat(
+    locale, isAdena ? { useGrouping: false, maximumFractionDigits: MAX_KK_FRACTION_DIGITS } : undefined,
+  );
+  const amount = fixedPrice ? priceFormatter.format(listing.price.amount / (isAdena ? ADENA_PER_KK : 1)) : "";
   const dealLabel = isTrade ? labels.tradeTerms : listing.type === LISTING_TYPES.BUY ? labels.budget : labels.price;
 
   return (
@@ -162,7 +169,12 @@ export default function ListingCard({
         ) : (
           <p className="text-lg font-extrabold text-slate-100">
             {fixedPrice
-              ? <>{amount} <span className="text-sm text-amber-300">{listing.price.currency}</span></>
+              ? (
+                <>
+                  {amount}{isAdena ? "KK" : ""}{" "}
+                  <span className="text-sm text-amber-300">{listing.price.currency}</span>
+                </>
+              )
               : labels.negotiable}
           </p>
         )}

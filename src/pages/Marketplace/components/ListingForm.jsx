@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import {
   createListingDraft,
@@ -19,6 +19,8 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const isTrade = draft.type === LISTING_TYPES.TRADE;
+  const isAdena = draft.currency === CURRENCIES.ADENA;
+  const adenaHintId = useId();
 
   function change(field, value) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -137,14 +139,15 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
                   ))}
                 </div>
                 {draft.priceMode === PRICE_MODES.FIXED && (
-                  <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_8.75rem] gap-2">
                     <input
                       aria-label={draft.type === LISTING_TYPES.BUY ? labels.budget : labels.price}
                       className="market-input"
-                      inputMode="numeric"
+                      aria-describedby={isAdena ? adenaHintId : undefined}
+                      inputMode={isAdena ? "decimal" : "numeric"}
                       maxLength={24}
                       required
-                      placeholder={draft.currency === CURRENCIES.ADENA ? "100 000 000" : "10"}
+                      placeholder={isAdena ? "40" : "10"}
                       value={draft.amount}
                       onChange={(event) => change("amount", event.target.value)}
                     />
@@ -154,8 +157,12 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
                       value={draft.currency}
                       onChange={(event) => change("currency", event.target.value)}
                     >
-                      {Object.values(CURRENCIES).map((value) => <option key={value}>{value}</option>)}
+                      <option value={CURRENCIES.ADENA}>{labels.adenaKK}</option>
+                      <option value={CURRENCIES.GB}>{CURRENCIES.GB}</option>
                     </select>
+                    {isAdena && (
+                      <p id={adenaHintId} className="col-span-2 text-xs text-slate-400">{labels.adenaKKHint}</p>
+                    )}
                   </div>
                 )}
               </fieldset>
