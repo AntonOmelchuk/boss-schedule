@@ -1,5 +1,7 @@
 export const marketplaceUa = {
   title: "Маркетплейс",
+  beta: "Бета",
+  betaNotice: "Ми тестуємо маркетплейс. Можливі помилки та зміни.",
   subtitle: "Продаж, купівля та обмін предметами Lineage 2",
   create: "Додати оголошення",
   edit: "Редагувати оголошення",
@@ -69,6 +71,8 @@ export const marketplaceUa = {
 
 export const marketplaceEn = {
   title: "Marketplace",
+  beta: "Beta",
+  betaNotice: "We’re testing the marketplace. You may encounter bugs or changes.",
   subtitle: "Sell, buy, and trade Lineage 2 items",
   create: "New listing",
   edit: "Edit listing",

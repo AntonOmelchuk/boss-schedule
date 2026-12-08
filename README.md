@@ -30,6 +30,7 @@
    - Multi-language support (English & Ukrainian).
    - **Smart Alerts Cleanup:** Epic boss alerts automatically delete from Firebase once triggered (one-time dynamic events), while daily recurring PvP alerts persist in the database for upcoming days.
 4. **PWA Support:** Full Progressive Web App capability for Android and iOS with native-like push notifications.
+5. **Marketplace (Beta):** Browse listings and buy, sell, or trade items. Publish through Discord or as a guest.
 
 ---
 
@@ -119,19 +120,3 @@ npm run dev
 ### 🤝 License & Author
 
 Developed for alliance and clan event management by Anton Omelchuk.
-
-### Marketplace Firebase setup
-
-1. Deploy the frontend AFK Proof update and the matching backend update before changing database access.
-   The updated frontend reads only public check fields, and the backend verifies Discord identity and proof codes.
-2. In **Realtime Database → Rules**, apply the reviewed full rules for your project.
-   [firebase/marketplace.rules.json](firebase/marketplace.rules.json) contains only the Marketplace subtree.
-   Keep public reads scoped to the paths the site needs, and check the existing root and authenticated grants.
-   A broader write rule can grant access independently of a Marketplace owner rule.
-3. Enable **Anonymous** under **Authentication → Sign-in method** after the rules are published.
-   Guest accounts must stay available while their listings are active. If you use Identity Platform,
-   keep automatic deletion of anonymous accounts disabled.
-
-Listings and their contact details are public. A Discord login uses the existing Firebase identity.
-Guest management uses a separate anonymous Firebase session bound to the current browser profile
-and site origin.

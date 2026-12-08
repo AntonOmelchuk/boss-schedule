@@ -92,9 +92,16 @@ export default function MarketplacePage() {
             bg-amber-400/10 text-amber-300 sm:size-15">
             <Store size={25} aria-hidden="true" />
           </span>
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-50 sm:text-4xl">{labels.title}</h1>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h1 className="text-2xl font-black tracking-tight text-slate-50 sm:text-4xl">{labels.title}</h1>
+              <span className="rounded-md border border-amber-400/35 bg-amber-400/10 px-2 py-0.5
+                text-xs font-bold text-amber-200">
+                {labels.beta}
+              </span>
+            </div>
             <p className="mt-1 text-sm text-slate-300">{labels.subtitle}</p>
+            <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
           </div>
         </div>
         <button
