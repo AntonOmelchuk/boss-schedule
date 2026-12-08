@@ -24,14 +24,23 @@ export const useAuthSync = () => {
     if (!user?.discord_id) return;
 
     const userRef = ref(db, `users/${user.discord_id}`);
+    let unsubscribeDb;
 
-    const unsubscribeDb = onValue(userRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        updateProfile(data);
-      }
+    const unsubscribeAuth = onAuthStateChanged(getAuth(), (firebaseUser) => {
+      unsubscribeDb?.();
+      if (firebaseUser?.uid !== user.discord_id || firebaseUser.isAnonymous) return;
+
+      unsubscribeDb = onValue(userRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          updateProfile(data);
+        }
+      }, (error) => console.error("Could not sync the signed-in user's profile:", error));
     });
 
-    return () => unsubscribeDb();
+    return () => {
+      unsubscribeAuth();
+      unsubscribeDb?.();
+    };
   }, [user?.discord_id, updateProfile]);
 };

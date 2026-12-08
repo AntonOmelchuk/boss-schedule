@@ -1,3 +1,4 @@
+import { getAuth } from "firebase/auth";
 import { useActionState, useEffect, useState } from "react";
 
 import UserIdentityForm from "../../../components/FormControls/UserIdentityForm";
@@ -13,7 +14,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuthStore();
 
-  const { id, event_name, expires_at, secret_code, duration_seconds } =
+  const { id, event_name, expires_at, requires_code, duration_seconds } =
     activeCheck || {};
 
   const [selectedCp, setSelectedCp] = useState(user?.cp_name || "");
@@ -85,21 +86,20 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
       return { error: t.afkChecker.fillAllFieldsError, success: false };
     }
 
-    if (secret_code && inputCode.trim() !== String(secret_code).trim()) {
-      return { error: t.afkChecker.invalidSecretCode, success: false };
-    }
-
     try {
+      const currentUser = getAuth().currentUser;
+      const idToken = currentUser && !currentUser.isAnonymous ? await currentUser.getIdToken() : null;
       const response = await fetch(`${API_BASE_URL}/api/proof/submit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
         },
         body: JSON.stringify({
           cp_name: selectedCp,
           char_name: selectedChar,
           discord_id: user?.discord_id || null,
-          secret_code: secret_code ? inputCode.trim() : null,
+          secret_code: inputCode.trim() || null,
           device_info: {
             userAgent: navigator.userAgent,
             language: navigator.language,
@@ -263,7 +263,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
       )}
 
       {/* Secret Code Input */}
-      {secret_code && (
+      {requires_code !== false && (
         <div>
           <label className="block text-xs font-bold text-slate-300 mb-1.5">
             🔑 {t.afkChecker?.secretCodeLabel}
@@ -277,7 +277,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-amber-400
               font-mono font-bold focus:outline-none focus:border-amber-500 transition disabled:opacity-50 text-center
               tracking-widest text-sm"
-            required
+            required={requires_code === true}
           />
         </div>
       )}
