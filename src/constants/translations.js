@@ -1,8 +1,11 @@
 /* eslint-disable max-len */
+import { marketplaceEn, marketplaceUa } from "../pages/Marketplace/translations";
 import { LANGUAGES } from "./general";
 
 export default {
   [LANGUAGES.UA]: {
+    navMarketplace: marketplaceUa.title,
+    marketplace: marketplaceUa,
     title: "The 3rd Side",
     subtitle: "Оновлюється в реальному часі",
     nearestEvent: "Найближча подія",
@@ -763,6 +766,8 @@ export default {
     },
   },
   [LANGUAGES.EN]: {
+    navMarketplace: marketplaceEn.title,
+    marketplace: marketplaceEn,
     title: "The 3rd Side",
     subtitle: "Updated in real-time",
     nearestEvent: "Nearest Event",

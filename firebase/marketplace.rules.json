@@ -1,0 +1,75 @@
+{
+  "rules": {
+    "marketplaceListings": {
+      ".read": true,
+      "$listingId": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider == 'anonymous' || auth.token.discord_id == auth.uid) && ((!data.exists() && newData.child('ownerUid').val() == auth.uid) || (data.exists() && data.child('ownerUid').val() == auth.uid && (!newData.exists() || newData.child('ownerUid').val() == auth.uid)))",
+        ".validate": "newData.hasChildren(['ownerUid', 'type', 'items', 'contacts', 'createdAt', 'updatedAt']) && newData.child('updatedAt').val() == now && (data.exists() ? newData.child('createdAt').val() == data.child('createdAt').val() : newData.child('createdAt').val() == now) && (newData.child('type').val() == 'trade' ? !newData.child('price').exists() : newData.child('price').exists() && !newData.child('tradeTerms').exists())",
+        "ownerUid": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+        },
+        "type": {
+          ".validate": "newData.isString() && (newData.val() == 'sell' || newData.val() == 'buy' || newData.val() == 'trade')"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('createdAt').val()"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length <= 800"
+        },
+        "tradeTerms": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "contacts": {
+          ".validate": "newData.hasChild('game') || newData.hasChild('discord') || newData.hasChild('telegram')",
+          "game": {
+            ".validate": "newData.isString() && newData.val().length <= 64 && newData.val().matches(/.*[^ ].*/)"
+          },
+          "discord": {
+            ".validate": "newData.isString() && newData.val().length <= 64 && newData.val().matches(/.*[^ ].*/)"
+          },
+          "telegram": {
+            ".validate": "newData.isString() && newData.val().length <= 64 && newData.val().matches(/.*[^ ].*/)"
+          },
+          "$other": { ".validate": false }
+        },
+        "items": {
+          ".validate": "newData.hasChild('0')",
+          "$position": {
+            ".validate": "$position.matches(/^[0-9]$/) && newData.hasChildren(['name', 'category', 'quantity'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().matches(/.*[^ ].*/)"
+            },
+            "category": {
+              ".validate": "newData.isString() && newData.val().matches(/^(weapon|armor|jewelry|epic|other)$/)"
+            },
+            "quantity": {
+              ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 9999"
+            },
+            "catalogId": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_-]{1,80}$/)"
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "price": {
+          ".validate": "newData.hasChild('mode') && (newData.child('mode').val() == 'fixed' ? newData.hasChildren(['amount', 'currency']) : !newData.child('amount').exists() && !newData.child('currency').exists())",
+          "mode": {
+            ".validate": "newData.isString() && (newData.val() == 'fixed' || newData.val() == 'negotiable')"
+          },
+          "amount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() <= 9007199254740991 && (newData.parent().child('currency').val() == 'Adena' ? newData.val() >= 1000000 && newData.val() <= 2000000000 : newData.val() >= 1)"
+          },
+          "currency": {
+            ".validate": "newData.isString() && (newData.val() == 'Adena' || newData.val() == 'GB')"
+          },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

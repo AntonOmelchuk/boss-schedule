@@ -8,6 +8,7 @@ import {
   Film,
   LayoutDashboard,
   Shield,
+  Store,
   Swords,
   Target,
   Trophy,
@@ -17,11 +18,14 @@ import {
 
 import { cn } from "../utils/general";
 
+export const MARKETPLACE_ROUTE = "/alliance/marketplace";
+
 // Main Navigation
 export const NAV_ITEMS = {
   RESPAWN: "respawn",
   SCHEDULE: "schedule",
   MEDIA: "media",
+  MARKETPLACE: "marketplace",
   ALLIANCE: "alliance",
   ALLIANCE_LOOT: "alliance_loot",
   ALLIANCE_CLANS: "alliance_clans",
@@ -89,6 +93,12 @@ export const NAV_CONFIG = [
         icon: Compass,
         hideOnMobile: true,
       },
+      {
+        id: NAV_ITEMS.MARKETPLACE,
+        path: MARKETPLACE_ROUTE,
+        titleKey: "navMarketplace",
+        icon: Store,
+      },
       // {
       //   id: "proof",
       //   path: "/alliance/proof",
@@ -150,6 +160,16 @@ export const NAV_CONFIG = [
         icon: Target,
       },
     ],
+  },
+  {
+    id: NAV_ITEMS.MARKETPLACE,
+    path: MARKETPLACE_ROUTE,
+    titleKey: "navMarketplace",
+    icon: Store,
+    mobileActiveClass: "text-yellow-300",
+    onlyMobile: true,
+    indicatorGradient: "from-orange-500 via-amber-400 to-yellow-300",
+    indicatorShadow: "shadow-[0_-2px_10px_rgba(245,158,11,0.7)]",
   },
   {
     id: NAV_ITEMS.STATISTICS_POINTS,

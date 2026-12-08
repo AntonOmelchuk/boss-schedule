@@ -119,3 +119,19 @@ npm run dev
 ### 🤝 License & Author
 
 Developed for alliance and clan event management by Anton Omelchuk.
+
+### Marketplace Firebase setup
+
+1. Enable **Anonymous** under **Authentication → Sign-in method**. Guest accounts must stay available
+   while their listings are active, so leave automatic deletion of anonymous accounts disabled when
+   using Identity Platform.
+2. In **Realtime Database → Rules**, merge the `marketplaceListings` node from
+   [firebase/marketplace.rules.json](firebase/marketplace.rules.json) into the project's existing rules.
+   Keep the existing rules for other application data.
+3. Check inherited write access before publishing the rules. A root `.write` grant also applies to
+   `marketplaceListings`. Scope any such grant to the existing paths it is meant to cover, so only
+   the Marketplace owner rule permits writes to a listing.
+
+Listings and their contact details are public. A Discord login uses the existing Firebase identity.
+Guest management uses a separate anonymous Firebase session bound to the current browser profile
+and site origin.

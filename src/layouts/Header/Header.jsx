@@ -5,7 +5,7 @@ import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
 import Tab from "../../components/UI/Tab";
-import { NAV_CONFIG } from "../../constants/routes";
+import { MARKETPLACE_ROUTE, NAV_CONFIG } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import BrandLogo from "./BrandLogo";
@@ -150,7 +150,7 @@ const Header = () => {
               <UserIcon user={user} setIsSettingsOpen={setIsSettingsOpen} />
             ) : (
               <div className="flex flex-col min-[1620px]:flex-row-reverse gap-1">
-                <DiscordAuthButton />
+                <DiscordAuthButton returnToMarketplace={pathname === MARKETPLACE_ROUTE} />
                 <LanguageSwitcher withoutLabel />
               </div>
             )}
