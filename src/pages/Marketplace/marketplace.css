@@ -3,11 +3,6 @@
   text-align: left;
 }
 
-.market-hero {
-  background: radial-gradient(ellipse at top right, #352609 0%, transparent 57%), #0b1020;
-  border: 1px solid #302719;
-}
-
 .market-primary,
 .market-secondary,
 .market-icon-button,
@@ -249,25 +244,69 @@
   margin: auto;
   max-height: min(90dvh, 56rem);
   max-width: min(42rem, calc(100vw - 1rem));
-  overflow: hidden;
+  overflow: auto;
   text-align: left;
   width: 100%;
 }
 
-.market-dialog[open],
-.market-dialog-form {
+.market-dialog[open] {
   display: flex;
   flex-direction: column;
 }
 
-.market-dialog-form,
-.market-dialog-body {
+.market-dialog--form {
+  height: min(90vh, 56rem);
+  height: min(90dvh, 56rem);
+  overflow: hidden;
+}
+
+.market-dialog-form {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
 }
 
 .market-dialog-body {
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-color: #64748b #0d1424;
+  scrollbar-gutter: stable;
+  touch-action: pan-y;
+}
+
+.market-dialog-body:focus-visible,
+.market-contacts summary:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: -2px;
+}
+
+.market-enchant {
+  background: #fbbf241c;
+  border: 1px solid #fbbf2455;
+  border-radius: 0.4rem;
+  color: #fde68a;
+  font-size: 0.8rem;
+  font-weight: 750;
+  padding: 0.1rem 0.35rem;
+}
+
+.market-input.market-enchant-select {
+  padding-inline: 0.45rem;
+}
+
+.market-contacts summary {
+  justify-content: space-between;
+  list-style: none;
+}
+
+.market-contacts summary::-webkit-details-marker {
+  display: none;
+}
+
+.market-contacts[open] .market-contact-caret {
+  transform: rotate(180deg);
 }
 
 .market-dialog::backdrop {
@@ -301,6 +340,11 @@
     margin: auto auto 0;
     max-height: 94dvh;
     max-width: 100%;
+  }
+
+  .market-dialog--form {
+    height: 94vh;
+    height: 94dvh;
   }
 
   .market-dialog-actions {

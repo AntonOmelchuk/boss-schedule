@@ -8,6 +8,7 @@ import {
   MARKET_CATALOG,
   matchesCatalogItem,
   normalizeSearch,
+  supportsEnchant,
 } from "../marketplace";
 
 const inputStyle = "market-input";
@@ -16,11 +17,16 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
   const [showCatalog, setShowCatalog] = useState(false);
   const prefix = useId();
   const preset = findCatalogItem(item.catalogId);
+  const canEnchant = supportsEnchant(item.category);
   const search = normalizeSearch(item.name);
   const matches = MARKET_CATALOG.filter((option) => matchesCatalogItem(option, search)).slice(0, 7);
 
+  function changeCategory(category, fields = {}) {
+    onChange({ ...item, ...fields, category, enchant: supportsEnchant(category) ? item.enchant : "" });
+  }
+
   function selectCatalogItem(next) {
-    onChange({ ...item, name: next.name, category: next.category, catalogId: next.id });
+    changeCategory(next.category, { name: next.name, catalogId: next.id });
     setShowCatalog(false);
   }
 
@@ -88,14 +94,17 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
           </button>
         </div>
       )}
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
-        <label className="market-label">
+      <div className={`mt-3 grid gap-2 ${canEnchant
+        ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem]"
+        : "grid-cols-[minmax(0,1fr)_5.5rem]"}`}>
+        <label className={`market-label min-w-0 ${canEnchant ? "col-span-2 sm:col-span-1" : ""}`}>
           {labels.category}
           <select
             className={inputStyle}
+            aria-label={labels.category}
             value={item.category}
             disabled={Boolean(preset)}
-            onChange={(event) => onChange({ ...item, category: event.target.value })}
+            onChange={(event) => changeCategory(event.target.value)}
           >
             {Object.values(ITEM_CATEGORIES).map((value) => (
               <option key={value} value={value}>{labels.categories[value]}</option>
@@ -115,6 +124,22 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
             onChange={(event) => onChange({ ...item, quantity: event.target.value })}
           />
         </label>
+        {canEnchant && (
+          <label className="market-label min-w-0">
+            {labels.enchant}
+            <select
+              className={`${inputStyle} market-enchant-select`}
+              aria-label={labels.enchant}
+              value={item.enchant}
+              onChange={(event) => onChange({ ...item, enchant: event.target.value })}
+            >
+              <option value="">{labels.noEnchant}</option>
+              {Array.from({ length: LIMITS.enchant + 1 }, (_, value) => (
+                <option key={value} value={value}>+{value}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
-export default function MarketplaceDialog({ title, onClose, closeLabel, busy, children }) {
+export default function MarketplaceDialog({ title, onClose, closeLabel, busy, form, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -15,7 +15,7 @@ export default function MarketplaceDialog({ title, onClose, closeLabel, busy, ch
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="market-dialog"
+      className={form ? "market-dialog market-dialog--form" : "market-dialog"}
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onClose();

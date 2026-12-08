@@ -4,7 +4,7 @@
       ".read": true,
       "$listingId": {
         ".write": "auth != null && (auth.token.firebase.sign_in_provider == 'anonymous' || auth.token.discord_id == auth.uid) && ((!data.exists() && newData.child('ownerUid').val() == auth.uid) || (data.exists() && data.child('ownerUid').val() == auth.uid && (!newData.exists() || newData.child('ownerUid').val() == auth.uid)))",
-        ".validate": "newData.hasChildren(['ownerUid', 'type', 'items', 'contacts', 'createdAt', 'updatedAt']) && newData.child('updatedAt').val() == now && (data.exists() ? newData.child('createdAt').val() == data.child('createdAt').val() : newData.child('createdAt').val() == now) && (newData.child('type').val() == 'trade' ? !newData.child('price').exists() : newData.child('price').exists() && !newData.child('tradeTerms').exists())",
+        ".validate": "newData.hasChildren(['ownerUid', 'type', 'items', 'contacts', 'createdAt', 'updatedAt']) && newData.child('updatedAt').val() == now && (!data.child('publishedAt').exists() || newData.child('publishedAt').exists()) && (data.exists() ? newData.child('createdAt').val() == data.child('createdAt').val() : newData.child('createdAt').val() == now) && (newData.child('type').val() == 'trade' ? !newData.child('price').exists() : newData.child('price').exists() && !newData.child('tradeTerms').exists())",
         "ownerUid": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
         },
@@ -16,6 +16,9 @@
         },
         "updatedAt": {
           ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('createdAt').val()"
+        },
+        "publishedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('createdAt').val() && (newData.val() == now || newData.val() == data.val())"
         },
         "description": {
           ".validate": "newData.isString() && newData.val().length <= 800"
@@ -39,7 +42,7 @@
         "items": {
           ".validate": "newData.hasChild('0')",
           "$position": {
-            ".validate": "$position.matches(/^[0-9]$/) && newData.hasChildren(['name', 'category', 'quantity'])",
+            ".validate": "$position.matches(/^[0-9]$/) && newData.hasChildren(['name', 'category', 'quantity']) && (!newData.child('enchant').exists() || newData.child('category').val() != 'other')",
             "name": {
               ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().matches(/.*[^ ].*/)"
             },
@@ -48,6 +51,9 @@
             },
             "quantity": {
               ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 9999"
+            },
+            "enchant": {
+              ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 16"
             },
             "catalogId": {
               ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_-]{1,80}$/)"

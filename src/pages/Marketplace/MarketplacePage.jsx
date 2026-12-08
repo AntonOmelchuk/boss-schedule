@@ -2,7 +2,9 @@ import "./marketplace.css";
 
 import { Plus, Search, Store } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
+import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { beginMarketplaceDiscordLogin } from "../../constants/auth";
 import { LANGUAGES } from "../../constants/general";
 import useTranslation from "../../hooks/useTranslation";
@@ -10,11 +12,24 @@ import useAuthStore from "../../store/useAuthStore";
 import ListingCard from "./components/ListingCard";
 import ListingForm from "./components/ListingForm";
 import MarketplaceDialog from "./components/MarketplaceDialog";
-import { filterListings, LISTING_TYPES } from "./marketplace";
-import { continueAsGuest, createListing, deleteListing, updateListing } from "./marketplaceService";
+import {
+  ADENA_PER_GB,
+  filterListings,
+  ITEM_CATEGORIES,
+  LISTING_SORT,
+  LISTING_TYPES,
+  sortListings,
+} from "./marketplace";
+import {
+  continueAsGuest,
+  createListing,
+  deleteListing,
+  refreshListingPublication,
+  updateListing,
+} from "./marketplaceService";
 import useMarketplace from "./useMarketplace";
 
-const initialFilters = { itemQuery: "", authorQuery: "", type: "", mine: false };
+const initialFilters = { itemQuery: "", authorQuery: "", type: "", category: "", mine: false };
 
 export default function MarketplacePage() {
   const { t, language } = useTranslation();
@@ -23,14 +38,22 @@ export default function MarketplacePage() {
   const profile = useAuthStore((state) => state.user);
   const { listings, loadState, discordUser, guestUser, getOwner } = useMarketplace();
   const [filters, setFilters] = useState(initialFilters);
+  const [sort, setSort] = useState(LISTING_SORT.NEWEST);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
   const [dialogError, setDialogError] = useState("");
+  const [refreshingListingId, setRefreshingListingId] = useState(null);
+  const refreshTask = useRef(false);
   const operation = useRef(false);
   const publisher = discordUser || guestUser;
-  const hasFilters = Boolean(filters.itemQuery.trim() || filters.authorQuery.trim() || filters.type);
-  const visibleListings = useMemo(() => filterListings(listings, filters), [listings, filters])
-    .filter((listing) => !filters.mine || getOwner(listing));
+  const hasFilters = Boolean(
+    filters.itemQuery.trim() || filters.authorQuery.trim() || filters.type || filters.category,
+  );
+  const orderedListings = useMemo(
+    () => sortListings(filterListings(listings, filters), sort),
+    [listings, filters, sort],
+  );
+  const visibleListings = orderedListings.filter((listing) => !filters.mine || getOwner(listing));
 
   function changeFilter(field, value) {
     setFilters((current) => ({ ...current, [field]: value }));
@@ -73,6 +96,21 @@ export default function MarketplacePage() {
     }
   }
 
+  async function refreshPublication(user, id) {
+    if (refreshTask.current) return;
+    refreshTask.current = true;
+    setRefreshingListingId(id);
+    try {
+      await refreshListingPublication(user, id);
+      toast.success(labels.publicationRefreshed);
+    } catch {
+      toast.error(labels.refreshPublicationError);
+    } finally {
+      refreshTask.current = false;
+      setRefreshingListingId(null);
+    }
+  }
+
   async function saveListing(payload) {
     if (dialog.listing) {
       await updateListing(dialog.user, dialog.listing.id, payload);
@@ -84,25 +122,16 @@ export default function MarketplacePage() {
   }
 
   return (
-    <div className="market-page relative mx-auto max-w-7xl space-y-4 sm:space-y-6">
-      <section className="market-hero flex flex-col gap-4 rounded-3xl p-4 sm:flex-row
-        sm:items-center sm:justify-between sm:p-7">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-amber-400/30
-            bg-amber-400/10 text-amber-300 sm:size-15">
-            <Store size={25} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h1 className="text-2xl font-black tracking-tight text-slate-50 sm:text-4xl">{labels.title}</h1>
-              <span className="rounded-md border border-amber-400/35 bg-amber-400/10 px-2 py-0.5
-                text-xs font-bold text-amber-200">
-                {labels.beta}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-slate-300">{labels.subtitle}</p>
-            <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
-          </div>
+    <div className="market-page relative min-h-screen w-full space-y-4 py-4 sm:space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <PageBadgeTitle
+            badgeText={labels.beta}
+            title={labels.title}
+            subTitle={labels.subtitle}
+            bgColor="bg-amber-600"
+          />
+          <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
         </div>
         <button
           className="market-primary shrink-0"
@@ -111,7 +140,7 @@ export default function MarketplacePage() {
         >
           <Plus size={18} aria-hidden="true" /> {labels.create}
         </button>
-      </section>
+      </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -138,6 +167,40 @@ export default function MarketplacePage() {
             </label>
           ))}
         </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="market-label min-w-0">
+            {labels.category}
+            <select
+              className="market-input"
+              aria-label={labels.category}
+              value={filters.category}
+              onChange={(event) => changeFilter("category", event.target.value)}
+            >
+              <option value="">{labels.allCategories}</option>
+              {Object.values(ITEM_CATEGORIES).map((category) => (
+                <option key={category} value={category}>{labels.categories[category]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="market-label min-w-0">
+            {labels.sort}
+            <select
+              className="market-input"
+              aria-label={labels.sort}
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+            >
+              {Object.values(LISTING_SORT).map((value) => (
+                <option key={value} value={value}>{labels.sortOptions[value]}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {sort !== LISTING_SORT.NEWEST && (
+          <p className="text-xs text-slate-400">
+            {labels.exchangeRate} 1 GB = {new Intl.NumberFormat(locale).format(ADENA_PER_GB)} Adena.
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="group" aria-label={labels.listingType} className="flex flex-wrap gap-1.5 text-sm">
             {[["", labels.all], ...Object.values(LISTING_TYPES).map((type) => [type, labels.types[type]])]
@@ -181,6 +244,9 @@ export default function MarketplacePage() {
                 locale={locale}
                 labels={labels}
                 owned={Boolean(owner)}
+                refreshing={refreshingListingId === listing.id}
+                refreshDisabled={refreshingListingId !== null}
+                onRefresh={() => refreshPublication(owner, listing.id)}
                 onEdit={() => openDialog({ type: "edit", listing, user: owner })}
                 onDelete={() => openDialog({ type: "delete", listing, user: owner })}
               />

@@ -4,6 +4,8 @@ import { LOOT_CATEGORIES, LOOT_PRESETS } from "../../constants/lootItems";
 export const LISTING_TYPES = { SELL: "sell", BUY: "buy", TRADE: "trade" };
 export const PRICE_MODES = { FIXED: "fixed", NEGOTIABLE: "negotiable" };
 export const CURRENCIES = { ADENA: "Adena", GB: "GB" };
+export const ADENA_PER_GB = 500_000_000;
+export const LISTING_SORT = { NEWEST: "newest", PRICE_ASC: "priceAsc", PRICE_DESC: "priceDesc" };
 export const ITEM_CATEGORIES = {
   WEAPON: "weapon",
   ARMOR: "armor",
@@ -16,6 +18,7 @@ export const LIMITS = {
   items: 10,
   itemName: 100,
   quantity: 9999,
+  enchant: 16,
   contact: 64,
   description: 800,
   tradeTerms: 500,
@@ -62,6 +65,14 @@ export function findCatalogItem(id) {
   return catalogById.get(id);
 }
 
+export function getItemCategory(item) {
+  return findCatalogItem(item.catalogId)?.category || item.category;
+}
+
+export function supportsEnchant(category) {
+  return Object.values(ITEM_CATEGORIES).includes(category) && category !== ITEM_CATEGORIES.OTHER;
+}
+
 export function normalizeSearch(value) {
   if (typeof value !== "string") return "";
   return value.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
@@ -72,7 +83,7 @@ export function matchesCatalogItem(item, term) {
     .some((value) => normalizeSearch(value).includes(term));
 }
 
-export function filterListings(listings, { itemQuery, authorQuery, type }) {
+export function filterListings(listings, { itemQuery, authorQuery, type, category }) {
   const itemTerm = normalizeSearch(itemQuery);
   const authorTerm = normalizeSearch(authorQuery);
   return listings.filter((listing) => {
@@ -80,12 +91,49 @@ export function filterListings(listings, { itemQuery, authorQuery, type }) {
     const contacts = listing.contacts || {};
     const matchesAuthor = !authorTerm || [contacts.game, contacts.discord, contacts.telegram]
       .some((name) => normalizeSearch(name).includes(authorTerm));
-    const matchesItem = !itemTerm || Object.values(listing.items || {}).some((item) => {
+    const matchesItem = (!itemTerm && !category) || Object.values(listing.items || {}).some((item) => {
+      if (category && getItemCategory(item) !== category) return false;
       const preset = findCatalogItem(item.catalogId);
       return normalizeSearch(item.name).includes(itemTerm) || (preset && matchesCatalogItem(preset, itemTerm));
     });
     return matchesAuthor && matchesItem;
   });
+}
+
+function getPriceInAdena(listing) {
+  const { price, type } = listing;
+  if (type === LISTING_TYPES.TRADE || price?.mode !== PRICE_MODES.FIXED ||
+    !Number.isSafeInteger(price.amount) || price.amount < 1 || !Object.values(CURRENCIES).includes(price.currency)) {
+    return null;
+  }
+  const amount = BigInt(price.amount);
+  return price.currency === CURRENCIES.GB ? amount * BigInt(ADENA_PER_GB) : amount;
+}
+
+export function getPublicationTime(listing) {
+  return Number.isFinite(listing.publishedAt) &&
+    listing.publishedAt >= listing.createdAt && listing.publishedAt <= 8.64e15
+    ? listing.publishedAt : listing.createdAt;
+}
+
+function newestFirst(first, second) {
+  return getPublicationTime(second) - getPublicationTime(first);
+}
+
+export function sortListings(listings, sort) {
+  if (sort === LISTING_SORT.NEWEST) {
+    return [...listings].sort(newestFirst);
+  }
+
+  const direction = sort === LISTING_SORT.PRICE_DESC ? -1 : 1;
+  return listings.map((listing) => ({ listing, price: getPriceInAdena(listing) }))
+    .sort((first, second) => {
+      if (first.price === second.price) return newestFirst(first.listing, second.listing);
+      if (first.price === null) return 1;
+      if (second.price === null) return -1;
+      return first.price < second.price ? -direction : direction;
+    })
+    .map(({ listing }) => listing);
 }
 
 export function newItem(item = {}) {
@@ -95,6 +143,7 @@ export function newItem(item = {}) {
     category: item.category || ITEM_CATEGORIES.OTHER,
     catalogId: item.catalogId || "",
     quantity: String(item.quantity ?? 1),
+    enchant: String(item.enchant ?? ""),
   };
 }
 
@@ -133,17 +182,26 @@ export function prepareListing(draft) {
   if (!Object.keys(contacts).length) return { error: "contactRequired" };
   if (Object.values(contacts).some((value) => value.length > LIMITS.contact)) return { error: "invalidContact" };
 
-  const items = draft.items.map(({ name, quantity, category, catalogId }) => ({
-    name: name.trim(),
-    quantity: parseWholeNumber(quantity),
-    category,
-    ...(findCatalogItem(catalogId) ? { catalogId } : {}),
-  }));
+  const items = draft.items.map((item) => {
+    const { name, quantity, catalogId, enchant } = item;
+    const category = getItemCategory(item);
+    return {
+      name: name.trim(),
+      quantity: parseWholeNumber(quantity),
+      category,
+      ...(findCatalogItem(catalogId) ? { catalogId } : {}),
+      ...(supportsEnchant(category) && enchant !== "" && enchant != null ? { enchant: parseWholeNumber(enchant) } : {}),
+    };
+  });
   const invalidItems = !items.length || items.length > LIMITS.items || items.some((item) =>
     !item.name || item.name.length > LIMITS.itemName || !Number.isInteger(item.quantity) ||
     item.quantity < 1 || item.quantity > LIMITS.quantity,
   );
   if (invalidItems) return { error: "invalidItems" };
+  if (items.some(({ enchant }) => enchant !== undefined &&
+    (!Number.isInteger(enchant) || enchant < 0 || enchant > LIMITS.enchant))) {
+    return { error: "invalidEnchant" };
+  }
 
   const isTrade = draft.type === LISTING_TYPES.TRADE;
   const payload = {

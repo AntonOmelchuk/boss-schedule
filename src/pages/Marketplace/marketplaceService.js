@@ -40,7 +40,7 @@ export function subscribeToListings(onListings, onError) {
       const listing = child.val();
       if (isListing(listing)) listings.push({ ...listing, id: child.key });
     });
-    onListings(listings.sort((first, second) => second.createdAt - first.createdAt));
+    onListings(listings);
   }, onError);
 }
 
@@ -60,6 +60,13 @@ export async function createListing(user, payload) {
 
 export async function updateListing(user, id, payload) {
   await update(getListingRef(user, id), { ...payload, updatedAt: serverTimestamp() });
+}
+
+export async function refreshListingPublication(user, id) {
+  await update(getListingRef(user, id), {
+    publishedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function deleteListing(user, id) {

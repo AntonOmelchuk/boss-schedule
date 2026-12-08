@@ -2,17 +2,28 @@ import {
   ArrowDownToLine,
   ArrowLeftRight,
   ArrowUpFromLine,
+  ChevronDown,
   Copy,
+  ExternalLink,
   Gem,
   Package,
   Pencil,
+  RefreshCw,
   Shield,
   Swords,
   Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { findCatalogItem, ITEM_CATEGORIES, LISTING_TYPES, PRICE_MODES } from "../marketplace";
+import { getContactLink } from "../contactLinks";
+import {
+  findCatalogItem,
+  getItemCategory,
+  getPublicationTime,
+  ITEM_CATEGORIES,
+  LISTING_TYPES,
+  PRICE_MODES,
+} from "../marketplace";
 
 const categoryIcons = {
   [ITEM_CATEGORIES.WEAPON]: Swords,
@@ -29,7 +40,7 @@ const typeIcons = {
 
 function ListingItem({ item, labels }) {
   const preset = findCatalogItem(item.catalogId);
-  const category = preset?.category || item.category;
+  const category = getItemCategory(item);
   const Icon = categoryIcons[category] || Package;
 
   return (
@@ -47,11 +58,18 @@ function ListingItem({ item, labels }) {
         <h3 className="text-sm font-bold wrap-anywhere text-slate-100">{item.name}</h3>
         <p className="mt-0.5 text-xs text-slate-400">{labels.categories[category]}</p>
       </div>
-      {item.quantity > 1 && (
-        <span aria-label={`${labels.quantity}: ${item.quantity}`} className="market-quantity">
-          ×{item.quantity}
-        </span>
-      )}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        {Number.isInteger(item.enchant) && (
+          <span className="market-enchant" aria-label={`${labels.enchant} +${item.enchant}`}>
+            +{item.enchant}
+          </span>
+        )}
+        {item.quantity > 1 && (
+          <span aria-label={`${labels.quantity}: ${item.quantity}`} className="market-quantity">
+            ×{item.quantity}
+          </span>
+        )}
+      </div>
     </li>
   );
 }
@@ -65,15 +83,18 @@ async function copyContact(value, labels) {
   }
 }
 
-export default function ListingCard({ listing, labels, locale, owned, onEdit, onDelete }) {
+export default function ListingCard({
+  listing, labels, locale, owned, refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
+}) {
   const TypeIcon = typeIcons[listing.type];
   const isTrade = listing.type === LISTING_TYPES.TRADE;
   const fixedPrice = listing.price?.mode === PRICE_MODES.FIXED;
   const items = Object.values(listing.items);
-  const categories = new Set(items.map((item) => item.category));
-  const category = categories.size === 1 ? items[0].category : ITEM_CATEGORIES.OTHER;
-  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
-    .format(new Date(listing.createdAt));
+  const categories = new Set(items.map(getItemCategory));
+  const category = categories.size === 1 ? getItemCategory(items[0]) : ITEM_CATEGORIES.OTHER;
+  const publicationDate = new Date(getPublicationTime(listing));
+  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" })
+    .format(publicationDate);
   const amount = fixedPrice ? new Intl.NumberFormat(locale).format(listing.price.amount) : "";
   const dealLabel = isTrade ? labels.tradeTerms : listing.type === LISTING_TYPES.BUY ? labels.budget : labels.price;
 
@@ -84,11 +105,29 @@ export default function ListingCard({ listing, labels, locale, owned, onEdit, on
           <TypeIcon size={14} aria-hidden="true" />{labels.types[listing.type]}
         </span>
         <div className="flex items-center gap-2">
-          <time className="text-xs text-slate-400" dateTime={new Date(listing.createdAt).toISOString()}>
+          <time
+            aria-label={`${labels.publishedAt} ${displayDate}`}
+            className="text-xs text-slate-400"
+            dateTime={publicationDate.toISOString()}
+          >
             {displayDate}
           </time>
           {owned && (
             <>
+              <button
+                type="button"
+                aria-label={labels.refreshPublication}
+                title={labels.refreshPublication}
+                className="market-icon-button"
+                disabled={refreshDisabled}
+                onClick={onRefresh}
+              >
+                <RefreshCw
+                  size={15}
+                  className={refreshing ? "motion-safe:animate-spin" : undefined}
+                  aria-hidden="true"
+                />
+              </button>
               <button
                 type="button"
                 aria-label={labels.edit}
@@ -131,29 +170,49 @@ export default function ListingCard({ listing, labels, locale, owned, onEdit, on
       {listing.description && (
         <p className="whitespace-pre-line wrap-anywhere text-sm text-slate-300">{listing.description}</p>
       )}
-      <dl className="mt-auto space-y-1 border-t border-slate-800 pt-2">
-        {Object.entries(labels.contacts).map(([field, label]) => {
-          const value = listing.contacts[field];
-          if (!value) return null;
-          return (
-            <div key={field} className="flex items-center gap-2">
-              <dt className="min-w-22 text-xs text-slate-400">{label}</dt>
-              <dd className="min-w-0 flex-1 wrap-anywhere text-sm font-medium text-slate-200">{value}</dd>
-              <dd>
-                <button
-                  type="button"
-                  title={`${labels.copy} ${label}`}
-                  aria-label={`${labels.copy} ${label}`}
-                  className="market-icon-button"
-                  onClick={() => copyContact(value, labels)}
-                >
-                  <Copy size={14} aria-hidden="true" />
-                </button>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+      <details className="market-contacts mt-auto">
+        <summary className="market-secondary w-full justify-between">
+          {labels.contactDetails}
+          <ChevronDown className="market-contact-caret" size={16} aria-hidden="true" />
+        </summary>
+        <dl className="mt-2 space-y-1">
+          {Object.entries(labels.contacts).map(([field, label]) => {
+            const value = listing.contacts[field];
+            if (!value) return null;
+            const href = getContactLink(field, value, listing.ownerUid);
+            return (
+              <div key={field} className="flex items-center gap-2">
+                <dt className="min-w-20 text-xs text-slate-400">{label}</dt>
+                <dd className="min-w-0 flex-1 wrap-anywhere text-sm font-medium text-slate-200">
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={labels.contactActions[field]}
+                      className="inline-flex max-w-full items-center gap-1.5 text-amber-300 hover:underline"
+                    >
+                      <span className="min-w-0 wrap-anywhere">{value}</span>
+                      <ExternalLink className="shrink-0" size={13} aria-hidden="true" />
+                    </a>
+                  ) : value}
+                </dd>
+                <dd>
+                  <button
+                    type="button"
+                    title={`${labels.copy} ${label}`}
+                    aria-label={`${labels.copy} ${label}`}
+                    className="market-icon-button"
+                    onClick={() => copyContact(value, labels)}
+                  >
+                    <Copy size={14} aria-hidden="true" />
+                  </button>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </details>
     </article>
   );
 }
