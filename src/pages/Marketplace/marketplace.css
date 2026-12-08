@@ -142,6 +142,7 @@
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+  isolation: isolate;
 }
 
 .market-card,
@@ -277,7 +278,7 @@
 }
 
 .market-dialog-body:focus-visible,
-.market-contacts summary:focus-visible {
+.market-contacts-toggle:focus-visible {
   outline: 2px solid #fbbf24;
   outline-offset: -2px;
 }
@@ -296,17 +297,59 @@
   padding-inline: 0.45rem;
 }
 
-.market-contacts summary {
+.market-contacts {
+  position: relative;
+}
+
+.market-contacts .market-contacts-toggle {
   justify-content: space-between;
-  list-style: none;
 }
 
-.market-contacts summary::-webkit-details-marker {
-  display: none;
+.market-contact-caret {
+  transition: transform 220ms ease;
 }
 
-.market-contacts[open] .market-contact-caret {
+.market-contacts-toggle[aria-expanded="true"] .market-contact-caret {
   transform: rotate(180deg);
+}
+
+.market-contact-panel {
+  background: #111a2d;
+  border: 1px solid #334155;
+  border-radius: 0.85rem;
+  box-shadow: 0 12px 28px #02061799;
+  display: none;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline: 0;
+  margin: 0;
+  opacity: 0;
+  padding: 0.55rem 0.7rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-0.35rem);
+  transition: opacity 180ms ease, transform 220ms ease, display 220ms allow-discrete;
+  z-index: 2;
+}
+
+.market-contacts-toggle[aria-expanded="true"] + .market-contact-panel {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .market-contacts-toggle[aria-expanded="true"] + .market-contact-panel {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-contact-caret,
+  .market-contact-panel {
+    transition: none;
+  }
 }
 
 .market-dialog::backdrop {

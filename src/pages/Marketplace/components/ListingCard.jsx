@@ -13,6 +13,7 @@ import {
   Swords,
   Trash2,
 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { getContactLink } from "../contactLinks";
@@ -89,6 +90,10 @@ async function copyContact(value, labels) {
 export default function ListingCard({
   listing, labels, locale, owned, refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
 }) {
+  const [contactsOpen, setContactsOpen] = useState(false);
+  const contactsId = useId();
+  const contactsRef = useRef(null);
+  const contactsButtonRef = useRef(null);
   const TypeIcon = typeIcons[listing.type];
   const isTrade = listing.type === LISTING_TYPES.TRADE;
   const fixedPrice = listing.price?.mode === PRICE_MODES.FIXED;
@@ -104,6 +109,24 @@ export default function ListingCard({
   );
   const amount = fixedPrice ? priceFormatter.format(listing.price.amount / (isAdena ? ADENA_PER_KK : 1)) : "";
   const dealLabel = isTrade ? labels.tradeTerms : listing.type === LISTING_TYPES.BUY ? labels.budget : labels.price;
+
+  useEffect(() => {
+    if (!contactsOpen) return;
+
+    function closeOnOutsidePress(event) {
+      if (!contactsRef.current?.contains(event.target)) setContactsOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [contactsOpen]);
+
+  function handleContactsKeyDown(event) {
+    if (event.key !== "Escape" || !contactsOpen) return;
+    event.stopPropagation();
+    contactsButtonRef.current?.focus();
+    setContactsOpen(false);
+  }
 
   return (
     <article data-category={category} className="market-card">
@@ -182,12 +205,26 @@ export default function ListingCard({
       {listing.description && (
         <p className="whitespace-pre-line wrap-anywhere text-sm text-slate-300">{listing.description}</p>
       )}
-      <details className="market-contacts mt-auto">
-        <summary className="market-secondary w-full justify-between">
+      <div
+        ref={contactsRef}
+        className="market-contacts mt-auto"
+        onKeyDown={handleContactsKeyDown}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setContactsOpen(false);
+        }}
+      >
+        <button
+          ref={contactsButtonRef}
+          type="button"
+          className="market-secondary market-contacts-toggle w-full"
+          aria-controls={contactsId}
+          aria-expanded={contactsOpen}
+          onClick={() => setContactsOpen((open) => !open)}
+        >
           {labels.contactDetails}
           <ChevronDown className="market-contact-caret" size={16} aria-hidden="true" />
-        </summary>
-        <dl className="mt-2 space-y-1">
+        </button>
+        <dl id={contactsId} className="market-contact-panel space-y-1" inert={!contactsOpen}>
           {Object.entries(labels.contacts).map(([field, label]) => {
             const value = listing.contacts[field];
             if (!value) return null;
@@ -224,7 +261,7 @@ export default function ListingCard({
             );
           })}
         </dl>
-      </details>
+      </div>
     </article>
   );
 }
