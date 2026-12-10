@@ -8,6 +8,8 @@ export const CURRENCIES = { ADENA: "Adena", GB: "GB" };
 export const ADENA_PER_KK = 1_000_000;
 export const MAX_KK_FRACTION_DIGITS = 6;
 export const ADENA_PER_GB = 500_000_000;
+export const MAX_GB_FRACTION_DIGITS = 2;
+const MIN_GB = 0.01;
 export const LISTING_SORT = { NEWEST: "newest", PRICE_ASC: "priceAsc", PRICE_DESC: "priceDesc" };
 export const ITEM_CATEGORIES = {
   WEAPON: "weapon",
@@ -111,12 +113,15 @@ export function filterListings(listings, { itemQuery, authorQuery, quickQuery, t
 
 function getPriceInAdena(listing) {
   const { price, type } = listing;
-  if (type === LISTING_TYPES.TRADE || price?.mode !== PRICE_MODES.FIXED ||
-    !Number.isSafeInteger(price.amount) || price.amount < 1 || !Object.values(CURRENCIES).includes(price.currency)) {
+  if (type === LISTING_TYPES.TRADE || price?.mode !== PRICE_MODES.FIXED) {
     return null;
   }
-  const amount = BigInt(price.amount);
-  return price.currency === CURRENCIES.GB ? amount * BigInt(ADENA_PER_GB) : amount;
+  const { amount, currency } = price;
+  if (currency === CURRENCIES.ADENA) return Number.isSafeInteger(amount) && amount > 0 ? BigInt(amount) : null;
+  if (currency !== CURRENCIES.GB || !isValidGb(amount)) return null;
+  const [whole, fraction = "0"] = String(amount).split(".");
+  const rate = BigInt(ADENA_PER_GB);
+  return BigInt(whole) * rate + BigInt(fraction) * rate / (10n ** BigInt(fraction.length));
 }
 
 export function getPublicationTime(listing) {
@@ -191,6 +196,20 @@ function parseAdenaKK(value) {
   return Number(millions) * ADENA_PER_KK + Number(fraction.padEnd(MAX_KK_FRACTION_DIGITS, "0"));
 }
 
+function isValidGb(amount) {
+  return Number.isFinite(amount) && amount >= MIN_GB && amount <= Number.MAX_SAFE_INTEGER;
+}
+
+function parseGb(value) {
+  const normalized = value.replace(/\s/gu, "").replace(",", ".");
+  if (!/^\d+(?:\.\d{1,2})?$/u.test(normalized)) return NaN;
+  const [whole, fraction = ""] = normalized.split(".");
+  const digits = fraction.replace(/0+$/u, "");
+  const canonical = `${BigInt(whole)}${digits ? `.${digits}` : ""}`;
+  const amount = Number(normalized);
+  return String(amount) === canonical ? amount : NaN;
+}
+
 export function prepareListing(draft) {
   const contacts = Object.fromEntries(
     Object.entries(draft.contacts)
@@ -233,9 +252,11 @@ export function prepareListing(draft) {
 
   if (!isTrade && draft.priceMode === PRICE_MODES.FIXED) {
     const isAdena = draft.currency === CURRENCIES.ADENA;
-    const amount = isAdena ? parseAdenaKK(draft.amount) : parseWholeNumber(draft.amount);
-    const min = isAdena ? LIMITS.minAdena : 1;
-    if (!Number.isSafeInteger(amount) || amount < min || (isAdena && amount > LIMITS.maxAdena)) {
+    const amount = isAdena ? parseAdenaKK(draft.amount) : parseGb(draft.amount);
+    const valid = isAdena
+      ? Number.isSafeInteger(amount) && amount >= LIMITS.minAdena && amount <= LIMITS.maxAdena
+      : isValidGb(amount);
+    if (!valid) {
       return { error: isAdena ? "invalidAdena" : "invalidGb" };
     }
     payload.price = { ...payload.price, amount, currency: draft.currency };

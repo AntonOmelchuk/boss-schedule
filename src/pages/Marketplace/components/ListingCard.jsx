@@ -25,6 +25,7 @@ import {
   getPublicationTime,
   ITEM_CATEGORIES,
   LISTING_TYPES,
+  MAX_GB_FRACTION_DIGITS,
   MAX_KK_FRACTION_DIGITS,
   PRICE_MODES,
 } from "../marketplace";
@@ -106,7 +107,9 @@ export default function ListingCard({
   const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" })
     .format(publicationDate);
   const priceFormatter = new Intl.NumberFormat(
-    locale, isAdena ? { useGrouping: false, maximumFractionDigits: MAX_KK_FRACTION_DIGITS } : undefined,
+    locale, isAdena
+      ? { useGrouping: false, maximumFractionDigits: MAX_KK_FRACTION_DIGITS }
+      : { maximumFractionDigits: MAX_GB_FRACTION_DIGITS },
   );
   const amount = fixedPrice ? priceFormatter.format(listing.price.amount / (isAdena ? ADENA_PER_KK : 1)) : "";
   const dealLabel = isTrade ? labels.tradeTerms : listing.type === LISTING_TYPES.BUY ? labels.budget : labels.price;

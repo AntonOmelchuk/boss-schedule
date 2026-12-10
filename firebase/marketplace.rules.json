@@ -67,7 +67,7 @@
             ".validate": "newData.isString() && (newData.val() == 'fixed' || newData.val() == 'negotiable')"
           },
           "amount": {
-            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() <= 9007199254740991 && (newData.parent().child('currency').val() == 'Adena' ? newData.val() >= 1000000 && newData.val() <= 2000000000 : newData.val() >= 1)"
+            ".validate": "newData.isNumber() && newData.val() <= 9007199254740991 && (newData.parent().child('currency').val() == 'Adena' ? newData.val() % 1 == 0 && newData.val() >= 1000000 && newData.val() <= 2000000000 : newData.val() >= 0.01)"
           },
           "currency": {
             ".validate": "newData.isString() && (newData.val() == 'Adena' || newData.val() == 'GB')"
