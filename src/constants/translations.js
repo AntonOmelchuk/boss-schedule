@@ -1,11 +1,14 @@
 /* eslint-disable max-len */
 import { marketplaceEn, marketplaceUa } from "../pages/Marketplace/translations";
+import { cpDirectoryEn, cpDirectoryUa, profileIdentityEn, profileIdentityUa } from "./cpTranslations";
 import { LANGUAGES } from "./general";
 
 export default {
   [LANGUAGES.UA]: {
     navMarketplace: marketplaceUa.title,
     marketplace: marketplaceUa,
+    cpDirectory: cpDirectoryUa,
+    profileIdentity: profileIdentityUa,
     title: "The 3rd Side",
     subtitle: "Оновлюється в реальному часі",
     nearestEvent: "Найближча подія",
@@ -768,6 +771,8 @@ export default {
   [LANGUAGES.EN]: {
     navMarketplace: marketplaceEn.title,
     marketplace: marketplaceEn,
+    cpDirectory: cpDirectoryEn,
+    profileIdentity: profileIdentityEn,
     title: "The 3rd Side",
     subtitle: "Updated in real-time",
     nearestEvent: "Nearest Event",
