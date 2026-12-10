@@ -5,18 +5,22 @@ import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
 import Tab from "../../components/UI/Tab";
-import { MARKETPLACE_ROUTE, NAV_CONFIG } from "../../constants/routes";
+import { MARKETPLACE_ROUTE, NAV_CONFIG, NAV_ITEMS } from "../../constants/routes";
+import useMediaQuery from "../../hooks/useMediaQuery";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import BrandLogo from "./BrandLogo";
 import DiscordAuthButton from "./DiscordAuthButton";
 import UserIcon from "./UserIcon";
 
+const desktopTabClass = "px-3 py-3 text-base font-bold rounded-xl min-[1620px]:px-5";
+
 const Header = () => {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
   const { t } = useTranslation();
+  const showIronGates = useMediaQuery("(min-width: 1620px)");
   const { user, isAuthenticated } = useAuthStore();
 
   const [hoveredDropdownId, setHoveredDropdownId] = useState(null);
@@ -57,13 +61,14 @@ const Header = () => {
             border-slate-800 rounded-2xl shrink-0"
           >
             {NAV_CONFIG.filter(
-              (item) => !item.showOnlyInStatsMobile && !item.onlyMobile,
+              (item) => !item.showOnlyInStatsMobile && !item.onlyMobile &&
+                (showIronGates || item.id !== NAV_ITEMS.IRON_GATES),
             ).map((item) => {
               const itemBasePath = item.path.split("#")[0]; // "/alliance/loot" -> "/alliance/loot" || "/statistics"
               const parentSegment = itemBasePath.split("/")[1]; // "alliance" || "statistics"
 
               const isActive = item.hasDropdown
-                ? pathname.startsWith(`/${parentSegment}`)
+                ? pathname.startsWith(`/${parentSegment}`) && pathname !== MARKETPLACE_ROUTE
                 : pathname === item.path;
 
               const itemTitle = t[item.titleKey] || item.title;
@@ -83,7 +88,7 @@ const Header = () => {
                       isActive={isActive}
                       title={itemTitle}
                       Icon={item.icon}
-                      className="px-5 py-3 text-base font-bold rounded-xl cursor-pointer"
+                      className={desktopTabClass}
                       activeClassName={item.activeClass}
                       inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                     />
@@ -136,7 +141,7 @@ const Header = () => {
                   isActive={isActive}
                   title={itemTitle}
                   Icon={item.icon}
-                  className="px-5 py-3 text-base font-bold rounded-xl"
+                  className={desktopTabClass}
                   activeClassName={item.activeClass}
                   inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                 />

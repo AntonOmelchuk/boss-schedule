@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { NAV_CONFIG } from "../../constants/routes";
+import { NAV_CONFIG, NAV_ITEMS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 
 const MobileTabs = () => {
@@ -30,7 +30,7 @@ const MobileTabs = () => {
       !item.showOnlyInStatsMobile &&
       !item.showOnlyInAllianceMobile
     );
-  });
+  }).sort((a, b) => Number(a.id === NAV_ITEMS.MARKETPLACE) - Number(b.id === NAV_ITEMS.MARKETPLACE));
 
   // Calculate active tab index
   const activeIndex = visibleNavItems.findIndex((item) => {
