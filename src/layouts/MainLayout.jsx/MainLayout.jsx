@@ -2,6 +2,7 @@ import { Toaster } from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 
 import { BREAKPOINTS } from "../../constants/general";
+import { MARKETPLACE_ROUTE } from "../../constants/routes";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import MagicSparks from "../../pages/IronGates/components/MagicSparks";
 import SkyStars from "../../pages/IronGates/components/SkyStars";
@@ -19,6 +20,7 @@ const MainLayout = ({ children }) => {
     "/statistics",
     "/media",
     "/alliance/proof",
+    MARKETPLACE_ROUTE,
   ];
   const shouldShowTabs = showMobileTabsOnRoutes.includes(pathname);
 

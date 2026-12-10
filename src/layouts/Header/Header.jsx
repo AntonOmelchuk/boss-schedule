@@ -5,7 +5,7 @@ import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
 import Tab from "../../components/UI/Tab";
-import { NAV_CONFIG } from "../../constants/routes";
+import { MARKETPLACE_ROUTE, NAV_CONFIG } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import BrandLogo from "./BrandLogo";
@@ -45,7 +45,7 @@ const Header = () => {
         <div className="py-4 flex items-center justify-between w-full">
           {/* 1. BRAND / LOGO */}
           <div className="flex-1 flex items-center justify-start min-w-0">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 md:gap-3">
               {showBackButton && <BackButton />}
               <BrandLogo onClick={() => navigate("/")} />
             </div>
@@ -145,12 +145,12 @@ const Header = () => {
           </nav>
 
           {/* 3. SETTINGS BUTTON */}
-          <div className="flex-1 flex items-center justify-end min-w-0">
+          <div className="ml-1 flex shrink-0 items-center justify-end md:ml-0 md:min-w-0 md:flex-1">
             {isAuthenticated ? (
               <UserIcon user={user} setIsSettingsOpen={setIsSettingsOpen} />
             ) : (
-              <div className="flex flex-col min-[1620px]:flex-row-reverse gap-1">
-                <DiscordAuthButton />
+              <div className="flex items-center gap-1.5 md:flex-col md:items-stretch min-[1620px]:flex-row-reverse">
+                <DiscordAuthButton returnToMarketplace={pathname === MARKETPLACE_ROUTE} />
                 <LanguageSwitcher withoutLabel />
               </div>
             )}

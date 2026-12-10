@@ -1,4 +1,4 @@
-import { off, onValue, ref } from "firebase/database";
+import { onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -6,48 +6,34 @@ import useTranslation from "../../hooks/useTranslation";
 import { db } from "../../services/firebase";
 import ProofAfkSubmitForm from "./components/ProofAfkSubmitForm";
 
-/**
- * AFK Proof Checker Page for active presence confirmation.
- * Always listens to 'active_proof_check' node.
- */
+const PUBLIC_CHECK_FIELDS = ["id", "is_active", "event_name", "expires_at", "duration_seconds", "requires_code"];
+
 const AfkProofPage = () => {
   const { t } = useTranslation();
-
   const [activeCheck, setActiveCheck] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isExpired, setIsExpired] = useState(false);
 
   useEffect(() => {
-    // Always listen to active_proof_check
-    const checkRef = ref(db, "active_proof_check");
-
-    const unsubscribe = onValue(
-      checkRef,
-      (snapshot) => {
-        const data = snapshot.val();
-
-        if (data && data.is_active) {
-          const now = Date.now();
-          if (data.expires_at && now > data.expires_at) {
-            setIsExpired(true);
-            setActiveCheck(data);
-          } else {
-            setActiveCheck(data);
-            setIsExpired(false);
-          }
-        } else {
-          setActiveCheck(null);
-        }
-
+    const fields = new Map();
+    const receiveField = (field, value) => {
+      fields.set(field, value);
+      if (fields.size === PUBLIC_CHECK_FIELDS.length) {
+        setActiveCheck(Object.fromEntries(fields));
         setIsLoading(false);
-      },
-      (error) => {
-        console.error("Failed to fetch AFK check state:", error);
-        setIsLoading(false);
-      },
+      }
+    };
+
+    const stops = PUBLIC_CHECK_FIELDS.map((field) =>
+      onValue(
+        ref(db, `active_proof_check/${field}`),
+        (snapshot) => receiveField(field, snapshot.val()),
+        (error) => {
+          console.error("Failed to fetch AFK check state:", error);
+          receiveField(field, null);
+        },
+      ),
     );
-
-    return () => off(checkRef, "value", unsubscribe);
+    return () => stops.forEach((stop) => stop());
   }, []);
 
   if (isLoading) {
@@ -82,7 +68,11 @@ const AfkProofPage = () => {
             </p>
           </div>
         ) : (
-          <ProofAfkSubmitForm activeCheck={activeCheck} isExpired={isExpired} />
+          <ProofAfkSubmitForm
+            key={activeCheck.id}
+            activeCheck={activeCheck}
+            isExpired={Boolean(activeCheck.expires_at && activeCheck.expires_at <= Date.now())}
+          />
         )}
       </div>
     </div>

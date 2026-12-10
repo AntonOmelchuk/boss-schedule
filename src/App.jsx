@@ -2,10 +2,12 @@ import "@xyflow/react/dist/style.css";
 
 import { Analytics } from "@vercel/analytics/react";
 import { onValue, ref } from "firebase/database";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import Loader from "./components/UI/Loader";
 import { EVENT_TYPES } from "./constants/general";
+import { MARKETPLACE_ROUTE } from "./constants/routes";
 import AdminRouteGuard from "./guards/AdminRouteGuard";
 import DesktopOnlyGuard from "./guards/DesktopOnlyGuard";
 import MaintenanceGuard from "./guards/MaintenanceGuard";
@@ -31,6 +33,8 @@ import {
   getEmojiIcon,
   getNextWeeklyEvent,
 } from "./utils/general";
+
+const MarketplacePage = lazy(() => import("./pages/Marketplace/MarketplacePage"));
 
 function App() {
   useAuthSync();
@@ -163,6 +167,14 @@ function App() {
                 }
               />
               <Route path="/media" element={<MediaPage />} />
+              <Route
+                path={MARKETPLACE_ROUTE}
+                element={
+                  <Suspense fallback={<Loader />}>
+                    <MarketplacePage />
+                  </Suspense>
+                }
+              />
               <Route path="/alliance/proof" element={<AfkProofPage />} />
               <Route path="/alliance/loot" element={<LootRandomizerPage />} />
               <Route
