@@ -39,8 +39,9 @@ export async function changeCpDirectoryEntry(original, draft) {
   const name = draft?.name.trim();
   if (draft && (!name || name.length > CP_NAME_LIMIT || /[.#$[\]/]/u.test(name) ||
     [...name].some((letter) => letter.charCodeAt(0) < 32 || letter.charCodeAt(0) === 127))) return "invalidName";
-  const url = draft && googleSheetUrl(draft.url);
-  if (draft && (!url || draft.url.length > SHEET_URL_LIMIT)) return "invalidUrl";
+  const rawUrl = draft?.url.trim();
+  const url = rawUrl ? googleSheetUrl(rawUrl) : "";
+  if (rawUrl && (!url || rawUrl.length > SHEET_URL_LIMIT)) return "invalidUrl";
 
   let error;
   const result = await runTransaction(ref(db, directoryPath), (current) => {
@@ -58,12 +59,27 @@ export async function changeCpDirectoryEntry(original, draft) {
     const next = entries.filter(([key]) => key !== original?.name);
     if (draft) {
       const record = existing?.[1];
-      next.push([name, record && typeof record === "object" ? { ...record, url } : url]);
+      const nextRecord = record && typeof record === "object" ? { ...record, url } : url || { url };
+      next.push([name, nextRecord]);
     }
     return Object.fromEntries(next);
   }, { applyLocally: false });
 
   return result.committed ? "" : error || "saveError";
+}
+
+export async function importMissingCpNames(names) {
+  let added = 0;
+  const result = await runTransaction(ref(db, directoryPath), (current) => {
+    const records = Object.entries(current || {});
+    const existing = new Set(records.map(([name]) => name.trim().toLowerCase()));
+    const missing = names.filter((name) => !existing.has(name.toLowerCase()));
+    added = missing.length;
+    if (!added) return;
+    return Object.fromEntries([...records, ...missing.map((name) => [name, { url: "" }])]);
+  }, { applyLocally: false });
+
+  return result.committed ? added : 0;
 }
 
 async function getProfileAuth(discordId) {
@@ -87,6 +103,7 @@ export async function fetchProfileCps(discordId, signal) {
 
 export async function fetchCpRoster(cp, signal) {
   const response = await fetch(`${BASE_URL}/api/cp-players?${new URLSearchParams({ cp })}`, { signal });
+  if (response.status === 404) return [];
   if (!response.ok) throw new Error("rosterError");
   return response.json();
 }

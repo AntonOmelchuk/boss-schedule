@@ -1,12 +1,14 @@
-import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { CP_IMPORT_NAMES } from "../../../constants/cpImportNames";
 import { ROLES } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
 import {
   changeCpDirectoryEntry,
   CP_NAME_LIMIT,
   googleSheetUrl,
+  importMissingCpNames,
   SHEET_URL_LIMIT,
   subscribeToCpDirectory,
 } from "../../../services/cpDirectory";
@@ -56,24 +58,48 @@ export default function CpManagementModule() {
     }
   }
 
+  async function importNames() {
+    if (pending || !canEdit) return;
+    setPending(true);
+    setFeedback(null);
+    try {
+      const count = await importMissingCpNames(CP_IMPORT_NAMES);
+      setFeedback({ success: count ? "imported" : "alreadyImported", count });
+    } catch {
+      setFeedback({ error: "saveError" });
+    } finally {
+      setPending(false);
+    }
+  }
+
   const filtered = entries?.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
+    <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-left sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-100">{labels.title}</h2>
           <p className="mt-1 text-sm text-slate-400">{labels.description}</p>
         </div>
         {canEdit && (
-          <button
-            type="button"
-            disabled={pending || !entries || loadError}
-            className={`${primaryStyle} inline-flex items-center gap-2`}
-            onClick={() => startEditing()}
-          >
-            <Plus size={16} aria-hidden="true" /> {labels.add}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={pending || !entries || loadError}
+              className={`${secondaryStyle} inline-flex items-center gap-2 border border-slate-700`}
+              onClick={importNames}
+            >
+              <Download size={16} aria-hidden="true" /> {labels.importNames}
+            </button>
+            <button
+              type="button"
+              disabled={pending || !entries || loadError}
+              className={`${primaryStyle} inline-flex items-center gap-2`}
+              onClick={() => startEditing()}
+            >
+              <Plus size={16} aria-hidden="true" /> {labels.add}
+            </button>
+          </div>
         )}
       </div>
 
@@ -88,7 +114,7 @@ export default function CpManagementModule() {
         >
           <h3 className="font-semibold text-slate-100">{form.original ? labels.edit : labels.add}</h3>
           <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <label className="space-y-1 text-sm text-slate-300">
+            <label className="space-y-1 text-left text-sm text-slate-300">
               <span>{labels.name}</span>
               <input
                 className={inputStyle}
@@ -109,7 +135,6 @@ export default function CpManagementModule() {
                 value={form.url}
                 maxLength={SHEET_URL_LIMIT}
                 onChange={(event) => setForm({ ...form, url: event.target.value })}
-                required
               />
             </label>
           </fieldset>
@@ -126,7 +151,11 @@ export default function CpManagementModule() {
       )}
 
       {feedback?.error && <p role="alert" className="text-sm text-rose-300">{labels[feedback.error]}</p>}
-      {feedback?.success && <p role="status" className="text-sm text-emerald-300">{labels[feedback.success]}</p>}
+      {feedback?.success && (
+        <p role="status" className="text-sm text-emerald-300">
+          {labels[feedback.success].replace("{count}", feedback.count)}
+        </p>
+      )}
       {loadError && <p role="alert" className="text-sm text-rose-300">{labels.loadError}</p>}
       {!entries && !loadError && <p role="status" className="text-sm text-slate-400">{labels.loading}</p>}
 
@@ -149,14 +178,18 @@ export default function CpManagementModule() {
             const url = googleSheetUrl(entry.url);
             return (
               <li key={entry.name} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5">
-                <strong className="min-w-0 flex-1 wrap-anywhere text-sm text-slate-100">{entry.name}</strong>
+                <strong className="min-w-0 flex-1 wrap-anywhere text-left text-sm text-slate-100">{entry.name}</strong>
                 <div className="flex items-center gap-1">
                   {url ? (
                     <a href={url} target="_blank" rel="noopener noreferrer"
                       className={`${actionStyle} flex items-center gap-1 text-amber-300 hover:bg-slate-800`}>
                       {labels.openSheet} <ExternalLink size={14} aria-hidden="true" />
                     </a>
-                  ) : <span className="px-2 text-xs text-slate-400">{labels.invalidUrl}</span>}
+                  ) : (
+                    <span className="px-2 text-xs text-slate-400">
+                      {entry.url ? labels.invalidUrl : labels.noSheet}
+                    </span>
+                  )}
                   {canEdit && (
                     <>
                       <button
