@@ -13,6 +13,7 @@ import {
 
 const inputStyle = "market-input";
 const CATALOG_MODE = { ITEM: "item", ICON: "icon" };
+const iconCatalog = [...MARKET_CATALOG].sort((first, second) => first.name.localeCompare(second.name, "en"));
 
 export default function ListingItemField({ item, index, canRemove, onChange, onRemove, labels }) {
   const [catalogMode, setCatalogMode] = useState(null);
@@ -22,7 +23,9 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
   const canEnchant = supportsEnchant(item.category);
   const choosingIcon = catalogMode === CATALOG_MODE.ICON;
   const search = normalizeSearch(choosingIcon ? iconQuery : item.name);
-  const matches = MARKET_CATALOG.filter((option) => matchesCatalogItem(option, search)).slice(0, 7);
+  const matches = choosingIcon
+    ? iconCatalog.filter((option) => matchesCatalogItem(option, search))
+    : MARKET_CATALOG.filter((option) => matchesCatalogItem(option, search)).slice(0, 7);
 
   function changeCategory(category, fields = {}) {
     onChange({ ...item, ...fields, category, enchant: supportsEnchant(category) ? item.enchant : "" });
@@ -113,10 +116,9 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
               placeholder={labels.iconSearch}
               value={iconQuery}
               onChange={(event) => setIconQuery(event.target.value)}
-              autoFocus
             />
           )}
-          <div className="max-h-44 space-y-1 overflow-y-auto">
+          <div className="market-catalog-results max-h-44 space-y-1 overflow-y-auto">
             {matches.map((option) => (
               <button
                 key={option.id}

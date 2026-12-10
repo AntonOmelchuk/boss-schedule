@@ -1,6 +1,6 @@
 import "./marketplace.css";
 
-import { Plus, Search, Store } from "lucide-react";
+import { Plus, Search, SlidersHorizontal, Store } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -13,14 +13,8 @@ import useAuthStore from "../../store/useAuthStore";
 import ListingCard from "./components/ListingCard";
 import ListingForm from "./components/ListingForm";
 import MarketplaceDialog from "./components/MarketplaceDialog";
-import {
-  ADENA_PER_GB,
-  filterListings,
-  ITEM_CATEGORIES,
-  LISTING_SORT,
-  LISTING_TYPES,
-  sortListings,
-} from "./marketplace";
+import MarketplaceFilters from "./components/MarketplaceFilters";
+import { filterListings, LISTING_SORT, sortListings } from "./marketplace";
 import {
   continueAsGuest,
   createListing,
@@ -55,6 +49,8 @@ export default function MarketplacePage() {
   const hasFilters = Boolean(
     searchFields.some(([field]) => filters[field].trim()) || filters.type || filters.category,
   );
+  const activeFilterCount = [filters.type, filters.category, filters.mine, sort !== LISTING_SORT.NEWEST]
+    .filter(Boolean).length;
   const orderedListings = useMemo(() => {
     const activeFilters = { ...filters, ...(isMobile ? { itemQuery: "", authorQuery: "" } : { quickQuery: "" }) };
     return sortListings(filterListings(listings, activeFilters), sort);
@@ -63,6 +59,11 @@ export default function MarketplacePage() {
 
   function changeFilter(field, value) {
     setFilters((current) => ({ ...current, [field]: value }));
+  }
+
+  function clearAdvancedFilters() {
+    setFilters((current) => ({ ...current, type: "", category: "", mine: false }));
+    setSort(LISTING_SORT.NEWEST);
   }
 
   function openDialog(next) {
@@ -127,36 +128,49 @@ export default function MarketplacePage() {
     openDialog(null);
   }
 
+  const filterControls = (
+    <MarketplaceFilters
+      labels={labels}
+      locale={locale}
+      filters={filters}
+      onFilterChange={changeFilter}
+      sort={sort}
+      onSortChange={setSort}
+      showMine={Boolean(publisher)}
+    />
+  );
+
   return (
     <div className="market-page relative min-h-screen w-full space-y-4 py-4 sm:space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <PageBadgeTitle
-            badgeText={labels.beta}
-            title={labels.title}
-            subTitle={labels.subtitle}
-            bgColor="bg-amber-600"
-          />
-          <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
-        </div>
-        <button
-          className="market-primary shrink-0"
-          type="button"
-          onClick={() => openDialog(publisher ? { type: "create", user: publisher } : { type: "access" })}
-        >
-          <Plus size={18} aria-hidden="true" /> {labels.create}
-        </button>
+      <div>
+        <PageBadgeTitle
+          badgeText={labels.beta}
+          title={labels.title}
+          subTitle={labels.subtitle}
+          bgColor="bg-amber-600"
+          action={(
+            <button
+              className="market-primary market-create-button shrink-0 whitespace-nowrap text-sm"
+              type="button"
+              aria-label={labels.create}
+              onClick={() => openDialog(publisher ? { type: "create", user: publisher } : { type: "access" })}
+            >
+              <Plus size={16} aria-hidden="true" /> {isMobile ? labels.createShort : labels.create}
+            </button>
+          )}
+        />
+        <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
       </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className={isMobile ? "market-mobile-search flex items-center gap-2" : "grid grid-cols-2 gap-3"}>
           {searchFields.map(([field, label, placeholder]) => (
-            <label key={field} className="market-label min-w-0">
+            <label key={field} className="market-label min-w-0 flex-1">
               <span className={isMobile ? "sr-only" : undefined}>{label}</span>
               <span className="relative block">
                 <Search
                   size={16}
-                  className="pointer-events-none absolute left-3 top-3.5 text-slate-400"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
                   aria-hidden="true"
                 />
                 <input
@@ -169,67 +183,21 @@ export default function MarketplacePage() {
               </span>
             </label>
           ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div role="group" aria-label={labels.listingType} className="flex flex-wrap gap-1.5 text-sm">
-            {[["", labels.all], ...Object.values(LISTING_TYPES).map((type) => [type, labels.types[type]])]
-              .map(([type, label]) => (
-                <button
-                  key={type}
-                  className="market-filter"
-                  type="button"
-                  aria-pressed={filters.type === type}
-                  onClick={() => changeFilter("type", type)}
-                >
-                  {label}
-                </button>
-              ))}
-          </div>
-          {publisher && (
+          {isMobile && (
             <button
               type="button"
-              className="market-filter text-sm"
-              aria-pressed={filters.mine}
-              onClick={() => changeFilter("mine", !filters.mine)}
+              className="market-filter shrink-0 text-sm"
+              aria-haspopup="dialog"
+              data-active={activeFilterCount > 0}
+              onClick={() => openDialog({ type: "filters" })}
             >
-              {labels.mine}
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              {labels.filters}
+              {activeFilterCount > 0 && <span className="text-xs tabular-nums">{activeFilterCount}</span>}
             </button>
           )}
         </div>
-        <div role="group" aria-label={labels.category} className="market-category-filters text-sm">
-          {[["", labels.allCategories], ...Object.values(ITEM_CATEGORIES).map((category) => (
-            [category, labels.categories[category]]
-          ))].map(([category, label]) => (
-            <button
-              key={category}
-              className="market-filter shrink-0 whitespace-nowrap"
-              type="button"
-              aria-pressed={filters.category === category}
-              onClick={() => changeFilter("category", category)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <label className="market-label flex min-w-0 items-center gap-2">
-            <span className="shrink-0">{labels.sort}</span>
-            <select
-              className="market-input market-sort-input min-w-0"
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-            >
-              {Object.values(LISTING_SORT).map((value) => (
-                <option key={value} value={value}>{labels.sortOptions[value]}</option>
-              ))}
-            </select>
-          </label>
-          {sort !== LISTING_SORT.NEWEST && (
-            <p className="text-xs text-slate-400">
-              {labels.exchangeRate} 1 GB = {new Intl.NumberFormat(locale).format(ADENA_PER_GB)} Adena.
-            </p>
-          )}
-        </div>
+        {!isMobile && filterControls}
       </div>
 
       {loadState !== "ready" ? (
@@ -267,6 +235,25 @@ export default function MarketplacePage() {
             </button>
           )}
         </div>
+      )}
+
+      {dialog?.type === "filters" && (
+        <MarketplaceDialog title={labels.filters} onClose={() => openDialog(null)} closeLabel={labels.close}>
+          <div className="market-dialog-body p-4">{filterControls}</div>
+          <div className="market-dialog-actions">
+            <button
+              className="market-secondary"
+              type="button"
+              disabled={!activeFilterCount}
+              onClick={clearAdvancedFilters}
+            >
+              {labels.clear}
+            </button>
+            <button className="market-primary" type="button" onClick={() => openDialog(null)}>
+              {labels.done}
+            </button>
+          </div>
+        </MarketplaceDialog>
       )}
 
       {dialog?.type === "access" && (

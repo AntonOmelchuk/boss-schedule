@@ -131,55 +131,55 @@ export default function ListingCard({
 
   return (
     <article data-category={category} className="market-card">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="market-type-badge" data-type={listing.type}>
-          <TypeIcon size={14} aria-hidden="true" />{labels.types[listing.type]}
-        </span>
-        <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="market-type-badge" data-type={listing.type}>
+            <TypeIcon size={14} aria-hidden="true" />{labels.types[listing.type]}
+          </span>
           <time
             aria-label={`${labels.publishedAt} ${displayDate}`}
-            className="text-xs text-slate-400"
+            className="min-w-0 text-xs text-slate-400"
             dateTime={publicationDate.toISOString()}
           >
             {displayDate}
           </time>
-          {owned && (
-            <>
-              <button
-                type="button"
-                aria-label={labels.refreshPublication}
-                title={labels.refreshPublication}
-                className="market-icon-button"
-                disabled={refreshDisabled}
-                onClick={onRefresh}
-              >
-                <RefreshCw
-                  size={15}
-                  className={refreshing ? "motion-safe:animate-spin" : undefined}
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                type="button"
-                aria-label={labels.edit}
-                title={labels.edit}
-                className="market-icon-button"
-                onClick={onEdit}
-              >
-                <Pencil size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label={labels.delete}
-                title={labels.delete}
-                className="market-icon-button"
-                onClick={onDelete}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-              </button>
-            </>
-          )}
         </div>
+        {owned && (
+          <div className="flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              aria-label={labels.refreshPublication}
+              title={labels.refreshPublication}
+              className="market-icon-button"
+              disabled={refreshDisabled}
+              onClick={onRefresh}
+            >
+              <RefreshCw
+                size={15}
+                className={refreshing ? "motion-safe:animate-spin" : undefined}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label={labels.edit}
+              title={labels.edit}
+              className="market-icon-button"
+              onClick={onEdit}
+            >
+              <Pencil size={15} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={labels.delete}
+              title={labels.delete}
+              className="market-icon-button"
+              onClick={onDelete}
+            >
+              <Trash2 size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
       <ul aria-label={labels.items} className="grid min-w-0 gap-2">
         {items.map((item, index) => <ListingItem key={index} item={item} labels={labels} />)}

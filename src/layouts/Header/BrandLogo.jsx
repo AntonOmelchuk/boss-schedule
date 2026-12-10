@@ -4,12 +4,12 @@ const BrandLogo = ({ onClick }) => {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-3 cursor-pointer hover:opacity-80"
+      className="flex min-w-0 items-center gap-2 cursor-pointer hover:opacity-80 md:gap-3"
     >
       <img
         src={logo}
         alt="The 3rd Side logo"
-        className="w-10 h-10 object-contain rounded-full filter drop-shadow-[0_0_10px_rgba(245,158,11,0.3)]"
+        className="w-10 h-10 shrink-0 object-contain rounded-full filter drop-shadow-[0_0_10px_rgba(245,158,11,0.3)]"
       />
       <div className="flex flex-col">
         <h1 className="text-sm text-amber-500 font-semibold tracking-wider uppercase">
