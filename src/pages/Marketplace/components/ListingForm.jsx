@@ -144,10 +144,10 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
                       aria-label={draft.type === LISTING_TYPES.BUY ? labels.budget : labels.price}
                       className="market-input"
                       aria-describedby={isAdena ? adenaHintId : undefined}
-                      inputMode={isAdena ? "decimal" : "numeric"}
+                      inputMode="decimal"
                       maxLength={24}
                       required
-                      placeholder={isAdena ? "40" : "10"}
+                      placeholder={isAdena ? "40" : "4.5"}
                       value={draft.amount}
                       onChange={(event) => change("amount", event.target.value)}
                     />
