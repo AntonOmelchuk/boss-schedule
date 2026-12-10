@@ -3,8 +3,9 @@ export const REDIRECT_URI =
   import.meta.env.VITE_DISCORD_REDIRECT_URI ||
   "http://localhost:5173/auth/callback";
 
-const MARKETPLACE_STATE_KEY = "marketplaceDiscordOAuth";
-const MARKETPLACE_STATE_PREFIX = "marketplace.";
+const STATE_KEY = "discordOAuth";
+const STANDARD_CONTEXT = "standard";
+const MARKETPLACE_CONTEXT = "marketplace";
 
 const discordParams = new URLSearchParams({
   client_id: DISCORD_CLIENT_ID,
@@ -13,20 +14,26 @@ const discordParams = new URLSearchParams({
   scope: "identify",
 });
 
-export const DISCORD_AUTH_URL = `https://discord.com/oauth2/authorize?${discordParams}`;
+const DISCORD_AUTH_URL = `https://discord.com/oauth2/authorize?${discordParams}`;
 
-export function beginMarketplaceDiscordLogin() {
-  const state = `${MARKETPLACE_STATE_PREFIX}${crypto.randomUUID()}`;
-  sessionStorage.setItem(MARKETPLACE_STATE_KEY, state);
+export function beginDiscordLogin(context = STANDARD_CONTEXT) {
+  const state = `${context}.${crypto.randomUUID()}`;
+  sessionStorage.setItem(STATE_KEY, state);
   const url = new URL(DISCORD_AUTH_URL);
   url.searchParams.set("state", state);
   window.location.assign(url.href);
 }
 
-export function consumeMarketplaceDiscordState(state) {
-  if (!state?.startsWith(MARKETPLACE_STATE_PREFIX)) return "standard";
-  const expectedState = sessionStorage.getItem(MARKETPLACE_STATE_KEY);
-  if (state !== expectedState) return "invalid";
-  sessionStorage.removeItem(MARKETPLACE_STATE_KEY);
-  return "marketplace";
+export function beginMarketplaceDiscordLogin() {
+  beginDiscordLogin(MARKETPLACE_CONTEXT);
+}
+
+export function consumeDiscordState(state) {
+  if (!state || state !== sessionStorage.getItem(STATE_KEY)) return null;
+  sessionStorage.removeItem(STATE_KEY);
+  return state.startsWith(`${MARKETPLACE_CONTEXT}.`) ? MARKETPLACE_CONTEXT : STANDARD_CONTEXT;
+}
+
+export function hasProfileIdentity(user) {
+  return Boolean(user?.char_name?.trim() && user?.cp_name?.trim());
 }

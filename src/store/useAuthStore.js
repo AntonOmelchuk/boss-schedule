@@ -3,12 +3,16 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { BASE_URL } from "../constants/general";
+import { ROLES } from "../constants/roles";
+
+function normalizeUser(user) {
+  return user?.role === "CO-ADMIN" ? { ...user, role: ROLES.CO_ADMIN } : user;
+}
 
 const useAuthStore = create(
   persist(
     (set, get) => ({
       user: null,
-      token: null,
       isAuthenticated: false,
       isAuthenticating: false,
       authError: null,
@@ -32,23 +36,23 @@ const useAuthStore = create(
 
           const data = await response.json();
 
-          if (data.token) {
-            const auth = getAuth();
-
-            await signInWithCustomToken(auth, data.token);
-          } else {
-            console.error("❌ [DEBUG FRONTEND] No token in response!");
+          if (!data.token || !data.user?.discord_id) throw new Error("Missing sign-in credentials.");
+          const auth = getAuth();
+          const credential = await signInWithCustomToken(auth, data.token);
+          if (credential.user.uid !== data.user.discord_id) {
+            await signOut(auth);
+            throw new Error("Firebase user does not match the Discord profile.");
           }
+          const user = normalizeUser(data.user);
 
           set({
-            user: data.user,
-            token: data.token,
+            user,
             isAuthenticated: true,
             isAuthenticating: false,
             authError: null,
           });
 
-          return data.user;
+          return user;
         } catch (err) {
           console.error("Zustand Discord Auth Error:", err);
           set({
@@ -60,16 +64,9 @@ const useAuthStore = create(
         }
       },
 
-      setUser: (userData, token = null) =>
-        set({
-          user: userData,
-          token: token || userData?.token,
-          isAuthenticated: Boolean(userData),
-        }),
-
-      updateProfile: (updatedFields) =>
+      updateProfile: (updatedFields, discordId) =>
         set((state) => ({
-          user: state.user ? { ...state.user, ...updatedFields } : null,
+          user: state.user?.discord_id === discordId ? { ...state.user, ...updatedFields } : state.user,
         })),
 
       logout: async () => {
@@ -82,7 +79,6 @@ const useAuthStore = create(
 
         set({
           user: null,
-          token: null,
           isAuthenticated: false,
           authError: null,
           isAuthenticating: false,
@@ -91,9 +87,10 @@ const useAuthStore = create(
     }),
     {
       name: "auth_storage",
+      version: 1,
+      migrate: (state) => ({ user: normalizeUser(state?.user), isAuthenticated: Boolean(state?.isAuthenticated) }),
       partialize: (state) => ({
         user: state.user,
-        token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
     },

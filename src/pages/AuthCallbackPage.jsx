@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import Loader from "../components/UI/Loader";
-import { consumeMarketplaceDiscordState } from "../constants/auth";
+import { consumeDiscordState, hasProfileIdentity } from "../constants/auth";
 import { MARKETPLACE_ROUTE } from "../constants/routes";
 import useTranslation from "../hooks/useTranslation";
 import useAuthStore from "../store/useAuthStore";
@@ -23,8 +23,8 @@ const AuthCallbackPage = () => {
 
     if (!hasTriggered.current) {
       hasTriggered.current = true;
-      const authContext = consumeMarketplaceDiscordState(searchParams.get("state"));
-      if (authContext === "invalid") {
+      const authContext = consumeDiscordState(searchParams.get("state"));
+      if (!authContext) {
         setInvalidState(true);
         return;
       }
@@ -35,7 +35,7 @@ const AuthCallbackPage = () => {
 
           if (authContext === "marketplace") {
             navigate(MARKETPLACE_ROUTE, { replace: true });
-          } else if (!user.char_name || !user.cp_name || !user.is_setup_complete) {
+          } else if (!hasProfileIdentity(user)) {
             navigate("/onboarding", { replace: true });
           } else {
             navigate("/", { replace: true });
@@ -58,7 +58,7 @@ const AuthCallbackPage = () => {
           <span className="text-3xl">⚠️</span>
           <h2 className="text-lg font-bold text-white">{t.authErrorTitle}</h2>
           <p className="text-xs text-red-400">
-            {authError || (invalidState ? t.marketplace.loginExpired : t.authCodeMissing)}
+            {invalidState ? t.marketplace.loginExpired : authError ? t.profileIdentity.loginError : t.authCodeMissing}
           </p>
           <button
             onClick={() => navigate("/")}

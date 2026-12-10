@@ -1,5 +1,5 @@
 // src/components/FormControls/SelectNickname.jsx
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import useTranslation from "../../hooks/useTranslation";
 
@@ -12,9 +12,11 @@ const SelectNickname = ({
   setSelectedChar,
   playerList = [],
   isDisabled = false,
+  maxLength,
 }) => {
   const { t } = useTranslation();
   const [isCustomMode, setIsCustomMode] = useState(false);
+  const id = useId();
 
   const handleModeToggle = () => {
     setIsCustomMode((prev) => !prev);
@@ -24,7 +26,7 @@ const SelectNickname = ({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-bold text-slate-300">
+        <label htmlFor={id} className="block text-xs font-bold text-slate-300">
           {t.afkChecker?.nicknameLabel || t.onboarding?.step2Label}
         </label>
         <button
@@ -41,7 +43,9 @@ const SelectNickname = ({
 
       {isCustomMode ? (
         <input
+          id={id}
           type="text"
+          maxLength={maxLength}
           value={selectedChar}
           onChange={(e) => setSelectedChar(e.target.value)}
           placeholder={t.afkChecker?.customNamePlaceholder}
@@ -52,6 +56,7 @@ const SelectNickname = ({
         />
       ) : (
         <select
+          id={id}
           value={selectedChar}
           onChange={(e) => setSelectedChar(e.target.value)}
           disabled={isDisabled}
