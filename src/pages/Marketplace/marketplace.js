@@ -1,3 +1,4 @@
+import ancientAdenaIcon from "../../assets/loot/misc/ancientAdena.png";
 import { BOSS_ICONS, EPIC_COLORS } from "../../constants/general";
 import { LOOT_CATEGORIES, LOOT_PRESETS } from "../../constants/lootItems";
 
@@ -56,6 +57,7 @@ const epicCatalog = [
 
 export const MARKET_CATALOG = [
   ...epicCatalog,
+  { id: "ancient_adena", name: "Ancient Adena", category: ITEM_CATEGORIES.OTHER, icon: ancientAdenaIcon },
   ...LOOT_PRESETS.map(({ id, name, icon, category, set }) => ({
     id, name, icon, set, category: lootCategories[category] || ITEM_CATEGORIES.OTHER,
   })),
@@ -68,7 +70,7 @@ export function findCatalogItem(id) {
 }
 
 export function getItemCategory(item) {
-  return findCatalogItem(item.catalogId)?.category || item.category;
+  return item.category || findCatalogItem(item.catalogId)?.category || ITEM_CATEGORIES.OTHER;
 }
 
 export function supportsEnchant(category) {
@@ -85,20 +87,25 @@ export function matchesCatalogItem(item, term) {
     .some((value) => normalizeSearch(value).includes(term));
 }
 
-export function filterListings(listings, { itemQuery, authorQuery, type, category }) {
+export function filterListings(listings, { itemQuery, authorQuery, quickQuery, type, category }) {
   const itemTerm = normalizeSearch(itemQuery);
   const authorTerm = normalizeSearch(authorQuery);
+  const quickTerm = normalizeSearch(quickQuery);
   return listings.filter((listing) => {
     if (type && listing.type !== type) return false;
     const contacts = listing.contacts || {};
-    const matchesAuthor = !authorTerm || [contacts.game, contacts.discord, contacts.telegram]
-      .some((name) => normalizeSearch(name).includes(authorTerm));
-    const matchesItem = (!itemTerm && !category) || Object.values(listing.items || {}).some((item) => {
-      if (category && getItemCategory(item) !== category) return false;
+    const names = [contacts.game, contacts.discord, contacts.telegram];
+    const items = Object.values(listing.items || {}).filter((item) => !category || getItemCategory(item) === category);
+    if (category && !items.length) return false;
+
+    const matchesAuthor = (term) => !term || names.some((name) => normalizeSearch(name).includes(term));
+    const matchesItem = (term) => !term || items.some((item) => {
+      const name = normalizeSearch(item.name);
       const preset = findCatalogItem(item.catalogId);
-      return normalizeSearch(item.name).includes(itemTerm) || (preset && matchesCatalogItem(preset, itemTerm));
+      return name.includes(term) ||
+        (preset && name === normalizeSearch(preset.name) && matchesCatalogItem(preset, term));
     });
-    return matchesAuthor && matchesItem;
+    return matchesAuthor(authorTerm) && matchesItem(itemTerm) && (matchesItem(quickTerm) || matchesAuthor(quickTerm));
   });
 }
 
@@ -142,7 +149,7 @@ export function newItem(item = {}) {
   return {
     rowId: crypto.randomUUID(),
     name: item.name || "",
-    category: item.category || ITEM_CATEGORIES.OTHER,
+    category: getItemCategory(item),
     catalogId: item.catalogId || "",
     quantity: String(item.quantity ?? 1),
     enchant: String(item.enchant ?? ""),

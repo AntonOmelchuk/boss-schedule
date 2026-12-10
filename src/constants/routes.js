@@ -166,10 +166,10 @@ export const NAV_CONFIG = [
     path: MARKETPLACE_ROUTE,
     titleKey: "navMarketplace",
     icon: Store,
-    mobileActiveClass: "text-yellow-300",
+    mobileActiveClass: "text-emerald-300",
     onlyMobile: true,
-    indicatorGradient: "from-orange-500 via-amber-400 to-yellow-300",
-    indicatorShadow: "shadow-[0_-2px_10px_rgba(245,158,11,0.7)]",
+    indicatorGradient: "from-emerald-500 via-emerald-400 to-teal-300",
+    indicatorShadow: "shadow-[0_-2px_10px_rgba(16,185,129,0.7)]",
   },
   {
     id: NAV_ITEMS.STATISTICS_POINTS,

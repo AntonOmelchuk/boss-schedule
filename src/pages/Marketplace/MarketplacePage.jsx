@@ -6,7 +6,8 @@ import toast from "react-hot-toast";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { beginMarketplaceDiscordLogin } from "../../constants/auth";
-import { LANGUAGES } from "../../constants/general";
+import { BREAKPOINTS, LANGUAGES } from "../../constants/general";
+import useMediaQuery from "../../hooks/useMediaQuery";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import ListingCard from "./components/ListingCard";
@@ -29,12 +30,13 @@ import {
 } from "./marketplaceService";
 import useMarketplace from "./useMarketplace";
 
-const initialFilters = { itemQuery: "", authorQuery: "", type: "", category: "", mine: false };
+const initialFilters = { itemQuery: "", authorQuery: "", quickQuery: "", type: "", category: "", mine: false };
 
 export default function MarketplacePage() {
   const { t, language } = useTranslation();
   const labels = t.marketplace;
   const locale = language === LANGUAGES.UA ? "uk-UA" : "en-US";
+  const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
   const profile = useAuthStore((state) => state.user);
   const { listings, loadState, discordUser, guestUser, getOwner } = useMarketplace();
   const [filters, setFilters] = useState(initialFilters);
@@ -46,13 +48,17 @@ export default function MarketplacePage() {
   const refreshTask = useRef(false);
   const operation = useRef(false);
   const publisher = discordUser || guestUser;
+  const searchFields = isMobile ? [["quickQuery", labels.quickSearch, labels.quickSearchExample]] : [
+    ["itemQuery", labels.searchItem, labels.searchItemExample],
+    ["authorQuery", labels.searchAuthor, labels.searchAuthorExample],
+  ];
   const hasFilters = Boolean(
-    filters.itemQuery.trim() || filters.authorQuery.trim() || filters.type || filters.category,
+    searchFields.some(([field]) => filters[field].trim()) || filters.type || filters.category,
   );
-  const orderedListings = useMemo(
-    () => sortListings(filterListings(listings, filters), sort),
-    [listings, filters, sort],
-  );
+  const orderedListings = useMemo(() => {
+    const activeFilters = { ...filters, ...(isMobile ? { itemQuery: "", authorQuery: "" } : { quickQuery: "" }) };
+    return sortListings(filterListings(listings, activeFilters), sort);
+  }, [listings, filters, sort, isMobile]);
   const visibleListings = orderedListings.filter((listing) => !filters.mine || getOwner(listing));
 
   function changeFilter(field, value) {
@@ -143,13 +149,10 @@ export default function MarketplacePage() {
       </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            ["itemQuery", labels.searchItem, labels.searchItemExample],
-            ["authorQuery", labels.searchAuthor, labels.searchAuthorExample],
-          ].map(([field, label, placeholder]) => (
+        <div className="grid gap-3 md:grid-cols-2">
+          {searchFields.map(([field, label, placeholder]) => (
             <label key={field} className="market-label min-w-0">
-              {label}
+              <span className={isMobile ? "sr-only" : undefined}>{label}</span>
               <span className="relative block">
                 <Search
                   size={16}
@@ -167,40 +170,6 @@ export default function MarketplacePage() {
             </label>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="market-label min-w-0">
-            {labels.category}
-            <select
-              className="market-input"
-              aria-label={labels.category}
-              value={filters.category}
-              onChange={(event) => changeFilter("category", event.target.value)}
-            >
-              <option value="">{labels.allCategories}</option>
-              {Object.values(ITEM_CATEGORIES).map((category) => (
-                <option key={category} value={category}>{labels.categories[category]}</option>
-              ))}
-            </select>
-          </label>
-          <label className="market-label min-w-0">
-            {labels.sort}
-            <select
-              className="market-input"
-              aria-label={labels.sort}
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-            >
-              {Object.values(LISTING_SORT).map((value) => (
-                <option key={value} value={value}>{labels.sortOptions[value]}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {sort !== LISTING_SORT.NEWEST && (
-          <p className="text-xs text-slate-400">
-            {labels.exchangeRate} 1 GB = {new Intl.NumberFormat(locale).format(ADENA_PER_GB)} Adena.
-          </p>
-        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="group" aria-label={labels.listingType} className="flex flex-wrap gap-1.5 text-sm">
             {[["", labels.all], ...Object.values(LISTING_TYPES).map((type) => [type, labels.types[type]])]
@@ -225,6 +194,40 @@ export default function MarketplacePage() {
             >
               {labels.mine}
             </button>
+          )}
+        </div>
+        <div role="group" aria-label={labels.category} className="market-category-filters text-sm">
+          {[["", labels.allCategories], ...Object.values(ITEM_CATEGORIES).map((category) => (
+            [category, labels.categories[category]]
+          ))].map(([category, label]) => (
+            <button
+              key={category}
+              className="market-filter shrink-0 whitespace-nowrap"
+              type="button"
+              aria-pressed={filters.category === category}
+              onClick={() => changeFilter("category", category)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label className="market-label flex min-w-0 items-center gap-2">
+            <span className="shrink-0">{labels.sort}</span>
+            <select
+              className="market-input market-sort-input min-w-0"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+            >
+              {Object.values(LISTING_SORT).map((value) => (
+                <option key={value} value={value}>{labels.sortOptions[value]}</option>
+              ))}
+            </select>
+          </label>
+          {sort !== LISTING_SORT.NEWEST && (
+            <p className="text-xs text-slate-400">
+              {labels.exchangeRate} 1 GB = {new Intl.NumberFormat(locale).format(ADENA_PER_GB)} Adena.
+            </p>
           )}
         </div>
       </div>

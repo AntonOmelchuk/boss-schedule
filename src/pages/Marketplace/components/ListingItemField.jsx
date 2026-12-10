@@ -1,4 +1,4 @@
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Image, X } from "lucide-react";
 import { useId, useState } from "react";
 
 import {
@@ -12,13 +12,16 @@ import {
 } from "../marketplace";
 
 const inputStyle = "market-input";
+const CATALOG_MODE = { ITEM: "item", ICON: "icon" };
 
 export default function ListingItemField({ item, index, canRemove, onChange, onRemove, labels }) {
-  const [showCatalog, setShowCatalog] = useState(false);
+  const [catalogMode, setCatalogMode] = useState(null);
+  const [iconQuery, setIconQuery] = useState("");
   const prefix = useId();
   const preset = findCatalogItem(item.catalogId);
   const canEnchant = supportsEnchant(item.category);
-  const search = normalizeSearch(item.name);
+  const choosingIcon = catalogMode === CATALOG_MODE.ICON;
+  const search = normalizeSearch(choosingIcon ? iconQuery : item.name);
   const matches = MARKET_CATALOG.filter((option) => matchesCatalogItem(option, search)).slice(0, 7);
 
   function changeCategory(category, fields = {}) {
@@ -26,8 +29,17 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
   }
 
   function selectCatalogItem(next) {
-    changeCategory(next.category, { name: next.name, catalogId: next.id });
-    setShowCatalog(false);
+    if (choosingIcon) {
+      onChange({ ...item, catalogId: next.id });
+    } else {
+      changeCategory(next.category, { name: next.name, catalogId: next.id });
+    }
+    setCatalogMode(null);
+  }
+
+  function toggleIconPicker() {
+    setIconQuery("");
+    setCatalogMode(choosingIcon ? null : CATALOG_MODE.ICON);
   }
 
   return (
@@ -44,7 +56,6 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
         )}
       </div>
       <div className="flex items-center gap-2">
-        {preset && <img src={preset.icon} alt="" width={34} height={34} className="market-item-icon rounded-md" />}
         <input
           id={`${prefix}-name`}
           className={`min-w-0 flex-1 ${inputStyle}`}
@@ -53,45 +64,84 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
           value={item.name}
           placeholder={labels.itemPlaceholder}
           onChange={(event) => {
-            onChange({ ...item, name: event.target.value, catalogId: "" });
-            setShowCatalog(true);
+            onChange({ ...item, name: event.target.value });
+            setCatalogMode(CATALOG_MODE.ITEM);
           }}
         />
         <button
           type="button"
           aria-label={labels.itemPlaceholder}
-          aria-expanded={showCatalog}
+          aria-expanded={catalogMode === CATALOG_MODE.ITEM}
           aria-controls={`${prefix}-suggestions`}
-          onClick={() => setShowCatalog(!showCatalog)}
+          onClick={() => setCatalogMode(catalogMode === CATALOG_MODE.ITEM ? null : CATALOG_MODE.ITEM)}
           className="market-icon-button shrink-0"
         >
           <ChevronDown size={15} aria-hidden="true" />
         </button>
       </div>
-      {showCatalog && (
-        <div
-          id={`${prefix}-suggestions`}
-          className="mt-2 max-h-44 space-y-1 overflow-y-auto rounded-xl border border-slate-800 p-1"
+      <div className="mt-2 flex items-center gap-2">
+        <button
+          type="button"
+          className="market-filter text-xs"
+          aria-expanded={choosingIcon}
+          aria-controls={`${prefix}-suggestions`}
+          onClick={toggleIconPicker}
         >
-          {matches.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-sm hover:bg-slate-800"
-              onClick={() => selectCatalogItem(option)}
-            >
-              <img src={option.icon} alt="" width={24} height={24} className="shrink-0 rounded" />
-              <span className="min-w-0 flex-1 break-words">{option.name}</span>
-              <span className="text-xs text-slate-400">{labels.categories[option.category]}</span>
-            </button>
-          ))}
+          {preset ? <img src={preset.icon} alt="" width={24} height={24} className="shrink-0 rounded" />
+            : <Image size={15} aria-hidden="true" />}
+          {preset ? labels.changeIcon : labels.chooseIcon}
+        </button>
+        {preset && (
           <button
             type="button"
-            className="w-full rounded-lg p-2 text-left text-sm text-amber-300 hover:bg-slate-800"
-            onClick={() => setShowCatalog(false)}
+            className="market-icon-button"
+            aria-label={labels.removeIcon}
+            title={labels.removeIcon}
+            onClick={() => onChange({ ...item, catalogId: "" })}
           >
-            {labels.customItem}
+            <X size={15} aria-hidden="true" />
           </button>
+        )}
+      </div>
+      {catalogMode && (
+        <div id={`${prefix}-suggestions`} className="mt-2 space-y-1 rounded-xl border border-slate-800 p-1">
+          {choosingIcon && (
+            <input
+              type="search"
+              className={inputStyle}
+              aria-label={labels.iconSearch}
+              placeholder={labels.iconSearch}
+              value={iconQuery}
+              onChange={(event) => setIconQuery(event.target.value)}
+              autoFocus
+            />
+          )}
+          <div className="max-h-44 space-y-1 overflow-y-auto">
+            {matches.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-sm hover:bg-slate-800"
+                onClick={() => selectCatalogItem(option)}
+              >
+                <img src={option.icon} alt="" width={24} height={24} className="shrink-0 rounded" />
+                <span className="min-w-0 flex-1 break-words">{option.name}</span>
+                <span className="text-xs text-slate-400">{labels.categories[option.category]}</span>
+              </button>
+            ))}
+          </div>
+          {choosingIcon && !matches.length && (
+            <p role="status" className="p-2 text-sm text-slate-400">{labels.noIconsFound}</p>
+          )}
+          {!choosingIcon && (
+            <button
+              type="button"
+              className="w-full rounded-lg p-2 text-left text-sm text-amber-300 hover:bg-slate-800"
+              onClick={() => setCatalogMode(null)}
+            >
+              {labels.customItem}
+            </button>
+          )}
         </div>
       )}
       <div className={`mt-3 grid gap-2 ${canEnchant
@@ -103,7 +153,6 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
             className={inputStyle}
             aria-label={labels.category}
             value={item.category}
-            disabled={Boolean(preset)}
             onChange={(event) => changeCategory(event.target.value)}
           >
             {Object.values(ITEM_CATEGORIES).map((value) => (

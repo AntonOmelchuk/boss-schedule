@@ -46,12 +46,13 @@ function ListingItem({ item, labels }) {
   const preset = findCatalogItem(item.catalogId);
   const category = getItemCategory(item);
   const Icon = categoryIcons[category] || Package;
+  const presetColor = preset?.category === category ? preset.color : undefined;
 
   return (
     <li
       className="market-card-item"
       data-category={category}
-      style={preset?.color ? { "--item-accent": preset.color } : undefined}
+      style={presetColor ? { "--item-accent": presetColor } : undefined}
     >
       <div className="market-item-glyph">
         {preset ? (
