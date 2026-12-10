@@ -1,12 +1,16 @@
-import { DISCORD_AUTH_URL } from "../../constants/auth";
+import { beginMarketplaceDiscordLogin, DISCORD_AUTH_URL } from "../../constants/auth";
 import useTranslation from "../../hooks/useTranslation";
 
-const DiscordAuthButton = () => {
+const DiscordAuthButton = ({ returnToMarketplace }) => {
   const { t } = useTranslation();
 
   return (
     <a
       href={DISCORD_AUTH_URL}
+      onClick={returnToMarketplace ? (event) => {
+        event.preventDefault();
+        beginMarketplaceDiscordLogin();
+      } : undefined}
       className="flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold
         text-xs px-3.5 py-2 rounded-xl shadow-lg shadow-[#5865F2]/20 transition transform active:scale-95"
     >

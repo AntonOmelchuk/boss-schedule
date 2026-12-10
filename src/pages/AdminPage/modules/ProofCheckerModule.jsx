@@ -161,6 +161,7 @@ const ProofCheckerModule = () => {
       created_at: now,
       expires_at: now + durationSec * 1000,
       secret_code: generatedCode,
+      requires_code: Boolean(generatedCode),
       is_active: true,
       created_by: {
         discord_id: user?.discord_id || user?.uid || null,

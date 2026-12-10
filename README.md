@@ -30,6 +30,7 @@
    - Multi-language support (English & Ukrainian).
    - **Smart Alerts Cleanup:** Epic boss alerts automatically delete from Firebase once triggered (one-time dynamic events), while daily recurring PvP alerts persist in the database for upcoming days.
 4. **PWA Support:** Full Progressive Web App capability for Android and iOS with native-like push notifications.
+5. **Marketplace (Beta):** Browse listings and buy, sell, or trade items. Publish through Discord or as a guest.
 
 ---
 

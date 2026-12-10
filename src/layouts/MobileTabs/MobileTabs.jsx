@@ -66,7 +66,7 @@ const MobileTabs = () => {
   }`;
 
   return (
-    <div
+    <nav
       ref={containerRef}
       className="sticky bottom-0 z-50 w-full bg-black/40 border-t border-slate-800
         pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around shadow-2xl backdrop-blur-md"
@@ -93,11 +93,13 @@ const MobileTabs = () => {
 
           return (
             <button
+              type="button"
+              aria-current={isActive ? "page" : undefined}
               key={id}
               ref={(el) => (tabRefs.current[index] = el)}
               onClick={() => navigate(path)}
               className="flex-1 flex flex-col items-center justify-center
-                pt-1 cursor-pointer transition-transform duration-200 active:scale-110"
+                min-h-11 pt-1 cursor-pointer transition-transform duration-200 active:scale-110"
             >
               <span
                 className={`transition-all duration-200 ${
@@ -118,7 +120,7 @@ const MobileTabs = () => {
           );
         },
       )}
-    </div>
+    </nav>
   );
 };
 
