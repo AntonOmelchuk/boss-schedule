@@ -31,6 +31,12 @@
    - **Smart Alerts Cleanup:** Epic boss alerts automatically delete from Firebase once triggered (one-time dynamic events), while daily recurring PvP alerts persist in the database for upcoming days.
 4. **PWA Support:** Full Progressive Web App capability for Android and iOS with native-like push notifications.
 5. **Marketplace (Beta):** Browse listings and buy, sell, or trade items. Publish through Discord or as a guest.
+6. **CP directory and profiles:** Admins and co-admins manage CP names and Google Sheets roster links under **Admin → CP**.
+   Discord users pick their CP during onboarding and can update their CP or character nickname in Settings.
+
+The CP directory uses Firebase `cp_list`, while attendance analytics uses the overview spreadsheet.
+Deploy the API that serves `GET /api/auth/profile/cps` before enabling this frontend.
+Roster links can include a Google Sheets tab ID (`gid`). Renaming or removing a CP changes the directory and preserves existing profiles and attendance records.
 
 ---
 

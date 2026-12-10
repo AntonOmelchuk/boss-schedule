@@ -1,7 +1,10 @@
-import { DISCORD_AUTH_URL } from "../../constants/auth";
+import { useState } from "react";
+
+import { beginDiscordLogin, hasProfileIdentity } from "../../constants/auth";
 import { useIsPWA } from "../../hooks/useIsPWA";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
+import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
 import DeveloperCredits from "./DeveloperCredits";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -11,10 +14,14 @@ const SettingsModal = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const isPWA = useIsPWA();
   const { user, isAuthenticated, logout } = useAuthStore();
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  const isSetupComplete =
-    user?.is_setup_complete ||
-    (Boolean(user?.char_name) && Boolean(user?.cp_name));
+  function closeSettings() {
+    setEditing(false);
+    setSaved(false);
+    onClose();
+  }
 
   if (!isOpen) return null;
 
@@ -33,7 +40,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
             <span>⚙️</span> {t.settingsTitle}
           </h3>
           <button
-            onClick={onClose}
+            onClick={closeSettings}
             className="text-slate-400 hover:text-white text-xl font-bold p-1 rounded-lg hover:bg-slate-800
               transition-colors cursor-pointer"
           >
@@ -70,7 +77,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
 
               {/* Logout Button */}
               <button
-                onClick={logout}
+                onClick={() => { setEditing(false); setSaved(false); logout(); }}
                 className="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20
                   rounded-lg text-xs font-semibold transition cursor-pointer"
               >
@@ -78,35 +85,44 @@ const SettingsModal = ({ isOpen, onClose }) => {
               </button>
             </div>
 
-            {/* Fixed Read-only Profile Info */}
-            {isSetupComplete && (
-              <div
-                className="bg-slate-900/80 border border-slate-800/80 rounded-lg p-2.5 flex items-center
-                  justify-between"
-              >
-                <div>
-                  <span className="text-xs text-slate-400 uppercase tracking-wider">
-                    {t.cpNameLabel}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-sm font-bold text-slate-200">
-                    {user.cp_name || "—"}
-                  </span>
-                </div>
+            {editing ? (
+              <ProfileIdentityForm
+                key={user.discord_id}
+                user={user}
+                onCancel={() => setEditing(false)}
+                onSaved={() => { setEditing(false); setSaved(true); }}
+              />
+            ) : (
+              <div className="space-y-2">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+                  <dt className="text-slate-400">{t.cpNameLabel}</dt>
+                  <dd className="text-right font-semibold break-words">{user.cp_name || "—"}</dd>
+                  <dt className="text-slate-400">{t.profileIdentity.nickname}</dt>
+                  <dd className="text-right font-semibold break-words">{user.char_name || "—"}</dd>
+                </dl>
+                <button
+                  type="button"
+                  className="w-full rounded-lg border border-amber-500/30 px-3 py-2 text-xs font-bold text-amber-300
+                    hover:bg-amber-500/10"
+                  onClick={() => { setSaved(false); setEditing(true); }}
+                >
+                  {hasProfileIdentity(user) ? t.profileIdentity.edit : t.profileIdentity.complete}
+                </button>
               </div>
             )}
+            {saved && <p role="status" className="text-xs text-emerald-300">{t.profileIdentity.saved}</p>}
           </div>
         ) : (
           <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 text-center space-y-3">
             <p className="text-xs text-slate-400">{t.loginDescription}</p>
-            <a
-              href={DISCORD_AUTH_URL}
+            <button
+              type="button"
+              onClick={() => beginDiscordLogin()}
               className="inline-flex items-center justify-center gap-2 w-full py-2 bg-[#5865F2]
                 hover:bg-[#4752C4] text-white font-bold text-xs rounded-xl shadow-lg shadow-[#5865F2]/20 transition"
             >
               {t.loginViaDiscord}
-            </a>
+            </button>
           </div>
         )}
 
@@ -121,7 +137,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
         {/* Footer Close Button */}
         <div className="pt-1">
           <button
-            onClick={onClose}
+            onClick={closeSettings}
             className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl
               transition-colors cursor-pointer"
           >
