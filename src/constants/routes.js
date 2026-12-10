@@ -64,6 +64,17 @@ export const NAV_CONFIG = [
     indicatorShadow: "shadow-[0_-2px_10px_rgba(14,165,233,0.7)]",
   },
   {
+    id: NAV_ITEMS.MARKETPLACE,
+    path: MARKETPLACE_ROUTE,
+    titleKey: "navMarketplace",
+    icon: Store,
+    activeClass:
+      "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]",
+    mobileActiveClass: "text-emerald-300",
+    indicatorGradient: "from-emerald-500 via-emerald-400 to-teal-300",
+    indicatorShadow: "shadow-[0_-2px_10px_rgba(16,185,129,0.7)]",
+  },
+  {
     id: NAV_ITEMS.MEDIA,
     path: "/media",
     titleKey: "navMedia",
@@ -92,12 +103,6 @@ export const NAV_CONFIG = [
         titleKey: "navLootRandomizer",
         icon: Compass,
         hideOnMobile: true,
-      },
-      {
-        id: NAV_ITEMS.MARKETPLACE,
-        path: MARKETPLACE_ROUTE,
-        titleKey: "navMarketplace",
-        icon: Store,
       },
       // {
       //   id: "proof",
@@ -160,16 +165,6 @@ export const NAV_CONFIG = [
         icon: Target,
       },
     ],
-  },
-  {
-    id: NAV_ITEMS.MARKETPLACE,
-    path: MARKETPLACE_ROUTE,
-    titleKey: "navMarketplace",
-    icon: Store,
-    mobileActiveClass: "text-emerald-300",
-    onlyMobile: true,
-    indicatorGradient: "from-emerald-500 via-emerald-400 to-teal-300",
-    indicatorShadow: "shadow-[0_-2px_10px_rgba(16,185,129,0.7)]",
   },
   {
     id: NAV_ITEMS.STATISTICS_POINTS,
