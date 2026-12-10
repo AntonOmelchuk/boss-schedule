@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 
 import useTranslation from "../../hooks/useTranslation";
+import ManualSelectionToggle from "./ManualSelectionToggle";
 
 /**
  * Reusable Nickname Selector component that allows choosing from a list
@@ -13,6 +14,7 @@ const SelectNickname = ({
   playerList = [],
   isDisabled = false,
   maxLength,
+  manualOnly = false,
 }) => {
   const { t } = useTranslation();
   const [isCustomMode, setIsCustomMode] = useState(false);
@@ -24,30 +26,26 @@ const SelectNickname = ({
   };
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
+    <div className="space-y-1.5 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <label htmlFor={id} className="block text-xs font-bold text-slate-300">
           {t.afkChecker?.nicknameLabel || t.onboarding?.step2Label}
         </label>
-        <button
-          type="button"
-          onClick={handleModeToggle}
-          disabled={isDisabled}
-          className="text-[11px] text-amber-400 hover:text-amber-300 transition cursor-pointer disabled:opacity-50"
-        >
-          {isCustomMode
-            ? t.afkChecker?.selectFromListBtn
-            : t.afkChecker?.typeManuallyBtn}
-        </button>
+        {!manualOnly && (
+          <ManualSelectionToggle manual={isCustomMode} onClick={handleModeToggle} disabled={isDisabled} />
+        )}
       </div>
 
-      {isCustomMode ? (
+      {manualOnly || isCustomMode ? (
         <input
           id={id}
           type="text"
           maxLength={maxLength}
           value={selectedChar}
-          onChange={(e) => setSelectedChar(e.target.value)}
+          onChange={(e) => {
+            setIsCustomMode(true);
+            setSelectedChar(e.target.value);
+          }}
           placeholder={t.afkChecker?.customNamePlaceholder}
           disabled={isDisabled}
           className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white

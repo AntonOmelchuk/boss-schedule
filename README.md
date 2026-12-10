@@ -36,6 +36,9 @@
 
 The CP directory uses Firebase `cp_list`, while attendance analytics uses the overview spreadsheet.
 Deploy the API that serves `GET /api/auth/profile/cps` before enabling this frontend.
+**Import CP names** adds the missing names from the December 10, 2026 snapshot of the
+[CP Bank sheet](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=0#gid=0)
+and preserves existing entries. Roster links are optional. Registration and Settings support manual CP and nickname entry.
 Roster links can include a Google Sheets tab ID (`gid`). Renaming or removing a CP changes the directory and preserves existing profiles and attendance records.
 
 ---

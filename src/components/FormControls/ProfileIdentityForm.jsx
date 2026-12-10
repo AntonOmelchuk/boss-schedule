@@ -14,12 +14,15 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
   const updateProfile = useAuthStore((state) => state.updateProfile);
   const [selectedCp, setSelectedCp] = useState(user.cp_name || "");
   const [selectedChar, setSelectedChar] = useState(user.char_name || "");
+  const [manualCp, setManualCp] = useState(false);
   const [cps, setCps] = useState(null);
   const [roster, setRoster] = useState(null);
   const [cpRequest, setCpRequest] = useState(0);
   const [rosterRequest, setRosterRequest] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const useManualCp = manualCp || Boolean(cps && !cps.names.length);
+  const rosterCp = useManualCp ? "" : selectedCp;
 
   useEffect(() => {
     const request = new AbortController();
@@ -36,25 +39,27 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
   }, [cpRequest, user.discord_id]);
 
   useEffect(() => {
-    if (!selectedCp) return;
+    if (!rosterCp) return;
     const request = new AbortController();
-    fetchCpRoster(selectedCp, request.signal)
+    fetchCpRoster(rosterCp, request.signal)
       .then((names) => {
-        if (!request.signal.aborted) setRoster({ names, cp: selectedCp });
+        if (!request.signal.aborted) setRoster({ names, cp: rosterCp });
       })
       .catch(() => {
-        if (!request.signal.aborted) setRoster({ error: true, names: [], cp: selectedCp });
+        if (!request.signal.aborted) setRoster({ error: true, names: [], cp: rosterCp });
       });
     return () => request.abort();
-  }, [rosterRequest, selectedCp]);
+  }, [rosterRequest, rosterCp]);
 
   const originalCp = user.cp_name;
   const cpList = [...new Set([...(cps?.names ?? []), ...(originalCp ? [originalCp] : [])])];
-  const activeRoster = roster?.cp === selectedCp ? roster : null;
+  const activeRoster = roster?.cp === rosterCp ? roster : null;
   const previousChar = selectedCp === originalCp && user.char_name;
   const playerList = [...new Set([...(activeRoster?.names ?? []), ...(previousChar ? [previousChar] : [])])];
-  const canSave = !saving && cpList.includes(selectedCp) && selectedChar.trim() &&
-    selectedChar.trim().length <= CP_NAME_LIMIT && cps?.error !== "signInAgain";
+  const cp = selectedCp.trim();
+  const nickname = selectedChar.trim();
+  const canSave = !saving && cp && cp.length <= CP_NAME_LIMIT && (useManualCp || cpList.includes(cp)) &&
+    nickname && nickname.length <= CP_NAME_LIMIT && cps?.error !== "signInAgain";
 
   async function submit(event) {
     event.preventDefault();
@@ -62,7 +67,7 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
     setSaving(true);
     setSaveError("");
     try {
-      const profile = await saveProfileIdentity(user.discord_id, selectedCp, selectedChar);
+      const profile = await saveProfileIdentity(user.discord_id, cp, nickname);
       updateProfile(profile, user.discord_id);
       onSaved();
     } catch (error) {
@@ -73,22 +78,34 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form className="space-y-4 text-left" onSubmit={submit}>
       <SelectCP
         cpList={cpList}
         selectedCp={selectedCp}
         loadingCps={!cps && !cpList.length}
         disabled={saving}
+        manual={useManualCp}
+        maxLength={CP_NAME_LIMIT}
+        onToggle={!cps || cps.names.length ? () => {
+          if (useManualCp && !cpList.includes(selectedCp)) setSelectedCp("");
+          setManualCp(!useManualCp);
+          setRoster(null);
+        } : undefined}
         handleCpChange={(event) => {
           setSelectedCp(event.target.value);
-          setSelectedChar("");
-          setRoster(null);
+          if (useManualCp) {
+            setManualCp(true);
+          } else {
+            setSelectedChar("");
+            setRoster(null);
+          }
         }}
       />
       {!cps && <p role="status" className="text-xs text-slate-400">{labels.loadingDirectory}</p>}
-      {cps?.error && (
-        <p role="alert" className="text-xs text-rose-300">
-          {labels[cps.error]}
+      {cps?.error === "signInAgain" && <p role="alert" className="text-xs text-rose-300">{labels.signInAgain}</p>}
+      {cps?.error === "directoryError" && (
+        <p role="status" className="text-xs text-slate-400">
+          {labels.directoryError}
           <button
             type="button"
             className={retryStyle}
@@ -96,14 +113,16 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
           >{labels.retry}</button>
         </p>
       )}
-      {cps && !cps.error && !cpList.length && (
+      {cps && !cps.error && !cps.names.length && (
         <p role="status" className="text-xs text-slate-400">{labels.emptyDirectory}</p>
       )}
-      {selectedCp && (
+      {(rosterCp || useManualCp) && (
         <>
-          {!activeRoster && <p role="status" className="text-xs text-amber-300">{t.onboarding.loadingPlayers}</p>}
+          {rosterCp && !activeRoster && (
+            <p role="status" className="text-xs text-slate-400">{t.onboarding.loadingPlayers}</p>
+          )}
           {activeRoster?.error && (
-            <p role="alert" className="text-xs text-amber-200">
+            <p role="status" className="text-xs text-slate-400">
               {labels.rosterError}
               <button
                 type="button"
@@ -113,12 +132,13 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
             </p>
           )}
           <SelectNickname
-            key={selectedCp}
+            key={rosterCp}
             playerList={playerList}
             selectedChar={selectedChar}
             setSelectedChar={setSelectedChar}
             isDisabled={saving}
             maxLength={CP_NAME_LIMIT}
+            manualOnly={useManualCp || Boolean(activeRoster && !activeRoster.names.length)}
           />
         </>
       )}
