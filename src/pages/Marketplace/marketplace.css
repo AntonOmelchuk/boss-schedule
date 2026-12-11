@@ -456,11 +456,20 @@ select.market-input {
   }
 }
 
-@media (max-width: 767px) {
+@media (width < 1280px) {
+  .market-page {
+    --market-bottom-clearance: calc(5.5rem + env(safe-area-inset-bottom));
+    padding-block-end: var(--market-bottom-clearance);
+  }
+
   .market-contact-panel {
     position: static;
     margin-top: 0.4rem;
+    scroll-margin-block-end: var(--market-bottom-clearance);
   }
+}
+
+@media (max-width: 767px) {
   .market-card-actions { gap: 0; }
   .market-card-actions .market-icon-button { min-width: 1.85rem; padding-inline: 0; }
 }

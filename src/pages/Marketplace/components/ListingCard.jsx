@@ -16,6 +16,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import { BREAKPOINTS } from "../../../constants/general";
 import { getContactLink } from "../contactLinks";
 import {
   ADENA_PER_KK,
@@ -96,6 +97,7 @@ export default function ListingCard({
   const contactsId = useId();
   const contactsRef = useRef(null);
   const contactsButtonRef = useRef(null);
+  const contactsPanelRef = useRef(null);
   const TypeIcon = typeIcons[listing.type];
   const isTrade = listing.type === LISTING_TYPES.TRADE;
   const fixedPrice = listing.price?.mode === PRICE_MODES.FIXED;
@@ -130,6 +132,24 @@ export default function ListingCard({
 
     document.addEventListener("pointerdown", closeOnOutsidePress);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [contactsOpen]);
+
+  useEffect(() => {
+    if (!contactsOpen || window.matchMedia(BREAKPOINTS.IS_DESKTOP).matches) return;
+
+    const frame = requestAnimationFrame(() => {
+      const panel = contactsPanelRef.current;
+      if (!panel) return;
+      const viewportBottom = window.visualViewport
+        ? window.visualViewport.offsetTop + window.visualViewport.height
+        : window.innerHeight;
+      const clearance = Number.parseFloat(getComputedStyle(panel).scrollMarginBlockEnd) || 0;
+      if (panel.getBoundingClientRect().bottom > viewportBottom - clearance) {
+        panel.scrollIntoView({ block: "end", inline: "nearest" });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [contactsOpen]);
 
   function handleContactsKeyDown(event) {
@@ -235,7 +255,7 @@ export default function ListingCard({
           {labels.contactDetails}
           <ChevronDown className="market-contact-caret" size={16} aria-hidden="true" />
         </button>
-        <dl id={contactsId} className="market-contact-panel space-y-1" inert={!contactsOpen}>
+        <dl ref={contactsPanelRef} id={contactsId} className="market-contact-panel space-y-1" inert={!contactsOpen}>
           {Object.entries(labels.contacts).map(([field, label]) => {
             const value = listing.contacts[field];
             if (!value) return null;
