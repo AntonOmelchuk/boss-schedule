@@ -4,6 +4,7 @@ import { useState } from "react";
 import DiscordIcon from "../../../components/SVG/DiscordIcon";
 import { BASE_URL, MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
+import { getDiscordSession } from "../../../services/discordSession";
 import useAuthStore from "../../../store/useAuthStore";
 import {
   captureSchedule,
@@ -31,15 +32,20 @@ const Header = ({ tableRef }) => {
     try {
       await getAuth().authStateReady();
       const account = getAuth().currentUser;
-      if (!user?.discord_id || account?.uid !== user.discord_id) {
+      const session = await getDiscordSession(account, user?.discord_id);
+      if (!session) {
         setFeedback(t.sbDiscordLogin);
         return;
       }
-      const headers = { Authorization: `Bearer ${await account.getIdToken()}` };
+      const headers = { Authorization: `Bearer ${session.token}` };
       const endpoint = `${BASE_URL}/api/schedule/discord/destinations`;
       if (!targetId) {
         const response = await fetch(endpoint, { headers });
-        if (!response.ok) throw new Error("Destination lookup failed");
+        if (!response.ok) {
+          setFeedback(response.status === 401 || response.status === 403
+            ? t.sbDiscordLogin : `${t.sbDiscordError} (HTTP ${response.status})`);
+          return;
+        }
         const available = await response.json();
         if (!available.length) {
           setFeedback(t.sbDiscordNoChannels);
@@ -73,7 +79,10 @@ const Header = ({ tableRef }) => {
           setFeedback(t.sbDiscordNoChannels);
           return;
         }
-        if (!response.ok) throw new Error("Screenshot publishing failed");
+        if (!response.ok) {
+          setFeedback(response.status === 401 ? t.sbDiscordLogin : `${t.sbDiscordError} (HTTP ${response.status})`);
+          return;
+        }
         const { url } = await response.json();
         setMessageUrl(url);
         setFeedback(t.sbDiscordSent);
@@ -136,7 +145,7 @@ const Header = ({ tableRef }) => {
           sending || screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress
         }
         className="flex gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black uppercase text-white
-        hover:bg-indigo-500 disabled:opacity-50"
+        cursor-pointer hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {sending ? t.sbDiscordSending : t.sbDiscordSend}
         <DiscordIcon />
