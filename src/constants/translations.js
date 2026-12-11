@@ -125,6 +125,13 @@ export default {
 
     // Screenshot Tool
     sbScreenshotBtn: "📸 Знімок",
+    sbDiscordSend: "Надіслати в Discord",
+    sbDiscordSending: "Надсилаємо…",
+    sbDiscordServer: "Сервер Discord",
+    sbDiscordLogin: "Увійди через Discord, щоб надіслати розклад.",
+    sbDiscordNoChannels: "Немає доступного каналу Discord для публікації.",
+    sbDiscordSent: "Надіслано. Відкрити в Discord",
+    sbDiscordError: "Не вдалося надіслати розклад. Спробуй ще раз.",
     sbScreenshotSuccess: "✅ Збережено!",
     sbScreenshotProgress: "⏳ Малюємо...",
     sbShowLimit: "Показувати:",
@@ -885,6 +892,13 @@ export default {
 
     // Screenshot Tool
     sbScreenshotBtn: "📸 Screenshot",
+    sbDiscordSend: "Send to Discord",
+    sbDiscordSending: "Sending…",
+    sbDiscordServer: "Discord server",
+    sbDiscordLogin: "Sign in with Discord to send the schedule.",
+    sbDiscordNoChannels: "No Discord channel is available for posting.",
+    sbDiscordSent: "Sent. Open in Discord",
+    sbDiscordError: "Could not send the schedule. Try again.",
     sbScreenshotSuccess: "✅ Saved!",
     sbScreenshotProgress: "⏳ Capturing...",
     sbShowLimit: "Show:",
