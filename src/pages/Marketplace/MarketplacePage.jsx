@@ -164,7 +164,14 @@ export default function MarketplacePage() {
             </button>
           )}
         />
-        <p className="mt-2 text-sm text-amber-200">{labels.betaNotice}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-sm text-amber-200">{labels.betaNotice}</p>
+          <button type="button" aria-haspopup="dialog" onClick={() => openDialog({ type: "guide" })}
+            className="cursor-pointer text-sm font-semibold text-amber-300 underline underline-offset-4
+              hover:text-amber-100">
+            {labels.guide.open}
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
@@ -259,6 +266,19 @@ export default function MarketplacePage() {
               {labels.done}
             </button>
           </div>
+        </MarketplaceDialog>
+      )}
+
+      {dialog?.type === "guide" && (
+        <MarketplaceDialog title={labels.guide.title} onClose={() => openDialog(null)} closeLabel={labels.close}>
+          <ol className="list-decimal space-y-4 py-4 ps-9 pe-4 text-sm text-slate-300 sm:pe-6">
+            {labels.guide.steps.map(([title, description]) => (
+              <li key={title} className="ps-1">
+                <h3 className="mb-1 font-semibold text-slate-100">{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
         </MarketplaceDialog>
       )}
 

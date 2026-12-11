@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import FeatureAnnouncement from "../../components/FeatureAnnouncement/FeatureAnnouncement";
 import { NAV_CONFIG, NAV_ITEMS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 
-const MobileTabs = () => {
+const MobileTabs = ({ announcement, onDismiss }) => {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
@@ -84,12 +85,15 @@ const MobileTabs = () => {
         />
       )}
 
+      {announcement && <FeatureAnnouncement announcement={announcement} mobile onDismiss={onDismiss} />}
+
       {visibleNavItems.map(
         (
           { id, path, titleKey, icon: IconComponent, title, mobileActiveClass },
           index,
         ) => {
           const isActive = index === activeIndex;
+          const highlighted = announcement?.navigationItem === id;
 
           return (
             <button
@@ -97,9 +101,13 @@ const MobileTabs = () => {
               aria-current={isActive ? "page" : undefined}
               key={id}
               ref={(el) => (tabRefs.current[index] = el)}
-              onClick={() => navigate(path)}
-              className="flex-1 flex flex-col items-center justify-center
-                min-h-11 pt-1 cursor-pointer transition-transform duration-200 active:scale-110"
+              onClick={() => {
+                if (highlighted) onDismiss();
+                navigate(path);
+              }}
+              className={`flex-1 flex flex-col items-center justify-center min-h-11 pt-1 cursor-pointer
+                transition-transform duration-200 active:scale-110
+                ${highlighted ? "feature-announcement-highlight" : ""}`}
             >
               <span
                 className={`transition-all duration-200 ${

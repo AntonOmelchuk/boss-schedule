@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 
+import { getUnseenAnnouncement } from "../../constants/announcements";
 import { BREAKPOINTS } from "../../constants/general";
 import { MARKETPLACE_ROUTE } from "../../constants/routes";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -11,7 +13,7 @@ import Header from "../Header/Header";
 import MobileTabs from "../MobileTabs/MobileTabs";
 
 const MainLayout = ({ children }) => {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
 
   // List of routes where mobile tabs SHOULD be visible
@@ -23,6 +25,27 @@ const MainLayout = ({ children }) => {
     MARKETPLACE_ROUTE,
   ];
   const shouldShowTabs = showMobileTabsOnRoutes.includes(pathname);
+
+  const [announcement, setAnnouncement] = useState(getUnseenAnnouncement);
+  const [shownAt, setShownAt] = useState(null);
+  const showAnnouncement = announcement && pathname !== announcement.path && !pathname.includes("iron-gates")
+    && (isDesktop || (shouldShowTabs && pathname !== "/statistics"))
+    && (shownAt === null || shownAt === key);
+
+  useEffect(() => {
+    if (!showAnnouncement) return;
+    try {
+      localStorage.setItem(`announcement:${announcement.id}`, "seen");
+    } catch {
+      // The announcement is still dismissible when storage is unavailable.
+    }
+  }, [announcement, key, showAnnouncement, shownAt]);
+
+  function dismissAnnouncement() {
+    setAnnouncement(undefined);
+  }
+
+  if (shownAt === null && showAnnouncement) setShownAt(key);
 
   if (pathname.includes("iron-gates")) {
     return (
@@ -39,7 +62,7 @@ const MainLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-black flex flex-col text-slate-200 font-sans">
       {/* 1. Header inside min-h-screen container */}
-      <Header />
+      <Header announcement={isDesktop && showAnnouncement ? announcement : null} onDismiss={dismissAnnouncement} />
 
       {/* 2. Main content takes all available free space */}
       <Toaster />
@@ -47,7 +70,9 @@ const MainLayout = ({ children }) => {
       <main className="flex-1 w-full mx-auto p-2.5 md:p-8">{children}</main>
 
       {/* 3. Footer automatically snaps to the bottom if space allows */}
-      {isDesktop ? <Footer /> : shouldShowTabs && <MobileTabs />}
+      {isDesktop ? <Footer /> : shouldShowTabs && (
+        <MobileTabs announcement={showAnnouncement ? announcement : null} onDismiss={dismissAnnouncement} />
+      )}
     </div>
   );
 };
