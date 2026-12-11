@@ -2,6 +2,26 @@ import * as htmlToImage from "html-to-image";
 
 import { MAKE_SCREENSHOT_STATUS } from "../constants/general";
 
+export const captureSchedule = (element) => {
+  return htmlToImage.toPng(element, {
+    backgroundColor: "#020617", // (slate-950)
+    pixelRatio: 2, // Double quality
+    style: {
+      backgroundColor: "#020617",
+      color: "#f1f5f9",
+    },
+    filter: (node) => {
+      if (
+        node.getAttribute &&
+        node.getAttribute("data-html2canvas-ignore") === "true"
+      ) {
+        return false;
+      }
+      return true;
+    },
+  });
+};
+
 /**
  * Captures a visual snapshot of a DOM element specified by tableRef and triggers a file download.
  * Handles temporary hiding of flagged elements during generation and updates state indicators.
@@ -24,23 +44,7 @@ export const takeScreenshot = async (tableRef, setScreenshotSuccess) => {
       el.style.setProperty("display", "none", "important"),
     );
 
-    const dataUrl = await htmlToImage.toPng(element, {
-      backgroundColor: "#020617", // (slate-950)
-      pixelRatio: 2, // Double quality
-      style: {
-        backgroundColor: "#020617",
-        color: "#f1f5f9",
-      },
-      filter: (node) => {
-        if (
-          node.getAttribute &&
-          node.getAttribute("data-html2canvas-ignore") === "true"
-        ) {
-          return false;
-        }
-        return true;
-      },
-    });
+    const dataUrl = await captureSchedule(element);
 
     // 3. Make remove buttons visible again
     ignoredElements.forEach((el) => el.style.removeProperty("display"));
