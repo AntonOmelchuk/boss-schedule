@@ -229,7 +229,7 @@ select.market-input {
 }
 
 .market-card:has(.market-contacts-toggle[aria-expanded="true"]) {
-  z-index: 2;
+  z-index: 10;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -389,7 +389,7 @@ select.market-input {
   position: absolute;
   transform: translateY(-0.35rem);
   transition: opacity 180ms ease, transform 220ms ease, display 220ms allow-discrete;
-  z-index: 2;
+  z-index: 11;
 }
 
 .market-contacts-toggle[aria-expanded="true"] + .market-contact-panel {
@@ -467,22 +467,12 @@ select.market-input {
   }
 
   .market-contact-panel {
-    position: static;
-    margin-top: 0.4rem;
-  }
-
-  .market-contacts {
     scroll-margin-block-end: var(--market-bottom-clearance);
   }
 
-  .market-contacts[data-expand-up="true"] {
-    display: flex;
-    flex-direction: column;
-  }
-
   .market-contacts[data-expand-up="true"] .market-contact-panel {
-    order: -1;
-    margin-block: 0 0.4rem;
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 0.4rem);
   }
 }
 

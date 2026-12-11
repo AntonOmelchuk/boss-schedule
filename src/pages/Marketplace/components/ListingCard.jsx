@@ -139,18 +139,17 @@ export default function ListingCard({
 
     const frame = requestAnimationFrame(() => {
       const panel = contactsPanelRef.current;
-      const group = contactsRef.current;
-      if (!panel || !group) return;
+      if (!panel) return;
       const viewportBottom = window.visualViewport
         ? window.visualViewport.offsetTop + window.visualViewport.height
         : window.innerHeight;
-      const clearance = Number.parseFloat(getComputedStyle(group).scrollMarginBlockEnd) || 0;
+      const clearance = Number.parseFloat(getComputedStyle(panel).scrollMarginBlockEnd) || 0;
       const bounds = panel.getBoundingClientRect();
       const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
       if (bounds.top < headerBottom) {
         panel.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-      } else if (group.getBoundingClientRect().bottom > viewportBottom - clearance) {
-        group.scrollIntoView({ block: "end", inline: "nearest", behavior: "instant" });
+      } else if (bounds.bottom > viewportBottom - clearance) {
+        panel.scrollIntoView({ block: "end", inline: "nearest", behavior: "instant" });
       }
     });
 
