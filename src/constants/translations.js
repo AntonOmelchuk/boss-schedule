@@ -1,6 +1,14 @@
 /* eslint-disable max-len */
-import { marketplaceEn, marketplaceUa } from "../pages/Marketplace/translations";
-import { cpDirectoryEn, cpDirectoryUa, profileIdentityEn, profileIdentityUa } from "./cpTranslations";
+import {
+  marketplaceEn,
+  marketplaceUa,
+} from "../pages/Marketplace/translations";
+import {
+  cpDirectoryEn,
+  cpDirectoryUa,
+  profileIdentityEn,
+  profileIdentityUa,
+} from "./cpTranslations";
 import { LANGUAGES } from "./general";
 
 export default {
@@ -98,7 +106,6 @@ export default {
     sbDiscordFooter:
       "⚔️ *Приготуйте зброю та синхронізуйте таймери розвідки!* ⚔️",
     sbDiscordDate: "Дата",
-    sbDiscordServer: "Час Сервера",
     sbDiscordLocal: "Ваш Локальний Час",
 
     // Локалізовані часові пояси
@@ -868,7 +875,6 @@ export default {
     sbDiscordFooter:
       "⚔️ *Prepare your weapons and synchronize intel timers!* ⚔️",
     sbDiscordDate: "Date",
-    sbDiscordServer: "Server Time",
     sbDiscordLocal: "Your Local Time",
 
     // Localized Timezones

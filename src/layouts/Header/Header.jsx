@@ -5,7 +5,11 @@ import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
 import Tab from "../../components/UI/Tab";
-import { MARKETPLACE_ROUTE, NAV_CONFIG, NAV_ITEMS } from "../../constants/routes";
+import {
+  MARKETPLACE_ROUTE,
+  NAV_CONFIG,
+  NAV_ITEMS,
+} from "../../constants/routes";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
@@ -13,7 +17,8 @@ import BrandLogo from "./BrandLogo";
 import DiscordAuthButton from "./DiscordAuthButton";
 import UserIcon from "./UserIcon";
 
-const desktopTabClass = "px-3 py-3 text-base font-bold rounded-xl min-[1620px]:px-5";
+const desktopTabClass =
+  "px-3 py-3 text-base font-bold rounded-xl min-[1620px]:px-5";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -61,14 +66,17 @@ const Header = () => {
             border-slate-800 rounded-2xl shrink-0"
           >
             {NAV_CONFIG.filter(
-              (item) => !item.showOnlyInStatsMobile && !item.onlyMobile &&
+              (item) =>
+                !item.showOnlyInStatsMobile &&
+                !item.onlyMobile &&
                 (showIronGates || item.id !== NAV_ITEMS.IRON_GATES),
             ).map((item) => {
               const itemBasePath = item.path.split("#")[0]; // "/alliance/loot" -> "/alliance/loot" || "/statistics"
               const parentSegment = itemBasePath.split("/")[1]; // "alliance" || "statistics"
 
               const isActive = item.hasDropdown
-                ? pathname.startsWith(`/${parentSegment}`) && pathname !== MARKETPLACE_ROUTE
+                ? pathname.startsWith(`/${parentSegment}`) &&
+                  pathname !== MARKETPLACE_ROUTE
                 : pathname === item.path;
 
               const itemTitle = t[item.titleKey] || item.title;
@@ -155,7 +163,9 @@ const Header = () => {
               <UserIcon user={user} setIsSettingsOpen={setIsSettingsOpen} />
             ) : (
               <div className="flex items-center gap-1.5 md:flex-col md:items-stretch min-[1620px]:flex-row-reverse">
-                <DiscordAuthButton returnToMarketplace={pathname === MARKETPLACE_ROUTE} />
+                <DiscordAuthButton
+                  returnToMarketplace={pathname === MARKETPLACE_ROUTE}
+                />
                 <LanguageSwitcher withoutLabel />
               </div>
             )}
