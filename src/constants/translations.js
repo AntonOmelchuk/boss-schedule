@@ -110,7 +110,12 @@ export default {
 
     // Локалізовані часові пояси
     timezoneOptions: [
-      { name: "Київ / Східна Європа (EEST)", value: "Europe/Kyiv" },
+      { name: "Київ / Україна", value: "Europe/Kyiv" },
+      { name: "Афіни / Греція", value: "Europe/Athens" },
+      { name: "Вільнюс / Литва", value: "Europe/Vilnius" },
+      { name: "Прага / Чехія", value: "Europe/Prague" },
+      { name: "Бухарест / Румунія", value: "Europe/Bucharest" },
+      { name: "Софія / Болгарія", value: "Europe/Sofia" },
       { name: "Лондон / Західна Європа (BST)", value: "Europe/London" },
       { name: "Лісабон / Португалія (W_EST)", value: "Europe/Lisbon" },
       { name: "Берлін / Центральна Європа (CEST)", value: "Europe/Berlin" },
@@ -879,7 +884,12 @@ export default {
 
     // Localized Timezones
     timezoneOptions: [
-      { name: "Kyiv / Eastern Europe (EEST)", value: "Europe/Kyiv" },
+      { name: "Kyiv / Ukraine", value: "Europe/Kyiv" },
+      { name: "Athens / Greece", value: "Europe/Athens" },
+      { name: "Vilnius / Lithuania", value: "Europe/Vilnius" },
+      { name: "Prague / Czech Republic", value: "Europe/Prague" },
+      { name: "Bucharest / Romania", value: "Europe/Bucharest" },
+      { name: "Sofia / Bulgaria", value: "Europe/Sofia" },
       { name: "London / Western Europe (BST)", value: "Europe/London" },
       { name: "Lisbon / Portugal (W_EST)", value: "Europe/Lisbon" },
       { name: "Berlin / Central Europe (CEST)", value: "Europe/Berlin" },
