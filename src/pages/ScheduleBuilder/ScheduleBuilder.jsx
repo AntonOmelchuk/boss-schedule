@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import useFilterEvents from "../../hooks/useFilterEvents";
@@ -8,16 +8,33 @@ import Header from "./components/Header";
 import MainTable from "./components/MainTable";
 import TimezoneBlock from "./components/TimezoneBlock";
 
+const STORAGE_KEY = "schedule.timezones";
+
 export default function ScheduleBuilder() {
   const tableRef = useRef();
 
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
-  const { filteredEvents } = useFilterEvents();
+  const { filteredEvents, filters, timeFilter } = useFilterEvents();
 
-  const [activeTimezones, setActiveTimezones] = useState([]);
+  const [activeTimezones, setActiveTimezones] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const valid = new Set(t.timezoneOptions.map(({ value }) => value));
+      return Array.isArray(saved) ? [...new Set(saved.filter((zone) => valid.has(zone)))].slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(activeTimezones));
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }, [activeTimezones]);
   const [timezoneToAdd, setTimezoneToAdd] = useState("");
-  const [showLocalTime, setShowLocalTime] = useState(true);
+  const [showLocalTime, setShowLocalTime] = useState(false);
   const [deletedEventIds, setDeletedEventIds] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [limit, setLimit] = useState(10);
@@ -75,9 +92,8 @@ export default function ScheduleBuilder() {
       <div className="max-w-[2100px] mx-auto">
         <Header
           tableRef={tableRef}
-          showLocalTime={showLocalTime}
-          localTimezone={localTimezone}
-          activeTimezones={activeTimezones}
+          scheduleKey={JSON.stringify([activeTimezones, showLocalTime, limit, filters, timeFilter, deletedEventIds,
+            language, processedEvents?.map(({ id, ts, name, serverTime }) => [id, ts, name, serverTime])])}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <TimezoneBlock
