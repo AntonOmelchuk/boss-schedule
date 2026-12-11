@@ -1,5 +1,7 @@
 import { getAuth } from "firebase/auth";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 import DiscordIcon from "../../../components/SVG/DiscordIcon";
 import { BASE_URL, MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
@@ -11,85 +13,106 @@ import {
   takeScreenshot,
 } from "../../../utils/scheduleBuilder";
 
-const Header = ({ tableRef }) => {
+const ScheduleActions = ({ tableRef, scheduleKey, discordId }) => {
   const { t } = useTranslation();
 
   const [screenshotStatus, setScreenshotStatus] = useState(
     MAKE_SCREENSHOT_STATUS.None,
   );
 
-  const user = useAuthStore((state) => state.user);
   const [targets, setTargets] = useState([]);
-  const [targetId, setTargetId] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
   const [sending, setSending] = useState(false);
-  const [feedback, setFeedback] = useState("");
-  const [messageUrl, setMessageUrl] = useState("");
+  const [delivery, setDelivery] = useState({ key: null, ids: [] });
+  const delivered = delivery.key === scheduleKey ? delivery.ids : [];
+  const pending = selectedIds.filter((id) => !delivered.includes(id));
+  const nothingToSend = targets.length > 0 && pending.length === 0;
+  const storageKey = `schedule-discord:${discordId}`;
+
+  function selectServers(ids) {
+    setSelectedIds(ids);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(ids));
+    } catch {
+      // Selection still works when browser storage is unavailable.
+    }
+  }
 
   const sendToDiscord = async () => {
+    if (sending || nothingToSend) return;
     setSending(true);
-    setFeedback("");
-    setMessageUrl("");
     try {
       await getAuth().authStateReady();
       const account = getAuth().currentUser;
-      const session = await getDiscordSession(account, user?.discord_id);
+      const session = await getDiscordSession(account, discordId);
       if (!session) {
-        setFeedback(t.sbDiscordLogin);
+        toast.error(t.sbDiscordLogin);
         return;
       }
       const headers = { Authorization: `Bearer ${session.token}` };
       const endpoint = `${BASE_URL}/api/schedule/discord/destinations`;
-      if (!targetId) {
+      let destinations = targets;
+      let ids = pending;
+      if (!destinations.length) {
         const response = await fetch(endpoint, { headers });
         if (!response.ok) {
-          setFeedback(response.status === 401 || response.status === 403
+          toast.error(response.status === 401 || response.status === 403
             ? t.sbDiscordLogin : `${t.sbDiscordError} (HTTP ${response.status})`);
           return;
         }
         const available = await response.json();
         if (!available.length) {
-          setFeedback(t.sbDiscordNoChannels);
+          toast.error(t.sbDiscordNoChannels);
           return;
         }
+        destinations = available;
+        setTargets(available);
+        ids = [available[0].id];
         if (available.length > 1) {
-          setTargets(available);
-          const saved = localStorage.getItem(`schedule-discord:${account.uid}`);
-          setTargetId(
-            available.find(({ id }) => id === saved)?.id ?? available[0].id,
-          );
+          try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved !== null) {
+              const previous = saved.startsWith("[") ? JSON.parse(saved) : [saved];
+              if (Array.isArray(previous)) {
+                ids = available.filter(({ id }) => previous.includes(id)).map(({ id }) => id);
+              }
+            }
+          } catch {
+            // Keep the default selection if saved preferences are unreadable.
+          }
+          setSelectedIds(ids);
           return;
         }
-        await publish(available[0].id);
-      } else {
-        await publish(targetId);
+        setSelectedIds(ids);
       }
 
-      async function publish(id) {
-        const png = await fetch(await captureSchedule(tableRef.current)).then(
-          (image) => image.blob(),
-        );
-        const response = await fetch(`${endpoint}/${id}`, {
-          method: "POST",
-          headers: { ...headers, "Content-Type": "image/png" },
-          body: png,
-        });
-        if (response.status === 403) {
-          setTargets([]);
-          setTargetId("");
-          setFeedback(t.sbDiscordNoChannels);
-          return;
+      const png = await fetch(await captureSchedule(tableRef.current)).then((image) => image.blob());
+      for (const target of destinations.filter(({ id }) => ids.includes(id))) {
+        const label = `${target.server} · #${target.channel}`;
+        try {
+          const response = await fetch(`${endpoint}/${target.id}`, {
+            method: "POST",
+            headers: { ...headers, "Content-Type": "image/png" },
+            body: png,
+          });
+          if (!response.ok) {
+            const reason = response.status === 401 ? t.sbDiscordLogin
+              : response.status === 403 ? t.sbDiscordNoChannels : t.sbDiscordError;
+            toast.error(`${label}: ${reason} (HTTP ${response.status})`);
+            continue;
+          }
+          setDelivery((last) => ({
+            key: scheduleKey,
+            ids: [...(last.key === scheduleKey ? last.ids : []), target.id],
+          }));
+          const { url } = await response.json();
+          toast.success(<a href={url} target="_blank" rel="noreferrer">{label} · {t.sbDiscordSent}</a>);
+        } catch {
+          toast.error(`${label}: ${t.sbDiscordError}`);
         }
-        if (!response.ok) {
-          setFeedback(response.status === 401 ? t.sbDiscordLogin : `${t.sbDiscordError} (HTTP ${response.status})`);
-          return;
-        }
-        const { url } = await response.json();
-        setMessageUrl(url);
-        setFeedback(t.sbDiscordSent);
-        localStorage.setItem(`schedule-discord:${account.uid}`, id);
       }
     } catch {
-      setFeedback(t.sbDiscordError);
+      toast.error(t.sbDiscordError);
     } finally {
       setSending(false);
     }
@@ -108,7 +131,7 @@ const Header = ({ tableRef }) => {
   return (
     <div
       className="mb-8 border-b border-slate-800 pb-6 flex flex-col
-        md:flex-row justify-between items-start md:items-center gap-4 animate-in fade-in duration-300"
+        md:flex-row justify-end items-end md:items-center gap-4 animate-in fade-in duration-300"
     >
       <button
         onClick={() => takeScreenshot(tableRef, setScreenshotStatus)}
@@ -117,32 +140,17 @@ const Header = ({ tableRef }) => {
           screenshotStatus === MAKE_SCREENSHOT_STATUS.Error ||
           screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress
         }
-        className="flex ml-auto gap-2 py-2.5 px-5 text-xs font-black uppercase tracking-wider bg-teal-600
+        className="flex gap-2 py-2.5 px-5 text-xs font-black uppercase tracking-wider bg-teal-600
         hover:bg-teal-500 disabled:bg-teal-800 text-white rounded-xl border border-teal-500/40
           transition-all duration-300 shadow-lg cursor-pointer"
       >
         {screenshotLabel()}
       </button>
-      {targets.length > 1 && (
-        <select
-          aria-label={t.sbDiscordServer}
-          value={targetId}
-          onChange={(event) => setTargetId(event.target.value)}
-          disabled={sending}
-          className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
-        >
-          {targets.map(({ id, server, channel }) => (
-            <option key={id} value={id}>
-              {server} · #{channel}
-            </option>
-          ))}
-        </select>
-      )}
       <button
         type="button"
         onClick={sendToDiscord}
         disabled={
-          sending || screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress
+          sending || nothingToSend || screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress
         }
         className="flex gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black uppercase text-white
         cursor-pointer hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
@@ -150,19 +158,32 @@ const Header = ({ tableRef }) => {
         {sending ? t.sbDiscordSending : t.sbDiscordSend}
         <DiscordIcon />
       </button>
-      {feedback && (
-        <p role="status" className="text-sm text-slate-300">
-          {messageUrl ? (
-            <a href={messageUrl} target="_blank" rel="noreferrer">
-              {feedback}
-            </a>
-          ) : (
-            feedback
-          )}
-        </p>
+      {targets.length > 1 && (
+        <details className="relative max-w-full">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-slate-700
+            bg-slate-900 px-3 py-2 text-sm text-white">
+            {t.sbDiscordServer} ({selectedIds.length}/{targets.length})
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <fieldset disabled={sending} aria-label={t.sbDiscordServer}
+            className="absolute right-0 z-20 mt-1 max-h-64 w-max max-w-[85vw] overflow-y-auto rounded-xl border
+              border-slate-700 bg-slate-900 p-2 text-sm text-white shadow-xl">
+            {targets.map(({ id, server, channel }) => (
+              <label key={id} className="flex items-center gap-2 px-2 py-2 cursor-pointer">
+                <input type="checkbox" checked={selectedIds.includes(id)} onChange={(event) =>
+                  selectServers(event.target.checked ? [...selectedIds, id] : selectedIds.filter((item) => item !== id))
+                } />
+                <span>{server} · #{channel}</span>
+              </label>
+            ))}
+          </fieldset>
+        </details>
       )}
     </div>
   );
 };
 
-export default Header;
+export default function Header(props) {
+  const discordId = useAuthStore((state) => state.user?.discord_id);
+  return <ScheduleActions key={discordId || "guest"} {...props} discordId={discordId} />;
+}

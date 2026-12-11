@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
@@ -29,18 +30,23 @@ export const TimezoneBlock = ({
         </span>
       </div>
       <div className="flex gap-2">
-        <select
-          value={timezoneToAdd}
-          onChange={(e) => setTimezoneToAdd(e.target.value)}
-          className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold
-          text-slate-200 outline-none"
-        >
-          {t.timezoneOptions?.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.name}
-            </option>
-          ))}
-        </select>
+        <div className="relative flex-1 min-w-0">
+          <select
+            value={timezoneToAdd}
+            onChange={(e) => setTimezoneToAdd(e.target.value)}
+            className="w-full appearance-none cursor-pointer bg-slate-950 border
+              border-slate-800 rounded-xl pl-3 pr-9 py-2 text-xs font-bold
+            text-slate-200 outline-none"
+          >
+            {t.timezoneOptions?.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={16} aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+        </div>
         <button
           onClick={addTimezone}
           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-black uppercase cursor-pointer"
