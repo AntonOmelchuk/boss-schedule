@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import FeatureAnnouncement from "../../components/FeatureAnnouncement/FeatureAnnouncement";
 import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
@@ -20,7 +21,7 @@ import UserIcon from "./UserIcon";
 const desktopTabClass =
   "px-3 py-3 text-base font-bold rounded-xl min-[1620px]:px-5";
 
-const Header = () => {
+const Header = ({ announcement, onDismiss }) => {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
@@ -142,17 +143,23 @@ const Header = () => {
                 );
               }
 
+              const highlighted = announcement?.navigationItem === item.id;
               return (
-                <Tab
-                  key={item.id}
-                  onClickHandler={() => navigate(item.path)}
-                  isActive={isActive}
-                  title={itemTitle}
-                  Icon={item.icon}
-                  className={desktopTabClass}
-                  activeClassName={item.activeClass}
-                  inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                />
+                <div key={item.id} className={highlighted ? "relative feature-announcement-highlight" : undefined}>
+                  <Tab
+                    onClickHandler={() => {
+                      if (highlighted) onDismiss();
+                      navigate(item.path);
+                    }}
+                    isActive={isActive}
+                    title={itemTitle}
+                    Icon={item.icon}
+                    className={desktopTabClass}
+                    activeClassName={item.activeClass}
+                    inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
+                  />
+                  {highlighted && <FeatureAnnouncement announcement={announcement} onDismiss={onDismiss} />}
+                </div>
               );
             })}
           </nav>
