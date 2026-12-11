@@ -1,10 +1,14 @@
 import { getAuth } from "firebase/auth";
 import { useState } from "react";
 
+import DiscordIcon from "../../../components/SVG/DiscordIcon";
 import { BASE_URL, MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
 import useAuthStore from "../../../store/useAuthStore";
-import { captureSchedule, takeScreenshot } from "../../../utils/scheduleBuilder";
+import {
+  captureSchedule,
+  takeScreenshot,
+} from "../../../utils/scheduleBuilder";
 
 const Header = ({ tableRef }) => {
   const { t } = useTranslation();
@@ -44,7 +48,9 @@ const Header = ({ tableRef }) => {
         if (available.length > 1) {
           setTargets(available);
           const saved = localStorage.getItem(`schedule-discord:${account.uid}`);
-          setTargetId(available.find(({ id }) => id === saved)?.id ?? available[0].id);
+          setTargetId(
+            available.find(({ id }) => id === saved)?.id ?? available[0].id,
+          );
           return;
         }
         await publish(available[0].id);
@@ -53,7 +59,9 @@ const Header = ({ tableRef }) => {
       }
 
       async function publish(id) {
-        const png = await fetch(await captureSchedule(tableRef.current)).then((image) => image.blob());
+        const png = await fetch(await captureSchedule(tableRef.current)).then(
+          (image) => image.blob(),
+        );
         const response = await fetch(`${endpoint}/${id}`, {
           method: "POST",
           headers: { ...headers, "Content-Type": "image/png" },
@@ -115,21 +123,33 @@ const Header = ({ tableRef }) => {
           className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
         >
           {targets.map(({ id, server, channel }) => (
-            <option key={id} value={id}>{server} · #{channel}</option>
+            <option key={id} value={id}>
+              {server} · #{channel}
+            </option>
           ))}
         </select>
       )}
       <button
         type="button"
         onClick={sendToDiscord}
-        disabled={sending || screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress}
-        className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black uppercase text-white hover:bg-indigo-500 disabled:opacity-50"
+        disabled={
+          sending || screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress
+        }
+        className="flex gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black uppercase text-white
+        hover:bg-indigo-500 disabled:opacity-50"
       >
         {sending ? t.sbDiscordSending : t.sbDiscordSend}
+        <DiscordIcon />
       </button>
       {feedback && (
         <p role="status" className="text-sm text-slate-300">
-          {messageUrl ? <a href={messageUrl} target="_blank" rel="noreferrer">{feedback}</a> : feedback}
+          {messageUrl ? (
+            <a href={messageUrl} target="_blank" rel="noreferrer">
+              {feedback}
+            </a>
+          ) : (
+            feedback
+          )}
         </p>
       )}
     </div>
