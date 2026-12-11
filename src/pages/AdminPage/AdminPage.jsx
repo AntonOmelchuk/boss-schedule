@@ -7,6 +7,7 @@ import useAuthStore from "../../store/useAuthStore";
 import TabButton from "./components/TabButton";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
+import MarketplaceCleanup from "./modules/MarketplaceCleanup";
 import MembersManagementModule from "./modules/MembersManagementModule";
 import PrimeTimeModule from "./modules/PrimeTimeModule";
 import ProofCheckerModule from "./modules/ProofCheckerModule";
@@ -89,6 +90,12 @@ const ADMIN_TABS = [
     ],
   },
   {
+    key: "MARKETPLACE",
+    component: MarketplaceCleanup,
+    icon: "🛒",
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
     key: ADMIN_TAB_KEYS.SYSTEM,
     labelKey: "tabSystem",
     icon: "🚨",
@@ -159,7 +166,7 @@ const AdminPage = () => {
             active={activeTabKey === tab.key}
             onClick={() => setActiveTabKey(tab.key)}
             icon={tab.icon}
-            label={t.admin[tab.labelKey]}
+            label={tab.key === "MARKETPLACE" ? t.marketplace.title : t.admin[tab.labelKey]}
           />
         ))}
       </div>

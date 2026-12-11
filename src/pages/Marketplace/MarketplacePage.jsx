@@ -1,7 +1,7 @@
 import "./marketplace.css";
 
 import { Plus, Search, SlidersHorizontal, Store } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -31,6 +31,11 @@ export default function MarketplacePage() {
   const labels = t.marketplace;
   const locale = language === LANGUAGES.UA ? "uk-UA" : "en-US";
   const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000 * 30);
+    return () => clearInterval(timer);
+  }, []);
   const profile = useAuthStore((state) => state.user);
   const { listings, loadState, discordUser, guestUser, getOwner } = useMarketplace();
   const [filters, setFilters] = useState(initialFilters);
@@ -210,6 +215,7 @@ export default function MarketplacePage() {
             const owner = getOwner(listing);
             return (
               <ListingCard
+                now={now}
                 key={listing.id}
                 listing={listing}
                 locale={locale}

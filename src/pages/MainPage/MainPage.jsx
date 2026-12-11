@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import AllEventsItemSkeleton from "../../components/skeletons/AllEventsItemSkeleton";
 import MainBlockSkeleton from "../../components/skeletons/MainBlockSkeleton";
 import Switch from "../../components/UI/Switch";
-import { BREAKPOINTS, RESPAWN_DATA_VIEW } from "../../constants/general";
+import { RESPAWN_DATA_VIEW } from "../../constants/general";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useTranslation from "../../hooks/useTranslation";
 import useAppStore from "../../store/useAppStore";
@@ -14,7 +14,7 @@ import MainBlock from "./components/MainBlock/MainBlock";
 
 const MainPage = () => {
   const { t } = useTranslation();
-  const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
+  const canShowCalendar = useMediaQuery("(min-width: 1800px)");
 
   const eventsData = useAppStore((state) => state.events);
   const cleanExpiredAlerts = useAppStore((state) => state.cleanExpiredAlerts);
@@ -41,7 +41,7 @@ const MainPage = () => {
       {isRespawnLoading ? <MainBlockSkeleton /> : <MainBlock />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:pt-2">
-        {!isMobile && (
+        {canShowCalendar && (
           <Switch
             isActive={viewMode === RESPAWN_DATA_VIEW.GRID}
             onClick={toggleViewMode}
@@ -67,7 +67,7 @@ const MainPage = () => {
             <AllEventsItemSkeleton key={i} />
           ))}
         </div>
-      ) : viewMode === RESPAWN_DATA_VIEW.GRID ? (
+      ) : !canShowCalendar || viewMode === RESPAWN_DATA_VIEW.GRID ? (
         <AllEvents />
       ) : (
         <CalendarView />
