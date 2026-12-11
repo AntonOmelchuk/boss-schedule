@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { beginDiscordLogin, hasProfileIdentity } from "../../constants/auth";
 import { useIsPWA } from "../../hooks/useIsPWA";
@@ -23,16 +24,24 @@ const SettingsModal = ({ isOpen, onClose }) => {
     onClose();
   }
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const { style } = document.documentElement;
+    const previous = style.overflow;
+    style.overflow = "hidden";
+    return () => { style.overflow = previous; };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm
         animate-fadeIn"
     >
       <div
         className=" bg-slate-900/40 border border-slate-800 text-slate-200 rounded-2xl w-full max-w-md p-5
-          shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto"
+          shadow-2xl relative space-y-5 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -145,7 +154,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body
   );
 };
 

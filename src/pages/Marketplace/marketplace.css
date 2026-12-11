@@ -455,3 +455,12 @@ select.market-input {
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
 }
+
+@media (max-width: 767px) {
+  .market-contact-panel {
+    position: static;
+    margin-top: 0.4rem;
+  }
+  .market-card-actions { gap: 0; }
+  .market-card-actions .market-icon-button { min-width: 1.85rem; padding-inline: 0; }
+}

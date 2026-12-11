@@ -180,7 +180,7 @@ export function createListingDraft(listing, user) {
     tradeTerms: listing?.tradeTerms || "",
     priceMode: price?.mode || PRICE_MODES.NEGOTIABLE,
     amount: String(price?.amount == null ? "" : amount),
-    currency: price?.currency || CURRENCIES.ADENA,
+    currency: price?.currency || CURRENCIES.GB,
   };
 }
 
