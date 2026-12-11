@@ -1,5 +1,16 @@
 export const marketplaceUa = {
   title: "Маркетплейс",
+  guide: {
+    open: "Як це працює?",
+    title: "Робота з оголошеннями",
+    steps: [
+      ["Знайти лот", "Введіть назву предмета або виберіть тип угоди й категорію."],
+      ["Зв’язатися з автором", "Відкрийте контакти в картці оголошення. Умови угоди узгоджуються напряму."],
+      ["Опублікувати оголошення", "Вкажіть предмети, ціну або умови обміну та контакти. Після входу через Discord "
+        + "свої оголошення можна редагувати з будь-якого пристрою. Якщо ви опублікували лот як гість, "
+        + "редагування доступне в тому самому браузері."],
+    ],
+  },
   beta: "Бета",
   publishedAt: "Опубліковано",
   refreshPublication: "Оновити публікацію",
@@ -101,6 +112,16 @@ export const marketplaceUa = {
 
 export const marketplaceEn = {
   title: "Marketplace",
+  guide: {
+    open: "How it works",
+    title: "Using Marketplace listings",
+    steps: [
+      ["Find a listing", "Enter an item name or choose a deal type and category."],
+      ["Contact the author", "Open the contact details in the listing. Agree on the terms directly with the author."],
+      ["Post a listing", "Enter the items, price or trade terms, and contact details. Sign in with Discord to edit "
+        + "your listings from any device. Guest listings can be edited in the browser where you posted them."],
+    ],
+  },
   beta: "Beta",
   publishedAt: "Published",
   refreshPublication: "Refresh listing",

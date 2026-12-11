@@ -229,7 +229,7 @@ select.market-input {
 }
 
 .market-card:has(.market-contacts-toggle[aria-expanded="true"]) {
-  z-index: 2;
+  z-index: 10;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -389,7 +389,7 @@ select.market-input {
   position: absolute;
   transform: translateY(-0.35rem);
   transition: opacity 180ms ease, transform 220ms ease, display 220ms allow-discrete;
-  z-index: 2;
+  z-index: 11;
 }
 
 .market-contacts-toggle[aria-expanded="true"] + .market-contact-panel {
@@ -456,11 +456,27 @@ select.market-input {
   }
 }
 
-@media (max-width: 767px) {
-  .market-contact-panel {
-    position: static;
-    margin-top: 0.4rem;
+@media (width < 1280px) {
+  .market-page {
+    --market-bottom-clearance: calc(7.5rem + env(safe-area-inset-bottom));
   }
+
+  .market-card-grid {
+    /* Keep this space after the cards, including when the final card grows. */
+    padding-block-end: calc(var(--market-bottom-clearance) + 3rem);
+  }
+
+  .market-contact-panel {
+    scroll-margin-block-end: var(--market-bottom-clearance);
+  }
+
+  .market-contacts[data-expand-up="true"] .market-contact-panel {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 0.4rem);
+  }
+}
+
+@media (max-width: 767px) {
   .market-card-actions { gap: 0; }
   .market-card-actions .market-icon-button { min-width: 1.85rem; padding-inline: 0; }
 }
