@@ -218,11 +218,12 @@ export default function MarketplacePage() {
         </div>
       ) : visibleListings.length ? (
         <div className="market-card-grid">
-          {visibleListings.map((listing) => {
+          {visibleListings.map((listing, index) => {
             const owner = getOwner(listing);
             return (
               <ListingCard
                 now={now}
+                isLast={index === visibleListings.length - 1}
                 key={listing.id}
                 listing={listing}
                 locale={locale}

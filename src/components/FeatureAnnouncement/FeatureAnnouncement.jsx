@@ -1,6 +1,6 @@
 import "./featureAnnouncement.css";
 
-import { X } from "lucide-react";
+import { Megaphone, X } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
@@ -22,7 +22,10 @@ export default function FeatureAnnouncement({ announcement, onDismiss, mobile })
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-amber-300">{copy.heading}</p>
+          <p className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+            <Megaphone size={14} aria-hidden="true" />
+            <span>{copy.heading}</span>
+          </p>
           <h2 id={titleId} className="mt-1 text-lg font-bold text-white">{copy.title}</h2>
         </div>
         <button type="button" aria-label={copy.close} onClick={onDismiss}

@@ -458,14 +458,31 @@ select.market-input {
 
 @media (width < 1280px) {
   .market-page {
-    --market-bottom-clearance: calc(5.5rem + env(safe-area-inset-bottom));
-    padding-block-end: var(--market-bottom-clearance);
+    --market-bottom-clearance: calc(7.5rem + env(safe-area-inset-bottom));
+  }
+
+  .market-card-grid {
+    /* Keep this space after the cards, including when the final card grows. */
+    padding-block-end: calc(var(--market-bottom-clearance) + 3rem);
   }
 
   .market-contact-panel {
     position: static;
     margin-top: 0.4rem;
+  }
+
+  .market-contacts {
     scroll-margin-block-end: var(--market-bottom-clearance);
+  }
+
+  .market-contacts[data-expand-up="true"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .market-contacts[data-expand-up="true"] .market-contact-panel {
+    order: -1;
+    margin-block: 0 0.4rem;
   }
 }
 
