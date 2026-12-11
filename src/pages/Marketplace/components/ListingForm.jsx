@@ -121,7 +121,7 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
             ) : (
               <fieldset className="min-w-0 space-y-2">
                 <legend className="market-label mb-2">
-                  {draft.type === LISTING_TYPES.BUY ? labels.budget : labels.price}
+                  {labels.price}
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.values(PRICE_MODES).map((value) => (
@@ -141,7 +141,7 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
                 {draft.priceMode === PRICE_MODES.FIXED && (
                   <div className="grid grid-cols-[minmax(0,1fr)_8.75rem] gap-2">
                     <input
-                      aria-label={draft.type === LISTING_TYPES.BUY ? labels.budget : labels.price}
+                      aria-label={labels.price}
                       className="market-input"
                       aria-describedby={isAdena ? adenaHintId : undefined}
                       inputMode="decimal"

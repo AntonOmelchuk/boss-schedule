@@ -90,7 +90,7 @@ async function copyContact(value, labels) {
 }
 
 export default function ListingCard({
-  listing, labels, locale, owned, refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
+  listing, labels, locale, now, owned, refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
 }) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const contactsId = useId();
@@ -104,15 +104,22 @@ export default function ListingCard({
   const categories = new Set(items.map(getItemCategory));
   const category = categories.size === 1 ? getItemCategory(items[0]) : ITEM_CATEGORIES.OTHER;
   const publicationDate = new Date(getPublicationTime(listing));
-  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" })
-    .format(publicationDate);
+  const today = new Date(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(today.getDate() - 1);
+  const day = publicationDate.toDateString();
+  const dateLabel = day === today.toDateString() ? labels.today : day === yesterday.toDateString()
+    ? labels.yesterday : publicationDate.toLocaleDateString(locale, { month: "short", day: "numeric" });
+  const timeLabel = publicationDate.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const displayDate = dateLabel + " · " + timeLabel;
+  const canRefresh = now - publicationDate.getTime() >= 86_400_000;
   const priceFormatter = new Intl.NumberFormat(
     locale, isAdena
       ? { useGrouping: false, maximumFractionDigits: MAX_KK_FRACTION_DIGITS }
       : { maximumFractionDigits: MAX_GB_FRACTION_DIGITS },
   );
   const amount = fixedPrice ? priceFormatter.format(listing.price.amount / (isAdena ? ADENA_PER_KK : 1)) : "";
-  const dealLabel = isTrade ? labels.tradeTerms : listing.type === LISTING_TYPES.BUY ? labels.budget : labels.price;
+  const dealLabel = isTrade ? labels.tradeTerms : labels.price;
 
   useEffect(() => {
     if (!contactsOpen) return;
@@ -148,8 +155,8 @@ export default function ListingCard({
           </time>
         </div>
         {owned && (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <button
+          <div className="market-card-actions flex shrink-0 items-center gap-0.5">
+            {canRefresh && <button
               type="button"
               aria-label={labels.refreshPublication}
               title={labels.refreshPublication}
@@ -162,7 +169,7 @@ export default function ListingCard({
                 className={refreshing ? "motion-safe:animate-spin" : undefined}
                 aria-hidden="true"
               />
-            </button>
+            </button>}
             <button
               type="button"
               aria-label={labels.edit}

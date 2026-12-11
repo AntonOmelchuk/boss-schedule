@@ -1,9 +1,11 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
-import { getDatabase, onValue, push, ref, remove, serverTimestamp, set, update } from "firebase/database";
+import {
+  get, getDatabase, onValue, push, ref, remove, runTransaction, serverTimestamp, set, update,
+} from "firebase/database";
 
 import { db } from "../../services/firebase";
-import { LISTING_TYPES } from "./marketplace";
+import { getPublicationTime, LISTING_TYPES } from "./marketplace";
 
 const MARKETPLACE_PATH = "marketplaceListings";
 const GUEST_APP_NAME = "marketplace-guest";
@@ -71,4 +73,23 @@ export async function refreshListingPublication(user, id) {
 
 export async function deleteListing(user, id) {
   await remove(getListingRef(user, id));
+}
+
+export async function deleteExpiredListings() {
+  const listings = ref(db, MARKETPLACE_PATH);
+  const snapshot = await get(listings);
+  const cutoff = Date.now() - 30 * 86_400_000;
+  const expired = [];
+  snapshot.forEach((item) => {
+    if (getPublicationTime(item.val()) < cutoff) expired.push(item.ref);
+  });
+
+  let deleted = 0;
+  for (const listing of expired) {
+    const result = await runTransaction(listing, (current) => {
+      if (current === null || getPublicationTime(current) < cutoff) return null;
+    }, { applyLocally: false });
+    if (result.committed) deleted++;
+  }
+  return deleted;
 }
