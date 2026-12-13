@@ -751,6 +751,10 @@ export default {
 
       // Основний графік активності та тултіпи
       activityChartTitle: "Відвідуваність та активність учасників КП",
+      activityRosterLoading: "Завантаження актуального складу…",
+      activityRosterError: "Не вдалося завантажити актуальний склад.",
+      activityRosterEmpty: "В основному складі немає гравців.",
+      activityNoData: "Немає даних про відвідуваність",
       activityChartSubtitle: "Ефективність учасників",
       pvpChartTitle: "Рейтинг PvP",
       pvpChartSubtitle: "Поточні лічильники PvP",
@@ -1518,6 +1522,10 @@ export default {
 
       // Member activity chart & tooltips
       activityChartTitle: "CP Member Attendance & Activity",
+      activityRosterLoading: "Loading the current roster…",
+      activityRosterError: "Could not load the current roster.",
+      activityRosterEmpty: "The main roster has no players.",
+      activityNoData: "No attendance data",
       activityChartSubtitle: "Roster Performance",
       pvpChartTitle: "PvP Leaderboard",
       pvpChartSubtitle: "Current PvP counters",

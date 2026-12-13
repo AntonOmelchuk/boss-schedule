@@ -3,6 +3,7 @@ import "./marketplace.css";
 import { Plus, Search, SlidersHorizontal, Store } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { beginMarketplaceDiscordLogin } from "../../constants/auth";
@@ -14,7 +15,7 @@ import ListingCard from "./components/ListingCard";
 import ListingForm from "./components/ListingForm";
 import MarketplaceDialog from "./components/MarketplaceDialog";
 import MarketplaceFilters from "./components/MarketplaceFilters";
-import { filterListings, LISTING_SORT, sortListings } from "./marketplace";
+import { filterListings, ITEM_CATEGORIES, LISTING_SORT, LISTING_TYPES, sortListings } from "./marketplace";
 import {
   continueAsGuest,
   createListing,
@@ -24,7 +25,13 @@ import {
 } from "./marketplaceService";
 import useMarketplace from "./useMarketplace";
 
-const initialFilters = { itemQuery: "", authorQuery: "", quickQuery: "", type: "", category: "", mine: false };
+const SEARCH_KEYS = { quickQuery: "q", itemQuery: "item", authorQuery: "author" };
+const FILTER_KEYS = [...Object.values(SEARCH_KEYS), "type", "category", "mine"];
+
+function parseOption(params, key, options, fallback = "") {
+  const value = params.get(key);
+  return Object.values(options).includes(value) ? value : fallback;
+}
 
 export default function MarketplacePage() {
   const { t, language } = useTranslation();
@@ -38,8 +45,16 @@ export default function MarketplacePage() {
   }, []);
   const profile = useAuthStore((state) => state.user);
   const { listings, loadState, discordUser, guestUser, getOwner } = useMarketplace();
-  const [filters, setFilters] = useState(initialFilters);
-  const [sort, setSort] = useState(LISTING_SORT.NEWEST);
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => ({
+    quickQuery: params.get("q") || "",
+    itemQuery: params.get("item") || "",
+    authorQuery: params.get("author") || "",
+    type: parseOption(params, "type", LISTING_TYPES),
+    category: parseOption(params, "category", ITEM_CATEGORIES),
+    mine: params.get("mine") === "1",
+  }), [params]);
+  const sort = parseOption(params, "sort", LISTING_SORT, LISTING_SORT.NEWEST);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
   const [dialogError, setDialogError] = useState("");
@@ -47,28 +62,44 @@ export default function MarketplacePage() {
   const refreshTask = useRef(false);
   const operation = useRef(false);
   const publisher = discordUser || guestUser;
-  const searchFields = isMobile ? [["quickQuery", labels.quickSearch, labels.quickSearchExample]] : [
+  const searchFields = [
+    ["quickQuery", labels.quickSearch, labels.quickSearchExample],
     ["itemQuery", labels.searchItem, labels.searchItemExample],
     ["authorQuery", labels.searchAuthor, labels.searchAuthorExample],
-  ];
+  ].filter(([field]) => (isMobile ? field === "quickQuery" : field !== "quickQuery") || filters[field]);
   const hasFilters = Boolean(
-    searchFields.some(([field]) => filters[field].trim()) || filters.type || filters.category,
+    Object.keys(SEARCH_KEYS).some((field) => filters[field].trim()) || filters.type || filters.category || filters.mine,
   );
   const activeFilterCount = [filters.type, filters.category, filters.mine, sort !== LISTING_SORT.NEWEST]
     .filter(Boolean).length;
-  const orderedListings = useMemo(() => {
-    const activeFilters = { ...filters, ...(isMobile ? { itemQuery: "", authorQuery: "" } : { quickQuery: "" }) };
-    return sortListings(filterListings(listings, activeFilters), sort);
-  }, [listings, filters, sort, isMobile]);
+  const orderedListings = useMemo(
+    () => sortListings(filterListings(listings, filters), sort),
+    [listings, filters, sort],
+  );
   const visibleListings = orderedListings.filter((listing) => !filters.mine || getOwner(listing));
 
+  function updateParams(values, replace = false) {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      for (const [key, value] of Object.entries(values)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      return next;
+    }, { replace, preventScrollReset: true });
+  }
+
   function changeFilter(field, value) {
-    setFilters((current) => ({ ...current, [field]: value }));
+    const key = SEARCH_KEYS[field] || field;
+    updateParams({ [key]: field === "mine" ? (value ? "1" : "") : value }, Boolean(SEARCH_KEYS[field]));
   }
 
   function clearAdvancedFilters() {
-    setFilters((current) => ({ ...current, type: "", category: "", mine: false }));
-    setSort(LISTING_SORT.NEWEST);
+    updateParams({ type: "", category: "", mine: "", sort: "" });
+  }
+
+  function clearFilters(replace = false) {
+    updateParams(Object.fromEntries(FILTER_KEYS.map((key) => [key, ""])), replace);
   }
 
   function openDialog(next) {
@@ -128,7 +159,7 @@ export default function MarketplacePage() {
       await updateListing(dialog.user, dialog.listing.id, payload);
     } else {
       await createListing(dialog.user, payload);
-      setFilters(initialFilters);
+      clearFilters(true);
     }
     openDialog(null);
   }
@@ -140,7 +171,7 @@ export default function MarketplacePage() {
       filters={filters}
       onFilterChange={changeFilter}
       sort={sort}
-      onSortChange={setSort}
+      onSortChange={(value) => updateParams({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
       showMine={Boolean(publisher)}
     />
   );
@@ -175,9 +206,10 @@ export default function MarketplacePage() {
       </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
-        <div className={isMobile ? "market-mobile-search flex items-center gap-2" : "grid grid-cols-2 gap-3"}>
+        <div className={isMobile ? "market-mobile-search flex flex-wrap items-center gap-2" : "grid grid-cols-2 gap-3"}>
           {searchFields.map(([field, label, placeholder]) => (
-            <label key={field} className="market-label min-w-0 flex-1">
+            <label key={field}
+              className={`market-label min-w-0 ${isMobile && field !== "quickQuery" ? "order-last w-full" : "flex-1"}`}>
               <span className={isMobile ? "sr-only" : undefined}>{label}</span>
               <span className="relative block">
                 <Search
@@ -244,7 +276,7 @@ export default function MarketplacePage() {
           <Store size={25} className="text-slate-500" aria-hidden="true" />
           <p role="status">{hasFilters ? labels.noResults : filters.mine ? labels.emptyMine : labels.empty}</p>
           {hasFilters && (
-            <button className="market-secondary" type="button" onClick={() => setFilters(initialFilters)}>
+            <button className="market-secondary" type="button" onClick={() => clearFilters()}>
               {labels.clear}
             </button>
           )}

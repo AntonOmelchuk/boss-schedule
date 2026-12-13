@@ -1,7 +1,9 @@
-import { useMemo } from "react";
+import { onValue, ref } from "firebase/database";
+import { useEffect, useMemo, useState } from "react";
 
 import BaseBarChart from "../../../../components/IGBaseBarChart/BaseBarChart";
 import useTranslation from "../../../../hooks/useTranslation";
+import { db } from "../../../../services/firebase";
 import { shuffleArray } from "../../../../utils/general";
 
 const CustomTooltip = ({ active, payload }) => {
@@ -34,24 +36,56 @@ const CustomTooltip = ({ active, payload }) => {
 const IGMemberActivityChart = ({ membersAnalytics }) => {
   const { t } = useTranslation();
 
-  const processedData = useMemo(() => {
-    if (!membersAnalytics || membersAnalytics.length === 0) return [];
-    return shuffleArray(
-      membersAnalytics.map((item, index) => ({
-        ...item,
-        rank: index + 1,
-        score: item.attended_events,
-      })),
-    );
-  }, [membersAnalytics]);
+  const [roster, setRoster] = useState(null);
+  const [rosterError, setRosterError] = useState(false);
+
+  useEffect(() => onValue(ref(db, "iron_gates_members"), (snapshot) => {
+    const names = [];
+    snapshot.forEach((child) => {
+      const member = child.val();
+      if (member?.cp_number === "Iron Gates" && typeof member.name === "string" && member.name.trim()) {
+        names.push(member.name.trim());
+      }
+    });
+    setRoster(names);
+  }, () => setRosterError(true)), []);
+
+  const { processedData, missing } = useMemo(() => {
+    const activeByName = new Map(roster?.map((name) => [name.toLowerCase(), name]));
+    const matched = [];
+    for (const item of membersAnalytics || []) {
+      const key = item.name.trim().toLowerCase();
+      const name = activeByName.get(key);
+      if (!name) continue;
+      activeByName.delete(key);
+      matched.push({ ...item, name, rank: matched.length + 1, score: item.attended_events });
+    }
+    return { processedData: shuffleArray(matched), missing: [...activeByName.values()] };
+  }, [roster, membersAnalytics]);
+
+  const labels = t.igAnalytics;
+  if (rosterError) return <p role="alert" className="text-sm text-rose-300">{labels.activityRosterError}</p>;
+  if (!roster) return <p role="status" className="text-sm text-slate-400">{labels.activityRosterLoading}</p>;
 
   return (
-    <BaseBarChart
-      data={processedData}
-      title={t.igAnalytics?.activityChartTitle}
-      customTooltip={<CustomTooltip />}
-      yAxisDomain={[0, "dataMax + 2"]}
-    />
+    <section>
+      {processedData.length > 0 ? (
+        <BaseBarChart
+          data={processedData}
+          title={labels.activityChartTitle}
+          customTooltip={<CustomTooltip />}
+          yAxisDomain={[0, "dataMax + 2"]}
+        />
+      ) : (
+        <h2 className="mb-2 text-lg font-bold text-amber-400">{labels.activityChartTitle}</h2>
+      )}
+      {!roster.length && <p className="text-sm text-slate-400">{labels.activityRosterEmpty}</p>}
+      {missing.length > 0 && (
+        <p className="text-sm text-slate-400">
+          {labels.activityNoData}: {missing.join(", ")}
+        </p>
+      )}
+    </section>
   );
 };
 
