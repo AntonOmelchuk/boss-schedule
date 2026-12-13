@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import { onValue, push, ref, remove, set } from "firebase/database";
+import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -113,7 +113,12 @@ const MembersManagementModule = () => {
 
     try {
       if (editingKey) {
-        await set(ref(db, `iron_gates_members/${editingKey}`), payload);
+        const { epic, ...fields } = payload;
+        await update(ref(db, `iron_gates_members/${editingKey}`), {
+          ...fields,
+          "epic/got": epic.got,
+          "epic/all": epic.all,
+        });
         toast.success(m.successSave);
       } else {
         const newRef = push(ref(db, "iron_gates_members"));
