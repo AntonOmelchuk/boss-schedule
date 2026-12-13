@@ -6,6 +6,8 @@ import { GVG_ROLES } from "../../../../constants/members";
 import useGvGStore from "../../../../store/useGvGStore";
 import { cn } from "../../../../utils/general";
 
+const DEFAULT_MEMBER_IMAGE = "https://pub-198cc158f5564f2b939d81cfb73add34.r2.dev/IronGates.png";
+
 const MemberCardNode = ({ data, id }) => {
   const { updateNodeData, removeNode } = useGvGStore();
 
@@ -69,7 +71,10 @@ const MemberCardNode = ({ data, id }) => {
             )}
           >
             <img
-              src={data.image}
+              src={typeof data.image === "string" && data.image.trim() ? data.image.trim() : DEFAULT_MEMBER_IMAGE}
+              onError={({ currentTarget }) => {
+                if (currentTarget.src !== DEFAULT_MEMBER_IMAGE) currentTarget.src = DEFAULT_MEMBER_IMAGE;
+              }}
               className="w-20 h-20 rounded-2xl object-cover"
               alt={data.name}
             />
