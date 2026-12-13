@@ -26,7 +26,7 @@ import {
 import useMarketplace from "./useMarketplace";
 
 const SEARCH_KEYS = { quickQuery: "q", itemQuery: "item", authorQuery: "author" };
-const FILTER_KEYS = [...Object.values(SEARCH_KEYS), "type", "category", "mine"];
+const FILTER_KEYS = [...Object.values(SEARCH_KEYS), "type", "category", "mine", "owner", "listing"];
 
 function parseOption(params, key, options, fallback = "") {
   const value = params.get(key);
@@ -52,8 +52,18 @@ export default function MarketplacePage() {
     authorQuery: params.get("author") || "",
     type: parseOption(params, "type", LISTING_TYPES),
     category: parseOption(params, "category", ITEM_CATEGORIES),
-    mine: params.get("mine") === "1",
+    owners: params.getAll("owner").filter(Boolean),
+    legacyMine: params.get("mine") === "1",
   }), [params]);
+  const myOwnerIds = [
+    discordUser && !discordUser.isAnonymous ? discordUser.uid : null,
+    guestUser?.isAnonymous ? guestUser.uid : null,
+  ].filter(Boolean);
+  const mine = filters.owners.length
+    ? filters.owners.every((id) => myOwnerIds.includes(id))
+    : filters.legacyMine;
+  const sharedOwnerFilter = filters.owners.length > 0 && !mine;
+  const listingId = params.get("listing");
   const sort = parseOption(params, "sort", LISTING_SORT, LISTING_SORT.NEWEST);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -68,21 +78,30 @@ export default function MarketplacePage() {
     ["authorQuery", labels.searchAuthor, labels.searchAuthorExample],
   ].filter(([field]) => (isMobile ? field === "quickQuery" : field !== "quickQuery") || filters[field]);
   const hasFilters = Boolean(
-    Object.keys(SEARCH_KEYS).some((field) => filters[field].trim()) || filters.type || filters.category || filters.mine,
+    Object.keys(SEARCH_KEYS).some((field) => filters[field].trim()) ||
+    filters.type || filters.category || mine || sharedOwnerFilter,
   );
-  const activeFilterCount = [filters.type, filters.category, filters.mine, sort !== LISTING_SORT.NEWEST]
+  const activeFilterCount = [filters.type, filters.category, mine || sharedOwnerFilter, sort !== LISTING_SORT.NEWEST]
     .filter(Boolean).length;
   const orderedListings = useMemo(
     () => sortListings(filterListings(listings, filters), sort),
     [listings, filters, sort],
   );
-  const visibleListings = orderedListings.filter((listing) => !filters.mine || getOwner(listing));
+  const visibleListings = listingId
+    ? listings.filter(({ id }) => id === listingId)
+    : orderedListings.filter((listing) => {
+      if (filters.owners.length) return filters.owners.includes(listing.ownerUid);
+      return !filters.legacyMine || Boolean(getOwner(listing));
+    });
 
   function updateParams(values, replace = false) {
     setParams((current) => {
       const next = new URLSearchParams(current);
       for (const [key, value] of Object.entries(values)) {
-        if (value) next.set(key, value);
+        if (Array.isArray(value)) {
+          next.delete(key);
+          value.forEach((item) => next.append(key, item));
+        } else if (value) next.set(key, value);
         else next.delete(key);
       }
       return next;
@@ -90,12 +109,16 @@ export default function MarketplacePage() {
   }
 
   function changeFilter(field, value) {
+    if (field === "mine") {
+      updateParams({ owner: value ? myOwnerIds : [], mine: "" });
+      return;
+    }
     const key = SEARCH_KEYS[field] || field;
-    updateParams({ [key]: field === "mine" ? (value ? "1" : "") : value }, Boolean(SEARCH_KEYS[field]));
+    updateParams({ [key]: value }, Boolean(SEARCH_KEYS[field]));
   }
 
   function clearAdvancedFilters() {
-    updateParams({ type: "", category: "", mine: "", sort: "" });
+    updateParams({ type: "", category: "", mine: "", owner: "", sort: "" });
   }
 
   function clearFilters(replace = false) {
@@ -168,11 +191,11 @@ export default function MarketplacePage() {
     <MarketplaceFilters
       labels={labels}
       locale={locale}
-      filters={filters}
+      filters={{ ...filters, mine }}
       onFilterChange={changeFilter}
       sort={sort}
       onSortChange={(value) => updateParams({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
-      showMine={Boolean(publisher)}
+      showMine={myOwnerIds.length > 0}
     />
   );
 
@@ -205,44 +228,57 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
-        <div className={isMobile ? "market-mobile-search flex flex-wrap items-center gap-2" : "grid grid-cols-2 gap-3"}>
-          {searchFields.map(([field, label, placeholder]) => (
-            <label key={field}
-              className={`market-label min-w-0 ${isMobile && field !== "quickQuery" ? "order-last w-full" : "flex-1"}`}>
-              <span className={isMobile ? "sr-only" : undefined}>{label}</span>
-              <span className="relative block">
-                <Search
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  placeholder={placeholder}
-                  value={filters[field]}
-                  className="market-input market-search-input"
-                  onChange={(event) => changeFilter(field, event.target.value)}
-                />
-              </span>
-            </label>
-          ))}
-          {isMobile && (
-            <button
-              type="button"
-              className="market-filter shrink-0 text-sm"
-              aria-haspopup="dialog"
-              data-active={activeFilterCount > 0}
-              onClick={() => openDialog({ type: "filters" })}
-            >
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              {labels.filters}
-              {activeFilterCount > 0 && <span className="text-xs tabular-nums">{activeFilterCount}</span>}
+      {listingId ? (
+        <button type="button" className="market-secondary text-sm" onClick={() => updateParams({ listing: "" })}>
+          {labels.allListings}
+        </button>
+      ) : (
+        <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
+          <div className={isMobile
+            ? "market-mobile-search flex flex-wrap items-center gap-2"
+            : "grid grid-cols-2 gap-3"}>
+            {searchFields.map(([field, label, placeholder]) => (
+              <label key={field} className={`market-label min-w-0
+                ${isMobile && field !== "quickQuery" ? "order-last w-full" : "flex-1"}`}>
+                <span className={isMobile ? "sr-only" : undefined}>{label}</span>
+                <span className="relative block">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    placeholder={placeholder}
+                    value={filters[field]}
+                    className="market-input market-search-input"
+                    onChange={(event) => changeFilter(field, event.target.value)}
+                  />
+                </span>
+              </label>
+            ))}
+            {isMobile && (
+              <button
+                type="button"
+                className="market-filter shrink-0 text-sm"
+                aria-haspopup="dialog"
+                data-active={activeFilterCount > 0}
+                onClick={() => openDialog({ type: "filters" })}
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                {labels.filters}
+                {activeFilterCount > 0 && <span className="text-xs tabular-nums">{activeFilterCount}</span>}
+              </button>
+            )}
+          </div>
+          {!isMobile && filterControls}
+          {sharedOwnerFilter && (
+            <button type="button" className="market-filter text-sm" onClick={() => updateParams({ owner: "" })}>
+              {labels.clearSharedOwner}
             </button>
           )}
         </div>
-        {!isMobile && filterControls}
-      </div>
+      )}
 
       {loadState !== "ready" ? (
         <div role={loadState === "loadError" ? "alert" : "status"} className="py-12 text-center text-slate-300">
@@ -274,8 +310,9 @@ export default function MarketplacePage() {
         <div className="grid min-h-44 justify-items-center content-center gap-3 rounded-2xl
           border border-dashed border-slate-700 p-4 text-center text-slate-300">
           <Store size={25} className="text-slate-500" aria-hidden="true" />
-          <p role="status">{hasFilters ? labels.noResults : filters.mine ? labels.emptyMine : labels.empty}</p>
-          {hasFilters && (
+          <p role="status">{listingId ? labels.listingUnavailable : mine ? labels.emptyMine
+            : hasFilters ? labels.noResults : labels.empty}</p>
+          {hasFilters && !listingId && (
             <button className="market-secondary" type="button" onClick={() => clearFilters()}>
               {labels.clear}
             </button>

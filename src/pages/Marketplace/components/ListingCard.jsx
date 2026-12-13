@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   Gem,
+  Link2,
   Package,
   Pencil,
   RefreshCw,
@@ -17,6 +18,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { BREAKPOINTS } from "../../../constants/general";
+import { MARKETPLACE_ROUTE } from "../../../constants/routes";
 import { getContactLink } from "../contactLinks";
 import {
   ADENA_PER_KK,
@@ -156,6 +158,17 @@ export default function ListingCard({
     return () => cancelAnimationFrame(frame);
   }, [contactsOpen]);
 
+  async function copyListingLink() {
+    const url = new URL(MARKETPLACE_ROUTE, window.location.origin);
+    url.searchParams.set("listing", listing.id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast.success(labels.listingLinkCopied);
+    } catch {
+      toast.error(labels.listingLinkError);
+    }
+  }
+
   function handleContactsKeyDown(event) {
     if (event.key !== "Escape" || !contactsOpen) return;
     event.stopPropagation();
@@ -178,42 +191,48 @@ export default function ListingCard({
             {displayDate}
           </time>
         </div>
-        {owned && (
-          <div className="market-card-actions flex shrink-0 items-center gap-0.5">
-            {canRefresh && <button
-              type="button"
-              aria-label={labels.refreshPublication}
-              title={labels.refreshPublication}
-              className="market-icon-button"
-              disabled={refreshDisabled}
-              onClick={onRefresh}
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "motion-safe:animate-spin" : undefined}
-                aria-hidden="true"
-              />
-            </button>}
-            <button
-              type="button"
-              aria-label={labels.edit}
-              title={labels.edit}
-              className="market-icon-button"
-              onClick={onEdit}
-            >
-              <Pencil size={15} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label={labels.delete}
-              title={labels.delete}
-              className="market-icon-button"
-              onClick={onDelete}
-            >
-              <Trash2 size={15} aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        <div className="market-card-actions flex shrink-0 items-center gap-0.5">
+          <button type="button" aria-label={labels.shareListing} title={labels.shareListing}
+            className="market-icon-button" onClick={copyListingLink}>
+            <Link2 size={15} aria-hidden="true" />
+          </button>
+          {owned && (
+            <>
+              {canRefresh && <button
+                type="button"
+                aria-label={labels.refreshPublication}
+                title={labels.refreshPublication}
+                className="market-icon-button"
+                disabled={refreshDisabled}
+                onClick={onRefresh}
+              >
+                <RefreshCw
+                  size={15}
+                  className={refreshing ? "motion-safe:animate-spin" : undefined}
+                  aria-hidden="true"
+                />
+              </button>}
+              <button
+                type="button"
+                aria-label={labels.edit}
+                title={labels.edit}
+                className="market-icon-button"
+                onClick={onEdit}
+              >
+                <Pencil size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label={labels.delete}
+                title={labels.delete}
+                className="market-icon-button"
+                onClick={onDelete}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
       <ul aria-label={labels.items} className="grid min-w-0 gap-2">
         {items.map((item, index) => <ListingItem key={index} item={item} labels={labels} />)}
