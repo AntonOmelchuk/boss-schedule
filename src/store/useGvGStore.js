@@ -54,7 +54,8 @@ const useGvGStore = create((setStore, getStore) => {
           const matchedKey = Object.keys(MEMBERS_MAP).find(
             (k) => k.toLowerCase() === member.name.toLowerCase(),
           );
-          const avatarImage = matchedKey ? MEMBERS_MAP[matchedKey].image : "";
+          const avatarImage = (typeof member.img === "string" && member.img.trim()) ||
+            (matchedKey ? MEMBERS_MAP[matchedKey].image : "");
 
           const memberClass = member.play_class || member.class || "";
           const initialClass = GVG_ROLES.includes(memberClass)
