@@ -133,6 +133,7 @@ export default {
       },
       { name: "Сан-Паулу / Бразилія (BRT)", value: "America/Sao_Paulo" },
       { name: "В'єтнам / Індокитай (ICT)", value: "Asia/Ho_Chi_Minh" },
+      { name: "Шанхай / Китай (UTC+8)", value: "Asia/Shanghai" },
     ],
 
     // Screenshot Tool
@@ -904,6 +905,7 @@ export default {
       },
       { name: "Sao Paulo / Brazil (BRT)", value: "America/Sao_Paulo" },
       { name: "Vietnam / Indochina (ICT)", value: "Asia/Ho_Chi_Minh" },
+      { name: "Shanghai / China (UTC+8)", value: "Asia/Shanghai" },
     ],
 
     // Screenshot Tool
