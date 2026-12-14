@@ -1,5 +1,15 @@
 export const marketplaceUa = {
   title: "Маркетплейс",
+  adminSearch: "Пошук за предметом, контактом або ID",
+  adminOwner: "Firebase UID власника",
+  adminOwnerHelp: "Зміна UID передає право редагувати й видаляти лот іншому користувачеві.",
+  adminListingId: "ID оголошення",
+  adminOwnerRequired: "Вкажіть UID власника.",
+  adminDates: { createdAt: "Створено", publishedAt: "Опубліковано", updatedAt: "Оновлено" },
+  adminDatesHelp: "Дати в місцевому часі. Порожнє «Оновлено» використовує час збереження.",
+  adminDatesInvalid: "Перевірте дати. Публікація й оновлення мають бути між створенням і поточним часом.",
+  adminSaved: "Зміни збережено.",
+  adminDeleted: "Оголошення видалено.",
   guide: {
     open: "Як це працює?",
     title: "Робота з оголошеннями",
@@ -118,6 +128,16 @@ export const marketplaceUa = {
 
 export const marketplaceEn = {
   title: "Marketplace",
+  adminSearch: "Search by item, contact, or ID",
+  adminOwner: "Owner Firebase UID",
+  adminOwnerHelp: "Changing the UID transfers the right to edit and delete the listing.",
+  adminListingId: "Listing ID",
+  adminOwnerRequired: "Enter the owner’s UID.",
+  adminDates: { createdAt: "Created", publishedAt: "Published", updatedAt: "Updated" },
+  adminDatesHelp: "Dates use local time. Leave Updated blank to use the save time.",
+  adminDatesInvalid: "Check the dates. Publication and update must be between creation and the current time.",
+  adminSaved: "Changes saved.",
+  adminDeleted: "Listing deleted.",
   guide: {
     open: "How it works",
     title: "Using Marketplace listings",

@@ -93,7 +93,8 @@ async function copyContact(value, labels) {
 }
 
 export default function ListingCard({
-  listing, labels, locale, now, owned, isLast, refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
+  listing, labels, locale, now, owned, moderator = false, isLast,
+  refreshing, refreshDisabled, onRefresh, onEdit, onDelete,
 }) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const contactsId = useId();
@@ -196,9 +197,9 @@ export default function ListingCard({
             className="market-icon-button" onClick={copyListingLink}>
             <Link2 size={15} aria-hidden="true" />
           </button>
-          {owned && (
+          {(owned || moderator) && (
             <>
-              {canRefresh && <button
+              {(canRefresh || moderator) && <button
                 type="button"
                 aria-label={labels.refreshPublication}
                 title={labels.refreshPublication}
@@ -217,6 +218,7 @@ export default function ListingCard({
                 aria-label={labels.edit}
                 title={labels.edit}
                 className="market-icon-button"
+                disabled={moderator && refreshDisabled}
                 onClick={onEdit}
               >
                 <Pencil size={15} aria-hidden="true" />
@@ -226,6 +228,7 @@ export default function ListingCard({
                 aria-label={labels.delete}
                 title={labels.delete}
                 className="market-icon-button"
+                disabled={moderator && refreshDisabled}
                 onClick={onDelete}
               >
                 <Trash2 size={15} aria-hidden="true" />
