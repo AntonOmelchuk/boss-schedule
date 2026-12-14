@@ -13,7 +13,7 @@ import {
 import ListingItemField from "./ListingItemField";
 import MarketplaceDialog from "./MarketplaceDialog";
 
-export default function ListingForm({ listing, user, labels, onCancel, onSave }) {
+export default function ListingForm({ listing, user, labels, onCancel, onSave, extraFields }) {
   const [draft, setDraft] = useState(() => createListingDraft(listing, user));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +43,8 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
     submitting.current = true;
     setBusy(true);
     try {
-      await onSave(result.payload);
+      const saveError = await onSave(result.payload, extraFields ? new FormData(event.currentTarget) : undefined);
+      if (saveError) setError(saveError);
     } catch {
       setError("saveError");
     } finally {
@@ -63,6 +64,7 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave })
       <form className="market-dialog-form" onSubmit={submit}>
         <div className="market-dialog-body" role="region" aria-label={labels.listingDetails} tabIndex={0}>
           <fieldset disabled={busy} className="min-w-0 space-y-5 p-4 sm:p-6">
+            {extraFields}
             <fieldset className="min-w-0">
               <legend className="market-label mb-2">{labels.listingType}</legend>
               <div className="grid grid-cols-3 gap-2">
