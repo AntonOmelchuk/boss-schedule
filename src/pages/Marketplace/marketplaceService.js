@@ -60,8 +60,8 @@ export async function createListing(user, payload) {
   });
 }
 
-export async function updateListing(user, id, payload) {
-  await update(getListingRef(user, id), { ...payload, updatedAt: serverTimestamp() });
+export async function updateListing(user, id, payload, updatedAt = null) {
+  await update(getListingRef(user, id), { ...payload, updatedAt: updatedAt ?? serverTimestamp() });
 }
 
 export async function refreshListingPublication(user, id) {

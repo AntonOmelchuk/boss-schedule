@@ -7,7 +7,7 @@ import useAuthStore from "../../store/useAuthStore";
 import TabButton from "./components/TabButton";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
-import MarketplaceCleanup from "./modules/MarketplaceCleanup";
+import MarketplaceAdmin from "./modules/MarketplaceAdmin";
 import MembersManagementModule from "./modules/MembersManagementModule";
 import PrimeTimeModule from "./modules/PrimeTimeModule";
 import ProofCheckerModule from "./modules/ProofCheckerModule";
@@ -91,7 +91,7 @@ const ADMIN_TABS = [
   },
   {
     key: "MARKETPLACE",
-    component: MarketplaceCleanup,
+    component: MarketplaceAdmin,
     icon: "🛒",
     allowedRoles: [ROLES.ADMIN],
   },
