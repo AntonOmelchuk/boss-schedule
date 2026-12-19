@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/assets/dualA-CaafoKt0.png",
+      "destination": "/loot/dual-swords.png"
+    },
+    {
+      "source": "/assets/dualS-CaafoKt0.png",
+      "destination": "/loot/dual-swords.png"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
