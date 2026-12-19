@@ -41,7 +41,6 @@ import lsTop76Icon from "../assets/loot/misc/lsTop76.png";
 import manuscriptIcon from "../assets/loot/misc/manuscript.png";
 import darkLegionEdgeIcon from "../assets/loot/weaponA/darkLegionEdge.png";
 import dragonGrinderIcon from "../assets/loot/weaponA/dragonGrinder.png";
-import dualAIcon from "../assets/loot/weaponA/dualA.png";
 import elysianIcon from "../assets/loot/weaponA/elysian.png";
 import somIcon from "../assets/loot/weaponA/som.png";
 import soulbowIcon from "../assets/loot/weaponA/soulbow.png";
@@ -52,11 +51,12 @@ import balastIcon from "../assets/loot/weaponS/basaltBattlehammer.png";
 import demonSplinterIcon from "../assets/loot/weaponS/demonSplinter.png";
 import dbIcon from "../assets/loot/weaponS/draconicBow.png";
 import dragonHunterAxeIcon from "../assets/loot/weaponS/dragonHunterAxe.png";
-import dualSIcon from "../assets/loot/weaponS/dualS.png";
 import fbIcon from "../assets/loot/weaponS/forgottenBlade.png";
 import heavendDividerIcon from "../assets/loot/weaponS/heavensDivider.png";
 import imperialStaffIcon from "../assets/loot/weaponS/imperialStaff.png";
 import ssIcon from "../assets/loot/weaponS/saintSpear.png";
+
+const dualSwordsIcon = "/loot/dual-swords.png";
 
 export const LOOT_CATEGORIES = {
   WEAPON_S: "weapon-s",
@@ -143,7 +143,7 @@ export const LOOT_PRESETS = [
     name: "Tallum Blade*Dark Legion's Edge",
     category: LOOT_CATEGORIES.WEAPON_S,
     grade: "S",
-    icon: dualSIcon,
+    icon: dualSwordsIcon,
   },
   {
     id: "imperial_staff",
@@ -210,7 +210,7 @@ export const LOOT_PRESETS = [
     name: "Damascus*Damascus",
     category: LOOT_CATEGORIES.WEAPON_A_TOP,
     grade: "A",
-    icon: dualAIcon,
+    icon: dualSwordsIcon,
   },
 
   //============================================
