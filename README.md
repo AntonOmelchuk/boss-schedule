@@ -44,6 +44,10 @@ leaders and classes in the sheet. Crests and member counts (default 9) still com
 If the roster is unavailable, the board uses the previous CP list and Firebase assignments. Attendance analytics
 and tournament selection keep their existing data sources. Deploy the updated alliance-analytics API first.
 
+**Loot Randomizer** uses the same Active parties, including those without an assigned clan. The desktop
+draw and mobile shuffle require a successful roster load. Checkboxes are remembered by CP name.
+Refreshing the roster preserves saved lots and results.
+
 ---
 
 ## 🚀 Getting Started Locally

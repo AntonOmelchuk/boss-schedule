@@ -1,6 +1,6 @@
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import useTranslation from "../../hooks/useTranslation";
-import { useLootStore } from "../../store/useLootStore";
+import { canDrawLoot, useLootStore } from "../../store/useLootStore";
 import LootBuilder from "./components/LootBuilder";
 import LootResults from "./components/LootResults";
 import PartySelector from "./components/PartySelector";
@@ -8,7 +8,8 @@ import SimplePartyRandomizer from "./components/SimplePartyRandomizer";
 
 const LootRandomizerPage = () => {
   const { t } = useTranslation();
-  const { runLootDistribution, isRolling } = useLootStore();
+  const canDraw = useLootStore(canDrawLoot);
+  const runLootDistribution = useLootStore((state) => state.runLootDistribution);
   return (
     <div className="min-h-screen pb-16 space-y-6 py-4">
       <PageBadgeTitle
@@ -26,7 +27,7 @@ const LootRandomizerPage = () => {
         <div className="flex justify-center">
           <button
             onClick={runLootDistribution}
-            disabled={isRolling}
+            disabled={!canDraw}
             className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400
               hover:to-yellow-300 active:scale-95 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20
               flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"

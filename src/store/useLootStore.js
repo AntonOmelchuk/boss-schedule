@@ -1,14 +1,18 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { BASE_URL } from "../constants/general";
+import { fetchAllianceParties } from "../services/allianceRoster";
+import { buildLootParties } from "../utils/lootParties";
+
+export const canDrawLoot = (state) =>
+  !state.isLoadingParties && !state.partiesError && !state.isRolling && state.parties.some((p) => p.active);
 
 export const useLootStore = create(
   persist(
     (set, get) => ({
       // --- STATE ---
       parties: [],
-      isLoadingParties: false,
+      isLoadingParties: true,
       partiesError: null,
 
       // Lots builder state
@@ -30,37 +34,14 @@ export const useLootStore = create(
       /**
        * Fetch party list from backend API
        */
-      fetchParties: async () => {
+      fetchParties: async (signal) => {
         set({ isLoadingParties: true, partiesError: null });
-
         try {
-          const response = await fetch(`${BASE_URL}/api/cp-list`);
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch parties: ${response.statusText}`);
-          }
-
-          const data = await response.json();
-          const currentParties = get().parties;
-
-          // Preserve previous active checkbox states if party already exists in local storage
-          const updatedParties = data.map((fetchedParty) => {
-            const existingParty = currentParties.find(
-              (p) => p.name === fetchedParty.name,
-            );
-            return {
-              ...fetchedParty,
-              active: existingParty !== undefined ? existingParty.active : true,
-            };
-          });
-
-          set({ parties: updatedParties, isLoadingParties: false });
-        } catch (error) {
-          console.error("Error loading parties:", error);
-          set({
-            partiesError: error.message || "Failed to load party list",
-            isLoadingParties: false,
-          });
+          const roster = await fetchAllianceParties(signal);
+          if (signal?.aborted) return;
+          set({ parties: buildLootParties(roster, get().parties), isLoadingParties: false });
+        } catch {
+          if (!signal?.aborted) set({ partiesError: true, isLoadingParties: false });
         }
       },
 
@@ -182,10 +163,9 @@ export const useLootStore = create(
       // --- ACTIONS: Randomizer Logic ---
 
       runLootDistribution: () => {
+        if (!canDrawLoot(get())) return;
         const { parties, lots } = get();
         const activeParties = parties.filter((p) => p.active);
-
-        if (activeParties.length === 0) return;
 
         const validLots = lots.filter(
           (l) => l.items.length > 0 || l.customText.trim() !== "",
@@ -238,6 +218,7 @@ export const useLootStore = create(
       },
 
       shuffleParties: () => {
+        if (!canDrawLoot(get())) return;
         const { parties } = get();
         const activeParties = parties.filter((p) => p.active);
 
