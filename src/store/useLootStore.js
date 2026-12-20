@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { fetchAllianceParties } from "../services/allianceRoster";
-import { buildLootParties } from "../utils/lootParties";
+import { buildLootParties, customParty } from "../utils/lootParties";
 
 export const canDrawLoot = (state) =>
   !state.isLoadingParties && !state.partiesError && !state.isRolling && state.parties.some((p) => p.active);
@@ -39,11 +39,24 @@ export const useLootStore = create(
         try {
           const roster = await fetchAllianceParties(signal);
           if (signal?.aborted) return;
-          set({ parties: buildLootParties(roster, get().parties), isLoadingParties: false });
+          set({ parties: buildLootParties(roster, get().parties), isLoadingParties: false, shuffledParties: [] });
         } catch {
           if (!signal?.aborted) set({ partiesError: true, isLoadingParties: false });
         }
       },
+
+      addCustomParty: (name) => {
+        const { parties, isRolling } = get();
+        const party = customParty(name, parties);
+        if (!party || isRolling) return false;
+        set({ parties: [...parties, party], shuffledParties: [] });
+        return true;
+      },
+
+      removeCustomParty: (id) => set((state) => ({
+        parties: state.parties.filter((party) => !party.custom || party.id !== id),
+        shuffledParties: [],
+      })),
 
       setParties: (partiesList) =>
         set({
@@ -55,6 +68,7 @@ export const useLootStore = create(
 
       togglePartyActive: (partyId) =>
         set((state) => ({
+          shuffledParties: [],
           parties: state.parties.map((p) =>
             p.id === partyId ? { ...p, active: !p.active } : p,
           ),
@@ -62,6 +76,7 @@ export const useLootStore = create(
 
       selectAllParties: (activeState = true) =>
         set((state) => ({
+          shuffledParties: [],
           parties: state.parties.map((p) => ({ ...p, active: activeState })),
         })),
 
@@ -238,6 +253,7 @@ export const useLootStore = create(
 
       resetLootSharing: () =>
         set({
+          parties: get().parties.filter((party) => !party.custom),
           lots: [{ id: `lot-${Date.now()}`, items: [], customText: "" }],
           results: [],
           shuffledParties: [],

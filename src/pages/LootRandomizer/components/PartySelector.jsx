@@ -1,3 +1,4 @@
+import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
@@ -6,10 +7,15 @@ import { useLootStore } from "../../../store/useLootStore";
 const PartySelector = () => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [duplicate, setDuplicate] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   const {
     parties,
+    isRolling,
+    addCustomParty,
+    removeCustomParty,
     isLoadingParties,
     partiesError,
     fetchParties,
@@ -61,7 +67,7 @@ const PartySelector = () => {
   return (
     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3 transition-all">
       {/* HEADER WITH TOGGLE DROPDOWN */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <button
           onClick={() => setIsOpen((prev) => !prev)}
           className="flex items-center gap-2 text-sm font-bold text-slate-200 uppercase tracking-wider
@@ -91,6 +97,7 @@ const PartySelector = () => {
         {/* SELECT ALL / DESELECT ALL BUTTONS */}
         <div className="flex items-center gap-2 text-xs">
           <button
+            disabled={isRolling}
             onClick={() => selectAllParties(true)}
             className="text-amber-400 hover:underline cursor-pointer font-semibold"
           >
@@ -98,12 +105,51 @@ const PartySelector = () => {
           </button>
           <span className="text-slate-600">•</span>
           <button
+            disabled={isRolling}
             onClick={() => selectAllParties(false)}
             className="text-slate-400 hover:underline cursor-pointer"
           >
             {t.loot.deselectAll}
           </button>
         </div>
+      </div>
+
+      <form className="flex flex-wrap items-center gap-2 text-left" onSubmit={(event) => {
+        event.preventDefault();
+        if (!name.trim() || isRolling) return;
+        if (!addCustomParty(name)) return setDuplicate(true);
+        setName("");
+        setDuplicate(false);
+        setIsOpen(true);
+      }}>
+        <input
+          aria-label={t.roster.custom}
+          placeholder={t.roster.custom}
+          maxLength={128}
+          value={name}
+          onChange={(event) => { setName(event.target.value); setDuplicate(false); }}
+          className="h-11 min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 text-base text-white
+            outline-none focus:border-amber-400 sm:max-w-xs sm:text-sm"
+        />
+        <button type="submit" disabled={!name.trim() || isRolling}
+          className="inline-flex h-11 items-center gap-1 rounded-xl bg-amber-400 px-3 text-sm font-bold text-slate-950
+            cursor-pointer disabled:opacity-50">
+          <Plus size={16} /> {t.roster.add}
+        </button>
+        <span className={duplicate ? "text-xs text-rose-300" : "text-xs text-slate-400"} role="status">
+          {duplicate ? t.roster.duplicate : t.roster.customInfo}
+        </span>
+      </form>
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {parties.filter((party) => party.custom).map((party) => (
+          <button type="button" key={party.id} disabled={isRolling}
+            onClick={() => removeCustomParty(party.id)}
+            aria-label={`${t.roster.remove} ${party.name}`}
+            className="flex max-w-full items-center gap-2 rounded-lg border border-sky-600/50 bg-sky-900/30
+              px-3 py-2 text-xs text-sky-200 cursor-pointer hover:border-rose-400">
+            <span className="truncate">{party.name}</span> <X size={14} />
+          </button>
+        ))}
       </div>
 
       {/* DROPDOWN CONTENT */}
@@ -122,6 +168,7 @@ const PartySelector = () => {
                 <input
                   type="checkbox"
                   checked={active}
+                  disabled={isRolling}
                   onChange={() => togglePartyActive(id)}
                   className="w-4 h-4 rounded border-slate-700 text-amber-500 focus:ring-amber-500/20
                   bg-slate-900 cursor-pointer"

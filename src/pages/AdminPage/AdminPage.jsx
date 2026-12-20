@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { ROLES } from "../../constants/roles";
@@ -5,6 +6,7 @@ import { ADMIN_TAB_KEYS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import TabButton from "./components/TabButton";
+import ClanRosterModule from "./modules/ClanRosterModule";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
 import MarketplaceAdmin from "./modules/MarketplaceAdmin";
@@ -36,6 +38,13 @@ const ADMIN_TABS = [
     icon: "⏳",
     component: RespawnModule,
     allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN, ROLES.ASSISTANT],
+  },
+  {
+    key: "CLANS",
+    labelKey: "tabClans",
+    icon: "🛡️",
+    component: ClanRosterModule,
+    allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN],
   },
   {
     key: "HOLDINGS",
@@ -123,6 +132,7 @@ const AdminPage = () => {
   const currentTab =
     availableTabs.find((tab) => tab.key === activeTabKey) || availableTabs[0];
   const ActiveComponent = currentTab?.component;
+  const labelFor = (tab) => tab.key === "MARKETPLACE" ? t.marketplace.title : t.admin[tab.labelKey];
 
   if (availableTabs.length === 0) {
     return (
@@ -133,18 +143,19 @@ const AdminPage = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <div className="w-full min-w-0 py-4 space-y-5 text-left">
       {/* Header Bar */}
       <div
-        className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center
+        className="bg-slate-900 border border-slate-800 rounded-2xl p-3 md:p-4 flex flex-col md:flex-row md:items-center
         justify-between gap-4 shadow-xl"
       >
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400 text-2xl">
+          <div className="hidden sm:block p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl
+            text-amber-400 text-2xl">
             🛡️
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <h1 className="text-base sm:text-xl font-bold text-white flex flex-wrap items-center gap-2">
               {t.admin.title}
               <span
                 className="px-2 py-0.5 text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-400
@@ -153,20 +164,31 @@ const AdminPage = () => {
                 {user?.role}
               </span>
             </h1>
-            <p className="text-xs text-slate-400">{t.admin.subtitle}</p>
+            <p className="hidden sm:block text-xs text-slate-400">{t.admin.subtitle}</p>
           </div>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto pb-2 scrollbar-none">
+      <div className="relative md:hidden">
+        <select value={currentTab.key} onChange={(event) => setActiveTabKey(event.target.value)}
+          aria-label={t.admin.title}
+          className="h-12 w-full appearance-none rounded-xl border border-amber-400/40 bg-slate-900 pl-4 pr-10
+            font-semibold text-amber-300 focus:outline-amber-400">
+          {availableTabs.map((tab) => (
+            <option key={tab.key} value={tab.key}>{tab.icon} {labelFor(tab)}</option>
+          ))}
+        </select>
+        <ChevronDown size={18} className="pointer-events-none absolute right-4 top-4 text-amber-300" />
+      </div>
+      <div className="hidden md:flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-3">
         {availableTabs.map((tab) => (
           <TabButton
             key={tab.key}
-            active={activeTabKey === tab.key}
+            active={currentTab?.key === tab.key}
             onClick={() => setActiveTabKey(tab.key)}
             icon={tab.icon}
-            label={tab.key === "MARKETPLACE" ? t.marketplace.title : t.admin[tab.labelKey]}
+            label={labelFor(tab)}
           />
         ))}
       </div>

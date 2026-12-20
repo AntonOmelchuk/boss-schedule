@@ -1,0 +1,94 @@
+export const nameKey = (name) => (name || "").trim().toLowerCase();
+
+export function rosterEntries(parties, saved) {
+  const links = new Map(saved.map((entry) => [nameKey(entry.name), entry]));
+  return parties.map((party) => {
+    const record = links.get(nameKey(party.name));
+    return { ...party, url: record?.url || "", record };
+  });
+}
+
+export function eventLabel(key, event) {
+  const name = event.event || key;
+  if (event.category === "siege") return name.replace(/^siege(?:\s*:\s*|\s+)/i, "") || name;
+  if (event.category === "ch") return name.replace(/^ch(?:\s*:\s*|\s+)/i, "") || name;
+  return name;
+}
+
+export function eventGroups(events) {
+  const groups = { epic: [], siege: [], ch: [], other: [] };
+  for (const [key, event] of Object.entries(events)) {
+    if (!event) continue;
+    const category = Object.hasOwn(groups, event.category) ? event.category : "other";
+    groups[category].push({ key, label: eventLabel(key, event), owner: event.owner || "NPC" });
+  }
+  for (const rows of Object.values(groups)) rows.sort((a, b) => a.label.localeCompare(b.label));
+  return groups;
+}
+
+export function clanDirectory(parties, saved) {
+  const rows = new Map();
+  for (const [id, clan] of Object.entries(saved)) {
+    const name = clan.name || id;
+    rows.set(nameKey(name), { ...clan, id, name, count: 0 });
+  }
+  for (const party of parties) {
+    if (party.status !== "active" || !party.clan) continue;
+    const key = nameKey(party.clan);
+    const entry = rows.get(key) || { name: party.clan, count: 0 };
+    entry.count++;
+    rows.set(key, entry);
+  }
+  return [...rows.values()].sort((a, b) =>
+    Number(!a.count) - Number(!b.count) || a.name.localeCompare(b.name));
+}
+
+export function validClanName(name) {
+  return Boolean(name.trim()) && name.length <= 128 && nameKey(name) !== "npc" &&
+    !/[.#$[\]/]/u.test(name) && ![...name].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
+}
+
+export function validCrest(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && value.length <= 2048;
+  } catch {
+    return false;
+  }
+}
+
+export function ownsHolding(clan, owner) {
+  return Boolean(owner) && [clan.name, clan.displayName].some((name) => nameKey(name) === nameKey(owner));
+}
+
+export function ownedKeys(clan, events) {
+  return Object.keys(events).filter((key) => ["siege", "ch"].includes(events[key]?.category) &&
+    ownsHolding(clan, events[key].owner));
+}
+
+// Only explicit ownership changes touch events. Never write an event object or its timing fields.
+export function clanChanges(clan, draft, selected, events) {
+  const updates = {};
+  const changes = [];
+  const id = clan.id || draft.name;
+  for (const field of ["name", "leader", "displayName", "crest", "allyCrest"]) {
+    if ((!clan.id && field === "name") || (clan[field] || "") !== draft[field]) {
+      updates[`clans/${id}/${field}`] = draft[field] || null;
+    }
+  }
+  const before = ownedKeys(clan, events);
+  const owner = draft.displayName || draft.name;
+  for (const key of new Set([...before, ...selected])) {
+    const event = events[key];
+    if (!event || !["siege", "ch"].includes(event.category)) continue;
+    const keep = selected.includes(key);
+    if (before.includes(key) && keep && owner === (clan.displayName || clan.name)) continue;
+    const next = keep ? owner : "NPC";
+    if (event.owner === next && event.relation === (keep ? "alliance" : "neutral")) continue;
+    updates[`regroups/events/${key}/owner`] = next;
+    updates[`regroups/events/${key}/relation`] = keep ? "alliance" : "neutral";
+    changes.push(`${eventLabel(key, event)} · ${event.owner || "NPC"} → ${next}`);
+  }
+  return { updates, changes };
+}

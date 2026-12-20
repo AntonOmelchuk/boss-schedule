@@ -228,7 +228,7 @@ const ProofCheckerModule = () => {
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-7xl mx-auto flex flex-col gap-6">
+    <div className="w-full min-w-0 flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
