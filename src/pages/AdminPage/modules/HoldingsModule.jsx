@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import Button from "../../../components/UI/Button";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
+import { eventGroups } from "../../../utils/allianceDirectory";
+import EventSelect from "../components/EventSelect";
 
 const RELATIONS = {
   ALLIANCE: "alliance",
@@ -29,31 +31,20 @@ const HoldingsModule = () => {
       const data = snapshot.val() || {};
       setEventsDb(data);
 
-      const keys = Object.keys(data).filter((k) => {
-        const cat = data[k]?.category;
-        return cat === "ch" || cat === "siege";
-      });
-
-      if (keys.length > 0 && !selectedKey) {
-        setSelectedKey(keys[0]);
-      }
-    });
+      const groups = eventGroups(data);
+      const keys = [...groups.siege, ...groups.ch].map((row) => row.key);
+      setSelectedKey((previous) => keys.includes(previous) ? previous : keys[0] || "");
+    }, () => toast.error(t.roster.loadError));
 
     return () => unsubscribe();
-  }, []);
+  }, [t.roster.loadError]);
 
+  const owner = eventsDb[selectedKey]?.owner;
+  const relation = eventsDb[selectedKey]?.relation;
   useEffect(() => {
-    if (selectedKey && eventsDb[selectedKey]) {
-      const currentObj = eventsDb[selectedKey];
-      setOwnerInput(currentObj.owner || "NPC");
-      setRelationInput(currentObj.relation || RELATIONS.NEUTRAL);
-    }
-  }, [selectedKey, eventsDb]);
-
-  const holdingKeys = Object.keys(eventsDb).filter((key) => {
-    const cat = eventsDb[key]?.category;
-    return cat === "ch" || cat === "siege";
-  });
+    setOwnerInput(owner || "NPC");
+    setRelationInput(relation || RELATIONS.NEUTRAL);
+  }, [selectedKey, owner, relation]);
 
   const handleSave = async () => {
     if (!selectedKey) return;
@@ -77,7 +68,7 @@ const HoldingsModule = () => {
   const currentObj = eventsDb[selectedKey] || {};
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto flex flex-col gap-6">
+    <div className="w-full min-w-0 flex flex-col gap-6">
       <div className="border-b border-slate-800 pb-4">
         <h1 className="text-2xl font-black text-white flex items-center gap-2">
           <span>🏰</span> {tHoldings.title}
@@ -86,24 +77,7 @@ const HoldingsModule = () => {
       </div>
 
       <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-slate-400 uppercase">
-            {tHoldings.selectLabel}
-          </label>
-          <select
-            value={selectedKey}
-            onChange={(e) => setSelectedKey(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold
-              text-white focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            {holdingKeys.map((dbKey) => (
-              <option key={dbKey} value={dbKey}>
-                {eventsDb[dbKey].event || dbKey} (
-                {eventsDb[dbKey].category?.toUpperCase()})
-              </option>
-            ))}
-          </select>
-        </div>
+        <EventSelect events={eventsDb} selected={selectedKey} onSelect={setSelectedKey} holdings />
 
         {/* Поточний стан у базі */}
         <div
@@ -111,7 +85,7 @@ const HoldingsModule = () => {
           items-center text-xs"
         >
           <span className="text-slate-500 font-semibold">
-            {tHoldings.currentOwnerLabel}
+            {tHoldings.ownerLabel}
           </span>
           <span className="text-amber-400 font-mono font-bold">
             {currentObj.owner || "NPC"} ({currentObj.relation || "neutral"})

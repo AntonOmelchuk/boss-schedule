@@ -11,7 +11,7 @@ const normalize = (value) => value.trim().toLowerCase();
 
 // Derive the board without overwriting Firebase or reusing outdated clan assignments.
 export function resolveRoster(parties, clans, metadata) {
-  const crests = new Map(Object.entries(clans).map(([id, clan]) => [normalize(clan.name || id), clan]));
+  const profiles = new Map(Object.entries(clans).map(([id, clan]) => [normalize(clan.name || id), clan]));
   const saved = new Map(Object.entries(metadata).map(([name, meta]) => [normalize(name), { name, meta }]));
   const cpList = [];
   const clansMap = Object.create(null);
@@ -22,8 +22,8 @@ export function resolveRoster(parties, clans, metadata) {
     const existing = saved.get(normalize(name));
     const clanId = clan ? `sheet:${normalize(clan)}` : null;
     if (clanId) {
-      const crest = crests.get(normalize(clan));
-      clansMap[clanId] ??= { name: clan, crest: crest?.crest, allyCrest: crest?.allyCrest };
+      const profile = profiles.get(normalize(clan));
+      clansMap[clanId] ??= { ...profile, name: clan };
     }
     cpList.push(name);
     cpMetaMap[name] = {

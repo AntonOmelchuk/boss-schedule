@@ -5,11 +5,13 @@ import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { PARTY_TYPES_LIST } from "../../constants/partyTypes";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
+import useAppStore from "../../store/useAppStore";
 import useAuthStore from "../../store/useAuthStore";
 import useCPStore from "../../store/useCPStore";
 import { cn } from "../../utils/general";
 import AmountBadge from "./components/AmountBadge";
 import ClanCrest from "./components/ClanCrest";
+import ClanDetails from "./components/ClanDetails";
 import CpCard from "./components/CPCard";
 import Header from "./components/Header";
 import TypeCountItem from "./components/TypeCountItem";
@@ -27,6 +29,7 @@ const ALLOWED_EDIT_ROLES = [
 const CpManagementPage = () => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const events = useAppStore((state) => state.events);
 
   const canEditMembers = ALLOWED_EDIT_ROLES.includes(user?.role);
 
@@ -237,7 +240,7 @@ const CpManagementPage = () => {
                     </span>
                   )}
                   <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
-                    {name}
+                    {clansMap[id]?.displayName || name}
                   </h3>
                 </div>
 
@@ -257,6 +260,8 @@ const CpManagementPage = () => {
                   )}
                 </div>
               </div>
+
+              {!isUnassigned && <ClanDetails clan={clansMap[id]} events={events} />}
 
               {/* Column Party Types Breakdown Bar */}
               {cps.length > 0 && (

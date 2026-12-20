@@ -10,11 +10,13 @@ import {
   profileIdentityUa,
 } from "./cpTranslations";
 import { LANGUAGES } from "./general";
+import { rosterEn, rosterUa } from "./rosterTranslations";
 
 export default {
   [LANGUAGES.UA]: {
     navMarketplace: marketplaceUa.title,
     marketplace: marketplaceUa,
+    roster: rosterUa,
     cpDirectory: cpDirectoryUa,
     profileIdentity: profileIdentityUa,
     title: "The 3rd Side",
@@ -311,6 +313,7 @@ export default {
       tabProof: "Перевірка та аудит підтверджень",
       tabUsers: "Гравці та Акаунти",
       tabCps: "Список КП",
+      tabClans: "Клани",
       tabSystem: "Статус Системи",
       tabTimers: "Таймери / Респаун",
       tabPrimeTime: "Прайм Тайм",
@@ -799,6 +802,7 @@ export default {
   [LANGUAGES.EN]: {
     navMarketplace: marketplaceEn.title,
     marketplace: marketplaceEn,
+    roster: rosterEn,
     cpDirectory: cpDirectoryEn,
     profileIdentity: profileIdentityEn,
     title: "The 3rd Side",
@@ -1087,6 +1091,7 @@ export default {
       tabProof: "Proof Checker & Audit",
       tabUsers: "Players & Accounts",
       tabCps: "CP List",
+      tabClans: "Clan roster",
       tabSystem: "System Status",
       tabTimers: "Timers / Respawn",
       tabPrimeTime: "Prime Time",
