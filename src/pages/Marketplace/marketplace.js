@@ -1,4 +1,5 @@
 import ancientAdenaIcon from "../../assets/loot/misc/ancientAdena.png";
+import secretBookIcon from "../../assets/loot/misc/secretBookOfGiants.webp";
 import { BOSS_ICONS, EPIC_COLORS } from "../../constants/general";
 import { LOOT_CATEGORIES, LOOT_PRESETS } from "../../constants/lootItems";
 
@@ -60,6 +61,7 @@ const epicCatalog = [
 export const MARKET_CATALOG = [
   ...epicCatalog,
   { id: "ancient_adena", name: "Ancient Adena", category: ITEM_CATEGORIES.OTHER, icon: ancientAdenaIcon },
+  { id: "secret_book_of_giants", name: "Secret Book of Giants", category: ITEM_CATEGORIES.OTHER, icon: secretBookIcon },
   ...LOOT_PRESETS.map(({ id, name, icon, category, set }) => ({
     id, name, icon, set, category: lootCategories[category] || ITEM_CATEGORIES.OTHER,
   })),
