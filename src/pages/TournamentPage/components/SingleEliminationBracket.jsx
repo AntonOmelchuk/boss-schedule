@@ -89,8 +89,8 @@ const SingleEliminationBracket = ({
                   <div className="divide-y divide-slate-800/60">
                     {match.participants.map((p, idx) => {
                       const isWinner = p.isWinner;
-                      const isBye = p.name === "BYE";
-                      const isTbd = p.name === "TBD";
+                      const isBye = p.status === "WALK_OVER";
+                      const isTbd = p.status === "NO_PARTY";
 
                       const isClickable =
                         canManage && !isDone && !isBye && !isTbd;

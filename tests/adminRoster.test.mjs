@@ -4,7 +4,8 @@ import { test } from "node:test";
 import {
   clanChanges, clanDirectory, eventGroups, ownedKeys, rosterEntries, validClanName, validCrest,
 } from "../src/utils/allianceDirectory.js";
-import { buildLootParties, customParty, persistedLoot } from "../src/utils/lootParties.js";
+import { persistedLoot } from "../src/utils/lootParties.js";
+import { buildPartyOptions, customParty } from "../src/utils/partySelection.js";
 
 const events = {
   "Siege Giran": { category: "siege", event: "Siege Giran", owner: "OldClan", respawnTimestamp: 123 },
@@ -69,11 +70,11 @@ test("custom participants survive an in-page roster update and become official w
   assert.equal(customParty("eXtra", [custom]), null);
   assert.equal(customParty(" ", []), null);
   const roster = [{ name: "IronGates", status: "active" }];
-  const parties = buildLootParties(roster, [custom]);
+  const parties = buildPartyOptions(roster, [custom]);
   assert.equal(parties.length, 2);
   assert.equal(customParty("irongates", parties), null);
   custom.active = false;
-  const next = buildLootParties([...roster, { name: "EXTRA", status: "active" }], parties);
+  const next = buildPartyOptions([...roster, { name: "EXTRA", status: "active" }], parties);
   assert.deepEqual(next[1], { name: "EXTRA", active: false, id: "cp:extra" });
   assert.equal(next.length, 2);
 });
