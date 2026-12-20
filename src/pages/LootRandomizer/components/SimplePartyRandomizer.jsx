@@ -1,8 +1,9 @@
 import useTranslation from "../../../hooks/useTranslation";
-import { useLootStore } from "../../../store/useLootStore";
+import { canDrawLoot, useLootStore } from "../../../store/useLootStore";
 
 const SimplePartyRandomizer = () => {
   const { t } = useTranslation();
+  const canDraw = useLootStore(canDrawLoot);
   const { shuffledParties, shuffleParties, isRolling } = useLootStore();
 
   return (
@@ -13,7 +14,7 @@ const SimplePartyRandomizer = () => {
         </h3>
         <button
           onClick={shuffleParties}
-          disabled={isRolling}
+          disabled={!canDraw}
           className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs
             transition-all cursor-pointer shadow-md shadow-amber-500/20 disabled:opacity-50"
         >

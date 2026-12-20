@@ -49,9 +49,11 @@ const TimelineItem = ({
               >
                 {name}
               </span>
-              <span className="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">
-                📅 {farmDate}
-              </span>
+              {farmDate && (
+                <span className="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">
+                  📅 {farmDate}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -61,12 +63,10 @@ const TimelineItem = ({
           {isShared ? (
             <div className="text-right">
               <div className="text-lg font-bold text-emerald-400 flex items-center gap-1 justify-end">
-                <span>Given to {cp}</span>
+                <span>{cp ? `Given to ${cp}` : "Shared"}</span>
                 <span className="text-emerald-500">✓</span>
               </div>
-              <div className="text-xs text-slate-500">
-                Shared on {shareDate}
-              </div>
+              {shareDate && <div className="text-xs text-slate-500">Shared on {shareDate}</div>}
             </div>
           ) : (
             <div className="flex items-center gap-2">

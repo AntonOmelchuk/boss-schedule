@@ -1,9 +1,9 @@
 import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { CP_IMPORT_NAMES } from "../../../constants/cpImportNames";
 import { ROLES } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
+import { fetchAllianceParties } from "../../../services/allianceRoster";
 import {
   changeCpDirectoryEntry,
   CP_NAME_LIMIT,
@@ -63,7 +63,8 @@ export default function CpManagementModule() {
     setPending(true);
     setFeedback(null);
     try {
-      const count = await importMissingCpNames(CP_IMPORT_NAMES);
+      const parties = await fetchAllianceParties();
+      const count = await importMissingCpNames(parties.map(({ name }) => name));
       setFeedback({ success: count ? "imported" : "alreadyImported", count });
     } catch {
       setFeedback({ error: "saveError" });

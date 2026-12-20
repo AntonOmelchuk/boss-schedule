@@ -22,7 +22,7 @@ const EpicFarmedTimeline = () => {
 
     const result = epicData.all_farmed_epics
       .map((item) => {
-        const isShared = Boolean(item.share_date && item.assigned_cp);
+        const isShared = item.is_shared;
         return {
           ...item,
           status: isShared
@@ -57,6 +57,7 @@ const EpicFarmedTimeline = () => {
 
     // Sort by desc/asc
     return [...result].sort((a, b) => {
+      if (!a.farm_date || !b.farm_date) return Number(!a.farm_date) - Number(!b.farm_date);
       const dateA = parseShortDate(a.farm_date);
       const dateB = parseShortDate(b.farm_date);
 

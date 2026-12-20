@@ -13,6 +13,7 @@ import ClanCrest from "./components/ClanCrest";
 import CpCard from "./components/CPCard";
 import Header from "./components/Header";
 import TypeCountItem from "./components/TypeCountItem";
+import { resolveRoster } from "./resolveRoster";
 
 const UNASSIGNED_KEY = "unassigned";
 
@@ -27,12 +28,14 @@ const CpManagementPage = () => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
 
-  const canEdit = ALLOWED_EDIT_ROLES.includes(user?.role);
+  const canEditMembers = ALLOWED_EDIT_ROLES.includes(user?.role);
 
   const {
-    cpList,
-    clansMap,
-    cpMetaMap,
+    cpList: legacyList,
+    clansMap: savedClans,
+    cpMetaMap: savedMeta,
+    allianceParties,
+    error,
     isLoading,
     initCpData,
     updateCpClan,
@@ -41,10 +44,18 @@ const CpManagementPage = () => {
     deleteClan,
   } = useCPStore();
 
+  const canEdit = canEditMembers && !allianceParties;
+  const { cpList, clansMap, cpMetaMap } = useMemo(
+    () => allianceParties
+      ? resolveRoster(allianceParties, savedClans, savedMeta)
+      : { cpList: legacyList, clansMap: savedClans, cpMetaMap: savedMeta },
+    [allianceParties, savedClans, savedMeta, legacyList],
+  );
+
   const [draggedCp, setDraggedCp] = useState(null);
 
   useEffect(() => {
-    const cleanup = initCpData();
+    const cleanup = initCpData({ alliance: true });
     return () => cleanup && cleanup();
   }, [initCpData]);
 
@@ -86,7 +97,7 @@ const CpManagementPage = () => {
         const meta = cpMetaMap[cpName] || {};
         playersCount += meta.members_count ?? 9;
 
-        const type = meta.party_type || "SUPPORT";
+        const type = meta.party_type || "MAGES";
         typesCount[type] = (typesCount[type] || 0) + 1;
       });
 
@@ -94,8 +105,13 @@ const CpManagementPage = () => {
       column.partyTypesCount = typesCount;
     });
 
+    if (allianceParties) {
+      const unassigned = columns[UNASSIGNED_KEY];
+      delete columns[UNASSIGNED_KEY];
+      if (unassigned.cps.length) columns[UNASSIGNED_KEY] = unassigned;
+    }
     return columns;
-  }, [cpList, clansMap, cpMetaMap, t]);
+  }, [cpList, clansMap, cpMetaMap, t, allianceParties]);
 
   // Calculate Alliance Totals
   const totalAllianceStats = useMemo(() => {
@@ -109,12 +125,8 @@ const CpManagementPage = () => {
     cpList.forEach((cp) => {
       totalPlayers += cpMetaMap[cp]?.members_count ?? 9;
 
-      const type = cpMetaMap[cp]?.party_type || "SUPPORT";
-      if (partyTypesCount[type] !== undefined) {
-        partyTypesCount[type] += 1;
-      } else {
-        partyTypesCount["SUPPORT"] += 1;
-      }
+      const type = cpMetaMap[cp]?.party_type || "MAGES";
+      partyTypesCount[type] = (partyTypesCount[type] || 0) + 1;
     });
 
     return {
@@ -164,12 +176,14 @@ const CpManagementPage = () => {
     return <Loader />;
   }
 
+  if (error) return <p role="alert" className="py-6 text-amber-300">{t.cpDirectory.loadError}</p>;
+
   return (
     <div className="space-y-5 py-4">
       <PageBadgeTitle
         badgeText={t.cps.badge}
         title={t.cps.pageTitle}
-        subTitle={t.cps.pageDescription}
+        subTitle={allianceParties ? t.cps.sheetDescription : t.cps.fallbackDescription}
         bgColor="bg-red-600"
       />
       {/* Top Bar: Stats & Controls */}
@@ -185,7 +199,7 @@ const CpManagementPage = () => {
       </div>
 
       {/* Kanban Board Layout */}
-      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none min-h-[60vh] items-start">
+      <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar min-h-[60vh] items-start">
         {Object.values(clanColumns).map((column) => {
           const {
             id,
@@ -213,7 +227,7 @@ const CpManagementPage = () => {
               )}
             >
               {/* Column Header Main */}
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 px-1">
+              <div className="flex flex-col items-start gap-2 border-b border-slate-800/80 pb-2 px-1">
                 <div className="flex items-center gap-2 min-w-0">
                   {hasCrests ? (
                     <ClanCrest allyCrest={allyCrest} crest={crest} />
@@ -222,7 +236,7 @@ const CpManagementPage = () => {
                       {isUnassigned ? "📦" : "🏰"}
                     </span>
                   )}
-                  <h3 className="font-bold text-xs min-[1800px]:text-base text-white truncate">
+                  <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
                     {name}
                   </h3>
                 </div>
@@ -267,7 +281,7 @@ const CpManagementPage = () => {
               {/* Cards Container */}
               <div
                 className={`flex-1 items-start ${
-                  isUnassigned
+                  isUnassigned || allianceParties
                     ? "grid grid-cols-1 gap-2.5"
                     : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                 }`}
@@ -281,6 +295,7 @@ const CpManagementPage = () => {
                       onUpdateMeta={updateCpMeta}
                       onDragStart={handleDragStart}
                       canEdit={canEdit}
+                      canEditMembers={canEditMembers}
                     />
                   ))
                 ) : (

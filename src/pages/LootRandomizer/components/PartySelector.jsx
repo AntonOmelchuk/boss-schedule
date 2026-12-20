@@ -6,6 +6,7 @@ import { useLootStore } from "../../../store/useLootStore";
 const PartySelector = () => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const {
     parties,
@@ -17,8 +18,10 @@ const PartySelector = () => {
   } = useLootStore();
 
   useEffect(() => {
-    fetchParties();
-  }, [fetchParties]);
+    const request = new AbortController();
+    fetchParties(request.signal);
+    return () => request.abort();
+  }, [fetchParties, attempt]);
 
   if (isLoadingParties) {
     return (
@@ -40,9 +43,9 @@ const PartySelector = () => {
           className="w-100 bg-red-950/30 border border-red-500/30 rounded-2xl p-4 flex justify-between items-center
           text-base text-red-400"
         >
-          <span>⚠️ {partiesError}</span>
+          <span>⚠️ {t.loot.partiesError}</span>
           <button
-            onClick={fetchParties}
+            onClick={() => setAttempt((value) => value + 1)}
             className="px-3 py-1 bg-red-600/20 hover:bg-red-600/40 rounded-lg font-bold border border-red-500/30
               cursor-pointer"
           >
