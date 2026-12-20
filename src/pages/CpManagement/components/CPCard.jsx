@@ -35,7 +35,11 @@ const CpCard = ({
         {partyTypeConfig && <img src={partyTypeConfig.icon} alt="" className="size-6 shrink-0" />}
         <div className="flex-1 min-w-0 text-left">
           <div className="text-sm font-bold text-white break-words">{cpName}</div>
-          <div className="text-xs text-slate-400 break-words">{t.cps.leader} · {cpData.leader || "—"}</div>
+          <div className="mt-0.5 text-xs text-slate-400 wrap-anywhere">
+            {t.cps.leader} · {cpData.leader
+              ? <span className="font-semibold text-amber-200">{cpData.leader}</span>
+              : "—"}
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1 text-xs">
           <span className={`rounded-md border px-1.5 py-0.5 ${partyTypeConfig?.badgeBg || "border-slate-600"}`}>

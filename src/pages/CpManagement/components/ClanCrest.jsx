@@ -10,7 +10,7 @@ const ClanCrest = ({ allyCrest, crest }) => {
           referrerPolicy="no-referrer"
           src={allyCrest}
           alt="Alliance Crest"
-          className="w-4 h-4 object-contain image-rendering-pixelated"
+          className="w-2 h-4 object-contain image-rendering-pixelated"
         />
       )}
       {crest && (
