@@ -2,7 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { fetchAllianceParties } from "../services/allianceRoster";
-import { buildLootParties, customParty, persistedLoot } from "../utils/lootParties";
+import { persistedLoot } from "../utils/lootParties";
+import { buildPartyOptions, customParty } from "../utils/partySelection";
 
 let rollTimer;
 
@@ -41,7 +42,7 @@ export const useLootStore = create(
         try {
           const roster = await fetchAllianceParties(signal);
           if (signal?.aborted) return;
-          set({ parties: buildLootParties(roster, get().parties), isLoadingParties: false, shuffledParties: [] });
+          set({ parties: buildPartyOptions(roster, get().parties), isLoadingParties: false, shuffledParties: [] });
         } catch {
           if (!signal?.aborted) set({ partiesError: true, isLoadingParties: false });
         }

@@ -48,7 +48,13 @@ Those links select a nickname sheet by `gid`. Editing the Firebase directory doe
 **Alliance → Clans** groups active parties by clan using `GET /api/alliance/parties`. Edit clan assignments,
 leaders and classes in the sheet. Crests and member counts (default 9) still come from Firebase.
 If the roster is unavailable, the board uses the previous CP list and Firebase assignments. Attendance analytics
-and tournament selection keep their existing data sources. Deploy the updated alliance-analytics API first.
+keeps its existing data source. Deploy the updated alliance-analytics API first.
+
+**Tools → Tournament** loads active CPs from the same alliance roster when an organizer creates a
+tournament. Organizers can add and remove custom CPs, even during a roster outage. Retrying preserves
+selections. Starting either format saves the selected names with the matches in `active_tournament`.
+Roster changes never reseed an ongoing tournament. Resetting it clears the custom entries.
+Tournament setup never writes to the alliance sheet, Firebase CP directory or Loot Randomizer.
 
 **Loot Randomizer** uses the same Active parties, including those without an assigned clan. The desktop
 draw and mobile shuffle require a successful roster load. Checkboxes are remembered by CP name.

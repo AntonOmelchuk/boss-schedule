@@ -1,13 +1,13 @@
-import { off, onValue, ref, remove, set, update } from "firebase/database";
+import { onValue, ref, remove, set, update } from "firebase/database";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+import Loader from "../../components/UI/Loader";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
 import { db } from "../../services/firebase";
 import useAuthStore from "../../store/useAuthStore";
-import useCPStore from "../../store/useCPStore";
 import { isDevelopment } from "../../utils/general";
 import {
   generateRoundRobin,
@@ -32,42 +32,19 @@ const cleanUndefined = (obj) => JSON.parse(JSON.stringify(obj));
 const TournamentPage = () => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
-  const { cpList, initCpData } = useCPStore();
-
-  const [tournament, setTournament] = useState(null);
-  const [selectedCps, setSelectedCps] = useState([]);
-  const [tournamentType, setTournamentType] = useState("ROUND_ROBIN");
-  const [tournamentTitle, setTournamentTitle] = useState("");
-
+  const [tournament, setTournament] = useState();
+  const [loadError, setLoadError] = useState(false);
+  const [starting, setStarting] = useState(false);
   const canManage = ALLOWED_ROLES.includes(user?.role) || isDevelopment;
 
-  useEffect(() => {
-    const cleanup = initCpData();
-    const tournRef = ref(db, "active_tournament");
+  useEffect(() => onValue(
+    ref(db, "active_tournament"),
+    (snapshot) => setTournament(snapshot.val() ?? null),
+    () => setLoadError(true),
+  ), []);
 
-    const unsubscribe = onValue(tournRef, (snapshot) => {
-      setTournament(snapshot.val());
-    });
-
-    return () => {
-      cleanup && cleanup();
-      off(tournRef, "value", unsubscribe);
-    };
-  }, [initCpData]);
-
-  const handleToggleCp = (cpName) => {
-    setSelectedCps((prev) =>
-      prev.includes(cpName)
-        ? prev.filter((item) => item !== cpName)
-        : [...prev, cpName],
-    );
-  };
-
-  const handleSelectAllCps = () => setSelectedCps([...cpList]);
-  const handleDeselectAllCps = () => setSelectedCps([]);
-
-  // Start new tournament
-  const handleStartTournament = async () => {
+  const handleStartTournament = async ({ selectedCps, tournamentType, tournamentTitle }) => {
+    if (!canManage || tournament || starting) return;
     if (selectedCps.length < 2) return toast.error(t.tournament?.minCpAlert);
 
     const generatedData =
@@ -87,7 +64,14 @@ const TournamentPage = () => {
       matches: generatedData.matches || [],
     };
 
-    await set(ref(db, "active_tournament"), cleanUndefined(payload));
+    setStarting(true);
+    try {
+      await set(ref(db, "active_tournament"), cleanUndefined(payload));
+    } catch {
+      toast.error(t.tournament.startError);
+    } finally {
+      setStarting(false);
+    }
   };
 
   // Score updates handler
@@ -139,8 +123,8 @@ const TournamentPage = () => {
     }
   };
 
-  const isAllSelected =
-    cpList.length > 0 && selectedCps.length === cpList.length;
+  if (loadError) return <p role="alert" className="py-8 text-rose-300">{t.roster.loadError}</p>;
+  if (tournament === undefined) return <Loader />;
 
   return (
     <div className="py-4 space-y-6">
@@ -151,22 +135,10 @@ const TournamentPage = () => {
         bgColor="bg-purple-600"
       />
 
-      <div className="mx-auto px-4 space-y-6">
-        {!tournament ? (
+      <div className="w-full space-y-6">
+        {!tournament || starting ? (
           canManage ? (
-            <TournamentSetupForm
-              tournamentTitle={tournamentTitle}
-              setTournamentTitle={setTournamentTitle}
-              tournamentType={tournamentType}
-              setTournamentType={setTournamentType}
-              cpList={cpList}
-              selectedCps={selectedCps}
-              handleToggleCp={handleToggleCp}
-              handleSelectAllCps={handleSelectAllCps}
-              handleDeselectAllCps={handleDeselectAllCps}
-              handleStartTournament={handleStartTournament}
-              isAllSelected={isAllSelected}
-            />
+            <TournamentSetupForm starting={starting} handleStartTournament={handleStartTournament} />
           ) : (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
               <span className="text-3xl">⚔️</span>
