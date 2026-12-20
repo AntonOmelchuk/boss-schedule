@@ -2,6 +2,7 @@ import { onValue, ref, update } from "firebase/database";
 import { useEffect, useMemo, useState } from "react";
 
 import { ROLES, ROLES_LIST } from "../../../constants/roles";
+import useAllianceParties from "../../../hooks/useAllianceParties";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import useAuthStore from "../../../store/useAuthStore";
@@ -21,7 +22,8 @@ const UsersModule = () => {
   const canEditUsers = currentUser?.role === ROLES.ADMIN;
 
   const [usersMap, setUsersMap] = useState({});
-  const [cpListKeys, setCpListKeys] = useState([]);
+  const parties = useAllianceParties();
+  const [savedCps, setSavedCps] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Search & Filter state
@@ -45,7 +47,7 @@ const UsersModule = () => {
 
     const unsubCps = onValue(cpListRef, (snapshot) => {
       const data = snapshot.val() || {};
-      setCpListKeys(Object.keys(data));
+      setSavedCps(Object.keys(data));
     });
 
     return () => {
@@ -65,6 +67,13 @@ const UsersModule = () => {
       discord_id: u.discord_id || id,
     }));
   }, [usersMap]);
+
+  const cpOptions = useMemo(() => {
+    const names = parties?.length ? parties.map((party) => party.name) : savedCps;
+    const assigned = usersList.map((user) => user.cp_name).filter((name) => typeof name === "string" && name);
+    return [...new Set([...names, ...assigned])]
+      .sort((a, b) => a.localeCompare(b));
+  }, [parties, savedCps, usersList]);
 
   const filteredUsers = useMemo(() => {
     return usersList.filter((u) => {
@@ -162,7 +171,7 @@ const UsersModule = () => {
           <SelectFilter
             value={cpFilter}
             onChange={(e) => setCpFilter(e.target.value)}
-            options={cpListKeys}
+            options={cpOptions}
             defaultOptionLabel={t.admin.users.filterAllCps}
           />
 
@@ -265,7 +274,7 @@ const UsersModule = () => {
                               e.target.value,
                             )
                           }
-                          options={cpListKeys}
+                          options={cpOptions}
                           defaultOptionLabel=""
                           disabled={!canEditUsers}
                           className="py-1 px-2 text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"

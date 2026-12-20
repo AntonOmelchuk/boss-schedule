@@ -36,7 +36,13 @@
 
 The [alliance roster](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=1797228183)
 supplies Active and Seasonal names for profiles. Manual entry and existing profile values remain available.
-**Admin → CP → Import CP names** adds missing names to Firebase `cp_list` without replacing optional roster links.
+
+**Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
+The shortcut and the route share the same access check. Each role sees its permitted tabs.
+
+**Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
+filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
+**Import CP names** adds missing names without overwriting roster links.
 Those links select a nickname sheet by `gid`. Editing the Firebase directory does not change the alliance sheet.
 
 **Alliance → Clans** groups active parties by clan using `GET /api/alliance/parties`. Edit clan assignments,
@@ -46,7 +52,23 @@ and tournament selection keep their existing data sources. Deploy the updated al
 
 **Loot Randomizer** uses the same Active parties, including those without an assigned clan. The desktop
 draw and mobile shuffle require a successful roster load. Checkboxes are remembered by CP name.
-Refreshing the roster preserves saved lots and results.
+Anyone, including guests, can add a missing CP for the current draw. Custom CPs and draws involving
+them stay in memory only. Completing, leaving or reloading the page clears them. Saved lots and
+official-only results still survive a reload. A roster update during a draw keeps custom CPs and
+promotes matching entries without duplicates.
+
+**What’s new** shows one bilingual digest per browser for each public release. For user-facing changes,
+update `currentAnnouncement` in `src/constants/announcements.js` with a fresh ID and one entry per feature.
+Include English and Ukrainian copy, an icon and its route. Mark desktop-only links with `desktopOnly`
+and provide `mobileDescription` when mobile behavior differs. Keep the ID unchanged for copy fixes
+and skip admin-only changes. A new digest replaces the previous one.
+
+**Admin → Clan roster** lets admins and co-admins edit leaders, in-game names and HTTPS crest links.
+The sheet name stays fixed for matching. Only clans with active parties appear on the automatic public
+board. Castles and clan halls use the same ownership data as **Holdings**. Review the proposed transfers
+before saving. Removing an assignment returns it to neutral NPC ownership. Clan edits leave event
+keys, names, schedules and respawn timestamps intact. **Timers / Respawn** groups events by category
+and shortens siege labels for display only.
 
 ---
 

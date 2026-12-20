@@ -81,7 +81,7 @@ const PvpBatchUpdateModule = () => {
   });
 
   return (
-    <div className="p-4 md:p-6 max-w-5xl mx-auto flex flex-col gap-6 text-white">
+    <div className="w-full min-w-0 flex flex-col gap-6 text-white">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <h1 className="text-2xl font-black flex items-center gap-2">

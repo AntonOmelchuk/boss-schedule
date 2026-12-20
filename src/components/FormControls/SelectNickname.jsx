@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 
 import useTranslation from "../../hooks/useTranslation";
+import IdentityField from "./IdentityField";
 import ManualSelectionToggle from "./ManualSelectionToggle";
 
 /**
@@ -37,7 +38,7 @@ const SelectNickname = ({
       </div>
 
       {manualOnly || isCustomMode ? (
-        <input
+        <IdentityField
           id={id}
           type="text"
           maxLength={maxLength}
@@ -48,18 +49,14 @@ const SelectNickname = ({
           }}
           placeholder={t.afkChecker?.customNamePlaceholder}
           disabled={isDisabled}
-          className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white
-            focus:outline-none focus:border-amber-500 transition disabled:opacity-50 font-medium"
           required
         />
       ) : (
-        <select
+        <IdentityField
           id={id}
           value={selectedChar}
           onChange={(e) => setSelectedChar(e.target.value)}
           disabled={isDisabled}
-          className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white
-            focus:outline-none focus:border-amber-500 transition cursor-pointer disabled:opacity-50"
           required
         >
           <option value="">{t.onboarding?.selectCharPlaceholder}</option>
@@ -74,7 +71,7 @@ const SelectNickname = ({
               {t.onboarding?.noPlayersFound}
             </option>
           )}
-        </select>
+        </IdentityField>
       )}
     </div>
   );

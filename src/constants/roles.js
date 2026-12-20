@@ -11,6 +11,18 @@ export const ROLES = {
 
 export const ROLES_LIST = Object.values(ROLES);
 
+const ADMIN_ROLES = [
+  ROLES.ADMIN,
+  ROLES.CO_ADMIN,
+  ROLES.ASSISTANT,
+  ROLES.ALLY_HEAD,
+  ROLES.ALLY_GENERAL,
+  ROLES.RAID_CALLER,
+];
+
+export const canAccessAdmin = ({ isAuthenticated, user }) =>
+  Boolean(isAuthenticated && ADMIN_ROLES.includes(user?.role));
+
 export const ROLE_BADGE_CONFIG = {
   [ROLES.ADMIN]: {
     label: "ADMIN",

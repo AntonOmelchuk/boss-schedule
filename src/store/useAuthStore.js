@@ -66,7 +66,9 @@ const useAuthStore = create(
 
       updateProfile: (updatedFields, discordId) =>
         set((state) => ({
-          user: state.user?.discord_id === discordId ? { ...state.user, ...updatedFields } : state.user,
+          user: state.user?.discord_id === discordId
+            ? normalizeUser({ ...state.user, ...updatedFields })
+            : state.user,
         })),
 
       logout: async () => {

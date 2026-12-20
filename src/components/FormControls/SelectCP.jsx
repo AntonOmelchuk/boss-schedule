@@ -1,10 +1,8 @@
 import { useId } from "react";
 
 import useTranslation from "../../hooks/useTranslation";
+import IdentityField from "./IdentityField";
 import ManualSelectionToggle from "./ManualSelectionToggle";
-
-const inputStyle = "w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white " +
-  "focus:outline-none focus:border-amber-500 transition disabled:opacity-50";
 
 const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, manual, onToggle, maxLength }) => {
   const { t } = useTranslation();
@@ -18,7 +16,7 @@ const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, ma
         {onToggle && <ManualSelectionToggle manual={manual} onClick={onToggle} disabled={disabled} />}
       </div>
       {manual ? (
-        <input
+        <IdentityField
           id={id}
           type="text"
           value={selectedCp}
@@ -26,16 +24,14 @@ const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, ma
           placeholder={t.profileIdentity.cpPlaceholder}
           onChange={handleCpChange}
           disabled={disabled}
-          className={inputStyle}
           required
         />
       ) : (
-        <select
+        <IdentityField
           id={id}
           value={selectedCp}
           onChange={handleCpChange}
           disabled={loadingCps || disabled}
-          className={`${inputStyle} cursor-pointer`}
           required
         >
           <option value="">{t.onboarding?.selectCpPlaceholder}</option>
@@ -47,7 +43,7 @@ const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, ma
               </option>
             );
           })}
-        </select>
+        </IdentityField>
       )}
     </div>
   );

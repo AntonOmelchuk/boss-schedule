@@ -1,6 +1,6 @@
 import "./featureAnnouncement.css";
 
-import { Megaphone, X } from "lucide-react";
+import { ArrowUpRight, Megaphone, X } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
@@ -21,25 +21,38 @@ export default function FeatureAnnouncement({ announcement, onDismiss, mobile })
       }}
     >
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-            <Megaphone size={14} aria-hidden="true" />
-            <span>{copy.heading}</span>
-          </p>
-          <h2 id={titleId} className="mt-1 text-lg font-bold text-white">{copy.title}</h2>
-        </div>
+        <h2 id={titleId} className="flex items-center gap-2 text-base font-bold text-amber-300">
+          <Megaphone size={17} aria-hidden="true" />
+          {copy.heading}
+        </h2>
         <button type="button" aria-label={copy.close} onClick={onDismiss}
           className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-slate-400
           hover:bg-slate-800 hover:text-white">
           <X size={18} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300">{copy.description}</p>
-      <Link to={announcement.path} onClick={onDismiss}
-        className="mt-3 inline-flex rounded-lg bg-amber-300 px-3 py-2 text-sm font-semibold
-        text-slate-950 hover:bg-amber-200">
-        {copy.action}
-      </Link>
+      <div className="divide-y divide-slate-700/70">
+        {announcement.updates.map((update) => {
+          const { title, description, mobileDescription } = update[language] || update[LANGUAGES.EN];
+          const Icon = update.icon;
+          const label = <><Icon size={16} aria-hidden="true" />{title}</>;
+          return (
+            <section key={update.path} className="pt-3 pb-3 first:pt-1 last:pb-0">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+                {mobile && update.desktopOnly ? label : (
+                  <Link to={update.path} onClick={onDismiss}
+                    className="inline-flex items-center gap-2 rounded py-1 text-sky-300 hover:underline">
+                    {label}<ArrowUpRight size={15} aria-hidden="true" />
+                  </Link>
+                )}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                {mobile && mobileDescription ? mobileDescription : description}
+              </p>
+            </section>
+          );
+        })}
+      </div>
     </aside>
   );
 }

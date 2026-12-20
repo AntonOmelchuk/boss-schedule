@@ -28,7 +28,8 @@ const MainLayout = ({ children }) => {
 
   const [announcement, setAnnouncement] = useState(getUnseenAnnouncement);
   const [shownAt, setShownAt] = useState(null);
-  const showAnnouncement = announcement && pathname !== announcement.path && !pathname.includes("iron-gates")
+  const showAnnouncement = announcement && !announcement.updates.some((update) => update.path === pathname)
+    && !["/iron-gates", "/admin", "/onboarding", "/auth/callback", "/404"].includes(pathname)
     && (isDesktop || (shouldShowTabs && pathname !== "/statistics"))
     && (shownAt === null || shownAt === key);
 
@@ -46,6 +47,7 @@ const MainLayout = ({ children }) => {
   }
 
   if (shownAt === null && showAnnouncement) setShownAt(key);
+  if (announcement && shownAt !== null && shownAt !== key) dismissAnnouncement();
 
   if (pathname.includes("iron-gates")) {
     return (

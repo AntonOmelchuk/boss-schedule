@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
+import { eventGroups, eventLabel } from "../../../utils/allianceDirectory";
 import { cn } from "../../../utils/general";
 import {
   dateToUtcInputString,
@@ -11,6 +12,7 @@ import {
   parseOcrBossList,
   utcInputStringToSeconds,
 } from "../../../utils/respawnHelper";
+import EventSelect from "../components/EventSelect";
 import OCRImageUploader from "../components/OCRImageUploader";
 
 const RespawnModule = () => {
@@ -31,27 +33,30 @@ const RespawnModule = () => {
       const data = snapshot.val() || {};
       setEventsDb(data);
 
-      const keys = Object.keys(data);
-      if (keys.length > 0 && !selectedKey) {
-        setSelectedKey(keys[0]);
-      }
-    });
+      const groups = eventGroups(data);
+      const keys = Object.values(groups).flat().map((row) => row.key);
+      setSelectedKey((previous) => keys.includes(previous) ? previous : keys[0] || "");
+    }, () => toast.error(t.roster.loadError));
 
     return () => unsubscribe();
-  }, []);
+  }, [t.roster.loadError]);
 
+  const timestamp = eventsDb[selectedKey]?.respawnTimestamp;
+  const parsedTime = parsedResults.find((row) => row.dbKey === selectedKey)?.utcInputString;
   // 2. Sync datetime picker when selected event changes
   useEffect(() => {
-    if (selectedKey && eventsDb[selectedKey]) {
-      const currentSeconds = eventsDb[selectedKey].respawnTimestamp || 0;
-      if (currentSeconds > 0) {
+    if (selectedKey) {
+      const currentSeconds = timestamp || 0;
+      if (parsedTime) {
+        setUtcDateTimeInput(parsedTime);
+      } else if (currentSeconds > 0) {
         const currentDate = new Date(currentSeconds * 1000);
         setUtcDateTimeInput(dateToUtcInputString(currentDate));
       } else {
         setUtcDateTimeInput(dateToUtcInputString(new Date()));
       }
     }
-  }, [selectedKey, eventsDb]);
+  }, [selectedKey, timestamp, parsedTime]);
 
   // Handle OCR text and parse boss list
   const handleOcrParsedText = (data) => {
@@ -103,10 +108,11 @@ const RespawnModule = () => {
       });
 
       await update(ref(db), updates);
-      alert(t.respawnAdmin.successAlert);
+      toast.success(t.respawnAdmin.successAlert);
       setParsedResults([]);
     } catch (err) {
       console.error("Batch update error:", err);
+      toast.error(t.admin.holdings.saveError);
     } finally {
       setIsSaving(false);
     }
@@ -116,7 +122,7 @@ const RespawnModule = () => {
   const calculatedSeconds = utcInputStringToSeconds(utcDateTimeInput);
 
   return (
-    <div className="p-4 md:p-6 max-w-7xl mx-auto flex flex-col gap-6">
+    <div className="w-full min-w-0 flex flex-col gap-6">
       {/* Header */}
       <div className="border-b border-slate-800 pb-4">
         <h1 className="text-2xl font-black text-white flex items-center gap-2">
@@ -158,7 +164,7 @@ const RespawnModule = () => {
                     )}
                   >
                     <span className="font-bold text-slate-200">
-                      {item.eventName}
+                      {eventLabel(item.dbKey, eventsDb[item.dbKey] || { event: item.eventName })}
                     </span>
                     <span className="font-mono text-amber-400">
                       {item.formattedUtc}
@@ -186,24 +192,7 @@ const RespawnModule = () => {
             {t.respawnAdmin.manualCardTitle}
           </h2>
 
-          {/* Select Event */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-400 uppercase">
-              {t.respawnAdmin.selectEventLabel}
-            </label>
-            <select
-              value={selectedKey}
-              onChange={(e) => setSelectedKey(e.target.value)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold text-white
-                focus:outline-none focus:border-amber-500"
-            >
-              {Object.keys(eventsDb).map((dbKey) => (
-                <option key={dbKey} value={dbKey}>
-                  {eventsDb[dbKey].event || dbKey} ({eventsDb[dbKey].category})
-                </option>
-              ))}
-            </select>
-          </div>
+          <EventSelect events={eventsDb} selected={selectedKey} onSelect={setSelectedKey} />
 
           {/* Current DB Status */}
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800/80 flex flex-col gap-1 text-xs">
@@ -243,7 +232,7 @@ const RespawnModule = () => {
           <button
             type="button"
             onClick={handleSaveSingle}
-            disabled={isSaving || !selectedKey}
+            disabled={isSaving || !selectedKey || !calculatedSeconds}
             className={cn(
               "mt-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400",
               "text-slate-950 font-black py-3 rounded-xl shadow-lg transition cursor-pointer active:scale-98",

@@ -2,8 +2,8 @@ import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ROLES } from "../../../constants/roles";
+import useAllianceParties from "../../../hooks/useAllianceParties";
 import useTranslation from "../../../hooks/useTranslation";
-import { fetchAllianceParties } from "../../../services/allianceRoster";
 import {
   changeCpDirectoryEntry,
   CP_NAME_LIMIT,
@@ -13,16 +13,20 @@ import {
   subscribeToCpDirectory,
 } from "../../../services/cpDirectory";
 import useAuthStore from "../../../store/useAuthStore";
+import { rosterEntries } from "../../../utils/allianceDirectory";
 
 const editorRoles = [ROLES.ADMIN, ROLES.CO_ADMIN, "CO-ADMIN"];
 const inputStyle = "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100";
-const actionStyle = "rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const actionStyle = "rounded-lg px-2.5 py-2 text-sm font-semibold cursor-pointer disabled:opacity-50";
 const primaryStyle = `${actionStyle} bg-amber-400 text-slate-950 hover:bg-amber-300`;
 const secondaryStyle = `${actionStyle} text-slate-300 hover:bg-slate-800`;
 
 export default function CpManagementModule() {
   const { t } = useTranslation();
   const labels = t.cpDirectory;
+  const parties = useAllianceParties();
+  const [showSaved, setShowSaved] = useState(false);
+  const [missingOnly, setMissingOnly] = useState(false);
   const role = useAuthStore((state) => state.user?.role);
   const canEdit = editorRoles.includes(role);
   const [entries, setEntries] = useState(null);
@@ -36,11 +40,13 @@ export default function CpManagementModule() {
 
   function startEditing(entry = null) {
     setFeedback(null);
-    setForm({ original: entry, name: entry?.name ?? "", url: entry?.url ?? "" });
+    const linked = Boolean(entry?.status);
+    const original = linked ? entry.record : entry;
+    setForm({ original, linked, name: original?.name ?? entry?.name ?? "", url: entry?.url ?? "" });
   }
 
   async function commit(original, draft) {
-    if (pending || !canEdit) return;
+    if (pending || !canEdit || loadError) return;
     setPending(true);
     setFeedback(null);
     try {
@@ -48,6 +54,7 @@ export default function CpManagementModule() {
       if (error) {
         setFeedback({ error });
       } else {
+        if (draft && !form?.linked) setShowSaved(true);
         setFeedback({ success: draft ? "saved" : "deleted" });
         setForm(null);
       }
@@ -59,11 +66,10 @@ export default function CpManagementModule() {
   }
 
   async function importNames() {
-    if (pending || !canEdit) return;
+    if (pending || !canEdit || loadError) return;
     setPending(true);
     setFeedback(null);
     try {
-      const parties = await fetchAllianceParties();
       const count = await importMissingCpNames(parties.map(({ name }) => name));
       setFeedback({ success: count ? "imported" : "alreadyImported", count });
     } catch {
@@ -73,20 +79,30 @@ export default function CpManagementModule() {
     }
   }
 
-  const filtered = entries?.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
+  const current = parties?.length ? rosterEntries(parties, entries || []) : [];
+  const saved = showSaved || parties?.length === 0;
+  const list = saved ? entries : current;
+  const filtered = list?.filter(({ name, clan, url }) =>
+    (!missingOnly || !googleSheetUrl(url)) &&
+    [name, clan].some((value) => value?.toLowerCase().includes(query.trim().toLowerCase())),
+  );
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-left sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-100">{labels.title}</h2>
-          <p className="mt-1 text-sm text-slate-400">{labels.description}</p>
+          <h2 className="text-lg font-bold text-slate-100">{labels.title}
+            <span className="ml-2 rounded-lg bg-amber-400/10 px-2 py-1 text-sm text-amber-300">
+              {list?.length ?? "…"}
+            </span>
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">{t.roster.cpInfo}</p>
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={pending || !entries || loadError}
+              disabled={pending || !entries || loadError || !parties?.length}
               className={`${secondaryStyle} inline-flex items-center gap-2 border border-slate-700`}
               onClick={importNames}
             >
@@ -106,23 +122,26 @@ export default function CpManagementModule() {
 
       {canEdit && form && (
         <form
-          key={form.original?.name || ""}
+          key={form.original?.name || (form.linked ? form.name : "")}
           className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/60 p-3"
           onSubmit={(event) => {
             event.preventDefault();
             commit(form.original, form);
           }}
         >
-          <h3 className="font-semibold text-slate-100">{form.original ? labels.edit : labels.add}</h3>
+          <h3 className="font-semibold text-slate-100">
+            {form.original ? labels.edit : form.linked ? t.roster.addLink : labels.add}
+          </h3>
           <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="space-y-1 text-left text-sm text-slate-300">
               <span>{labels.name}</span>
               <input
                 className={inputStyle}
                 value={form.name}
+                readOnly={form.linked}
                 maxLength={CP_NAME_LIMIT}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                autoFocus
+                autoFocus={!form.linked}
                 required
               />
             </label>
@@ -130,6 +149,7 @@ export default function CpManagementModule() {
               <span>{labels.sheet}</span>
               <input
                 className={inputStyle}
+                autoFocus={form.linked}
                 type="url"
                 inputMode="url"
                 placeholder="https://docs.google.com/spreadsheets/d/…"
@@ -160,49 +180,70 @@ export default function CpManagementModule() {
       {loadError && <p role="alert" className="text-sm text-rose-300">{labels.loadError}</p>}
       {!entries && !loadError && <p role="status" className="text-sm text-slate-400">{labels.loading}</p>}
 
-      {entries?.length > 0 && (
-        <input
-          aria-label={labels.search}
-          className={`${inputStyle} max-w-sm`}
-          type="search"
-          placeholder={labels.search}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+      {parties?.length === 0 && <p className="text-sm text-amber-300">{t.roster.unavailable}</p>}
+      {entries && !parties && <p role="status">{labels.loading}</p>}
+      {list && (entries || loadError) && parties && (
+        <div className="flex flex-wrap items-center gap-3">
+          {parties.length > 0 && entries && [false, true].map((directory) => (
+            <button type="button" key={String(directory)} aria-pressed={directory === saved}
+              className={directory === saved ? primaryStyle : secondaryStyle}
+              onClick={() => { setShowSaved(directory); setQuery(""); setMissingOnly(false); }}>
+              {directory ? t.roster.saved : t.roster.current} · {directory ? entries.length : current.length}
+            </button>
+          ))}
+          {!loadError && <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={missingOnly} className="accent-amber-400"
+              onChange={(e) => setMissingOnly(e.target.checked)} />
+            {t.roster.missing}
+          </label>}
+          <input
+            aria-label={labels.search}
+            className={`${inputStyle} max-w-sm sm:ml-auto`}
+            type="search"
+            placeholder={labels.search}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {(query || missingOnly) && <span className="text-xs text-slate-400">{filtered.length} / {list.length}</span>}
+        </div>
       )}
-      {filtered?.length === 0 && (
-        <p className="text-sm text-slate-400">{query.trim() ? labels.noResults : labels.empty}</p>
+      {parties && entries && filtered?.length === 0 && (
+        <p className="text-sm text-slate-400">{query.trim() || missingOnly ? labels.noResults : labels.empty}</p>
       )}
-      {filtered?.length > 0 && (
-        <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800 bg-slate-950/40">
+      {(entries || loadError) && filtered?.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((entry) => {
             const url = googleSheetUrl(entry.url);
             return (
-              <li key={entry.name} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5">
-                <strong className="min-w-0 flex-1 wrap-anywhere text-left text-sm text-slate-100">{entry.name}</strong>
+              <li key={entry.name} className="flex items-center gap-2 rounded-xl border border-slate-800
+                bg-slate-950/60 px-3 py-2.5 hover:border-slate-600">
+                <div className="flex-1 min-w-0 text-sm">
+                  <strong className="block wrap-anywhere text-slate-100">{entry.name}</strong>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                    {entry.clan && <span>{entry.clan}</span>}
+                    {entry.status === "seasonal" && <span>{t.roster.seasonal}</span>}
+                    {url ? (
+                      <a href={url} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-emerald-300 hover:underline">
+                        {labels.openSheet} <ExternalLink size={12} aria-hidden="true" />
+                      </a>
+                    ) : !loadError && <span>{entry.url ? labels.invalidUrl : t.roster.missing}</span>}
+                  </div>
+                </div>
                 <div className="flex items-center gap-1">
-                  {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer"
-                      className={`${actionStyle} flex items-center gap-1 text-amber-300 hover:bg-slate-800`}>
-                      {labels.openSheet} <ExternalLink size={14} aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="px-2 text-xs text-slate-400">
-                      {entry.url ? labels.invalidUrl : labels.noSheet}
-                    </span>
-                  )}
-                  {canEdit && (
+                  {canEdit && !loadError && (
                     <>
                       <button
                         type="button"
-                        aria-label={`${labels.edit}: ${entry.name}`}
+                        aria-label={`${entry.status && !url ? t.roster.addLink : labels.edit}: ${entry.name}`}
+                        title={entry.status && !url ? t.roster.addLink : labels.edit}
                         className={secondaryStyle}
                         disabled={pending}
                         onClick={() => startEditing(entry)}
                       >
-                        <Pencil size={16} aria-hidden="true" />
+                        {entry.status && !url ? <Plus size={17} aria-hidden /> : <Pencil size={16} aria-hidden />}
                       </button>
-                      <button
+                      {saved && <button
                         type="button"
                         aria-label={`${labels.delete}: ${entry.name}`}
                         className={`${actionStyle} text-rose-300 hover:bg-rose-950/70`}
@@ -214,7 +255,7 @@ export default function CpManagementModule() {
                         }}
                       >
                         <Trash2 size={16} aria-hidden="true" />
-                      </button>
+                      </button>}
                     </>
                   )}
                 </div>
