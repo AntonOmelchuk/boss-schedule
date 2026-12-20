@@ -2,7 +2,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { fetchAllianceParties } from "../services/allianceRoster";
-import { buildLootParties, customParty } from "../utils/lootParties";
+import { buildLootParties, customParty, persistedLoot } from "../utils/lootParties";
+
+let rollTimer;
 
 export const canDrawLoot = (state) =>
   !state.isLoadingParties && !state.partiesError && !state.isRolling && state.parties.some((p) => p.active);
@@ -190,7 +192,7 @@ export const useLootStore = create(
         set({ isRolling: true });
 
         // Simulate rolling animation delay
-        setTimeout(() => {
+        rollTimer = setTimeout(() => {
           let pool = [...activeParties];
           const calculatedResults = [];
 
@@ -239,7 +241,7 @@ export const useLootStore = create(
 
         set({ isRolling: true });
 
-        setTimeout(() => {
+        rollTimer = setTimeout(() => {
           // Fisher-Yates shuffle algorithm
           const shuffled = [...activeParties];
           for (let i = shuffled.length - 1; i > 0; i--) {
@@ -251,22 +253,27 @@ export const useLootStore = create(
         }, 1500);
       },
 
-      resetLootSharing: () =>
+      endLootSession: () => {
+        clearTimeout(rollTimer);
+        set({ ...persistedLoot(get()), shuffledParties: [], isRolling: false });
+      },
+
+      resetLootSharing: () => {
+        clearTimeout(rollTimer);
         set({
           parties: get().parties.filter((party) => !party.custom),
           lots: [{ id: `lot-${Date.now()}`, items: [], customText: "" }],
           results: [],
           shuffledParties: [],
           isRolling: false,
-        }),
+        });
+      },
     }),
     {
       name: "alliance-loot-storage",
-      partialize: (state) => ({
-        lots: state.lots,
-        results: state.results,
-        parties: state.parties,
-      }),
+      version: 1,
+      migrate: persistedLoot,
+      partialize: persistedLoot,
     },
   ),
 );
