@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import useTranslation from "../../hooks/useTranslation";
 import { canDrawLoot, useLootStore } from "../../store/useLootStore";
@@ -10,6 +12,10 @@ const LootRandomizerPage = () => {
   const { t } = useTranslation();
   const canDraw = useLootStore(canDrawLoot);
   const runLootDistribution = useLootStore((state) => state.runLootDistribution);
+  const endLootSession = useLootStore((state) => state.endLootSession);
+
+  useEffect(() => () => endLootSession(), [endLootSession]);
+
   return (
     <div className="min-h-screen pb-16 space-y-6 py-4">
       <PageBadgeTitle

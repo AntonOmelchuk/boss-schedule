@@ -82,18 +82,19 @@ const Header = ({ announcement, onDismiss }) => {
 
               const itemTitle = t[item.titleKey] || item.title;
 
-              if (item.hasDropdown) {
-                const isDropdownOpen = hoveredDropdownId === item.id;
-
-                return (
+              const highlighted = announcement?.navigationItem === item.id;
+              const isDropdownOpen = item.hasDropdown && hoveredDropdownId === item.id;
+              return (
+                <div key={item.id} className={highlighted ? "relative feature-announcement-highlight" : "relative"}>
                   <div
-                    key={item.id}
-                    className="relative"
-                    onMouseEnter={() => handleMouseEnter(item.id)}
-                    onMouseLeave={handleMouseLeave}
+                    onMouseEnter={item.hasDropdown ? () => handleMouseEnter(item.id) : undefined}
+                    onMouseLeave={item.hasDropdown ? handleMouseLeave : undefined}
                   >
                     <Tab
-                      onClickHandler={() => navigate(item.path)}
+                      onClickHandler={() => {
+                        if (highlighted) onDismiss();
+                        navigate(item.path);
+                      }}
                       isActive={isActive}
                       title={itemTitle}
                       Icon={item.icon}
@@ -140,25 +141,9 @@ const Header = ({ announcement, onDismiss }) => {
                       </div>
                     )}
                   </div>
-                );
-              }
-
-              const highlighted = announcement?.navigationItem === item.id;
-              return (
-                <div key={item.id} className={highlighted ? "relative feature-announcement-highlight" : undefined}>
-                  <Tab
-                    onClickHandler={() => {
-                      if (highlighted) onDismiss();
-                      navigate(item.path);
-                    }}
-                    isActive={isActive}
-                    title={itemTitle}
-                    Icon={item.icon}
-                    className={desktopTabClass}
-                    activeClassName={item.activeClass}
-                    inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                  />
-                  {highlighted && <FeatureAnnouncement announcement={announcement} onDismiss={onDismiss} />}
+                  {highlighted && !hoveredDropdownId && (
+                    <FeatureAnnouncement announcement={announcement} onDismiss={onDismiss} />
+                  )}
                 </div>
               );
             })}

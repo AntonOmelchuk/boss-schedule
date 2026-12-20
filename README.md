@@ -48,9 +48,16 @@ and tournament selection keep their existing data sources. Deploy the updated al
 
 **Loot Randomizer** uses the same Active parties, including those without an assigned clan. The desktop
 draw and mobile shuffle require a successful roster load. Checkboxes are remembered by CP name.
-Refreshing the roster preserves saved lots and results. Custom participants stay in the current browser
-until removed or the session is cleared. If a custom CP becomes active in Sheets, it joins the official
-list once with its current checkbox state.
+Anyone, including guests, can add a missing CP for the current draw. Custom CPs and draws involving
+them stay in memory only. Completing, leaving or reloading the page clears them. Saved lots and
+official-only results still survive a reload. A roster update during a draw keeps custom CPs and
+promotes matching entries without duplicates.
+
+**What’s new** shows one bilingual digest per browser for each public release. For user-facing changes,
+update `currentAnnouncement` in `src/constants/announcements.js` with a fresh ID and one entry per feature.
+Include English and Ukrainian copy, an icon and its route. Mark desktop-only links with `desktopOnly`
+and provide `mobileDescription` when mobile behavior differs. Keep the ID unchanged for copy fixes
+and skip admin-only changes. A new digest replaces the previous one.
 
 **Admin → Clan roster** lets admins and co-admins edit leaders, in-game names and HTTPS crest links.
 The sheet name stays fixed for matching. Only clans with active parties appear on the automatic public

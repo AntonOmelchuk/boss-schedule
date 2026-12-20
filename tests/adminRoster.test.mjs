@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   clanChanges, clanDirectory, eventGroups, ownedKeys, rosterEntries, validClanName, validCrest,
 } from "../src/utils/allianceDirectory.js";
-import { buildLootParties, customParty } from "../src/utils/lootParties.js";
+import { buildLootParties, customParty, persistedLoot } from "../src/utils/lootParties.js";
 
 const events = {
   "Siege Giran": { category: "siege", event: "Siege Giran", owner: "OldClan", respawnTimestamp: 123 },
@@ -63,7 +63,7 @@ test("clan keys and crest URLs are constrained", () => {
   for (const url of ["javascript:alert(1)", "http://test", "https://user@test"]) assert.equal(validCrest(url), false);
 });
 
-test("custom participants survive refresh and become official without duplicates", () => {
+test("custom participants survive an in-page roster update and become official without duplicates", () => {
   const custom = customParty("  Extra  ", []);
   assert.equal(custom.name, "Extra");
   assert.equal(customParty("eXtra", [custom]), null);
@@ -76,4 +76,21 @@ test("custom participants survive refresh and become official without duplicates
   const next = buildLootParties([...roster, { name: "EXTRA", status: "active" }], parties);
   assert.deepEqual(next[1], { name: "EXTRA", active: false, id: "cp:extra" });
   assert.equal(next.length, 2);
+});
+
+test("custom participants, winners and losing rolls never persist, including in legacy draws", () => {
+  const official = { id: "cp:iron", name: "Iron", active: false };
+  const extra = customParty("Extra", []);
+  const lots = [{ id: "lot-1", customText: "Ring" }];
+  const regular = { winnerPartyId: official.id, rolls: { [official.id]: 99 } };
+  for (const result of [
+    { ...regular, rolls: { ...regular.rolls, [extra.id]: 5 } },
+    { winnerPartyId: extra.id, winnerPartyName: extra.name },
+  ]) {
+    const state = { parties: [official, extra], lots, results: [regular, result], shuffledParties: [extra] };
+    assert.deepEqual(persistedLoot(state), { parties: [official], lots, results: [] });
+    assert.equal(state.parties.length, 2);
+  }
+  assert.deepEqual(persistedLoot({ parties: [official, extra], lots, results: [regular] }),
+    { parties: [official], lots, results: [regular] });
 });
