@@ -36,6 +36,10 @@
 
 The [alliance roster](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=1797228183)
 supplies Active and Seasonal names for profiles. Manual entry and existing profile values remain available.
+
+**Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
+The shortcut and the route share the same access check. Each role sees its permitted tabs.
+
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
 **Import CP names** adds missing names without overwriting roster links.

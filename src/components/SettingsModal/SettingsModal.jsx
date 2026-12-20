@@ -1,7 +1,10 @@
+import { ChevronRight, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link, useMatch } from "react-router-dom";
 
 import { beginDiscordLogin, hasProfileIdentity } from "../../constants/auth";
+import { canAccessAdmin } from "../../constants/roles";
 import { useIsPWA } from "../../hooks/useIsPWA";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
@@ -14,6 +17,7 @@ import RoleBadge from "./RoleBadge";
 const SettingsModal = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const isPWA = useIsPWA();
+  const onAdminPage = useMatch("/admin");
   const { user, isAuthenticated, logout } = useAuthStore();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -117,6 +121,19 @@ const SettingsModal = ({ isOpen, onClose }) => {
                 >
                   {hasProfileIdentity(user) ? t.profileIdentity.edit : t.profileIdentity.complete}
                 </button>
+                {!onAdminPage && canAccessAdmin({ isAuthenticated, user }) && (
+                  <Link
+                    to="/admin"
+                    onClick={closeSettings}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-sky-400/30
+                      bg-sky-400/10 px-3 py-2 text-sm font-semibold text-sky-300 transition-colors
+                      hover:bg-sky-400/20 focus-visible:outline-2 focus-visible:outline-sky-300"
+                  >
+                    <ShieldCheck size={18} aria-hidden="true" />
+                    {t.admin.title}
+                    <ChevronRight className="ml-auto" size={16} aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             )}
             {saved && <p role="status" className="text-xs text-emerald-300">{t.profileIdentity.saved}</p>}
