@@ -70,15 +70,19 @@ const PartySelector = () => {
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <button
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-2 text-sm font-bold text-slate-200 uppercase tracking-wider
-            hover:text-amber-400 transition-colors cursor-pointer select-none"
+          aria-expanded={isOpen}
+          className="flex min-h-11 items-center gap-2 text-left text-lg font-bold text-slate-100
+            sm:text-[1.3125rem] sm:uppercase sm:tracking-wide hover:text-amber-400 transition-colors
+            cursor-pointer select-none"
         >
-          <span>👥</span>
-          <span>
-            {t.loot.partiesTitle} ({activeCount}/{parties.length})
+          <span aria-hidden="true">👥</span>
+          <span>{t.loot.partiesTitle}</span>
+          <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-sm tabular-nums text-slate-200">
+            {activeCount}/{parties.length}
           </span>
           <svg
-            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+            aria-hidden="true"
+            className={`size-5 shrink-0 text-amber-400 transition-transform duration-200 ${
               isOpen ? "rotate-180" : "rotate-0"
             }`}
             fill="none"
