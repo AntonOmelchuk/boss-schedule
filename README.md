@@ -34,12 +34,19 @@
 6. **CP directory and profiles:** Admins and co-admins manage CP names and Google Sheets roster links under **Admin → CP**.
    Discord users pick their CP during onboarding and can update their CP or character nickname in Settings.
 
-The CP directory uses Firebase `cp_list`, while attendance analytics uses the overview spreadsheet.
-Deploy the API that serves `GET /api/auth/profile/cps` before enabling this frontend.
-**Import CP names** adds the missing names from the December 10, 2026 snapshot of the
-[CP Bank sheet](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=0#gid=0)
-and preserves existing entries. Roster links are optional. Registration and Settings support manual CP and nickname entry.
-Roster links can include a Google Sheets tab ID (`gid`). Renaming or removing a CP changes the directory and preserves existing profiles and attendance records.
+The [alliance roster](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=1797228183)
+supplies Active and Seasonal names for profiles. Manual entry and existing profile values remain available.
+**Admin → CP → Import CP names** adds missing names to Firebase `cp_list` without replacing optional roster links.
+Those links select a nickname sheet by `gid`. Editing the Firebase directory does not change the alliance sheet.
+
+**Alliance → Clans** groups active parties by clan using `GET /api/alliance/parties`. Edit clan assignments,
+leaders and classes in the sheet. Crests and member counts (default 9) still come from Firebase.
+If the roster is unavailable, the board uses the previous CP list and Firebase assignments. Attendance analytics
+and tournament selection keep their existing data sources. Deploy the updated alliance-analytics API first.
+
+**Loot Randomizer** uses the same Active parties, including those without an assigned clan. The desktop
+draw and mobile shuffle require a successful roster load. Checkboxes are remembered by CP name.
+Refreshing the roster preserves saved lots and results.
 
 ---
 
