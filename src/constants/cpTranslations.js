@@ -1,6 +1,6 @@
 export const cpDirectoryUa = {
   title: "Список КП",
-  description: "Керуйте назвами КП і посиланнями на їхні таблиці складу.",
+  description: "Назви КП для профілів надходять із таблиці альянсу. Імпортуйте їх, щоб додати посилання на склади.",
   name: "Назва КП",
   sheet: "Посилання на Google Sheets (необов’язково)",
   openSheet: "Відкрити таблицю",
@@ -26,12 +26,12 @@ export const cpDirectoryUa = {
   saved: "КП збережено.",
   deleted: "КП видалено зі списку.",
   renameNotice: "У наявних профілях залишиться попередня назва. Учасники можуть оновити її в налаштуваннях.",
-  deleteConfirm: "Видалити КП «{name}» зі списку реєстрації? Наявні профілі та історія збережуться.",
+  deleteConfirm: "Видалити «{name}» із довідника Firebase? Наявні профілі та історія збережуться.",
 };
 
 export const cpDirectoryEn = {
   title: "CP list",
-  description: "Manage CP names and links to their roster spreadsheets.",
+  description: "Profile CP names come from the alliance sheet. Import them here to add roster links.",
   name: "CP name",
   sheet: "Google Sheets link (optional)",
   openSheet: "Open sheet",
@@ -57,7 +57,7 @@ export const cpDirectoryEn = {
   saved: "CP saved.",
   deleted: "CP removed from the list.",
   renameNotice: "Existing profiles keep the previous name. Members can update it in their settings.",
-  deleteConfirm: "Remove “{name}” from registration? Existing profiles and history will be preserved.",
+  deleteConfirm: "Remove “{name}” from the Firebase directory? Existing profiles and history will be preserved.",
 };
 
 export const profileIdentityUa = {

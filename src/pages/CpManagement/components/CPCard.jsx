@@ -1,3 +1,5 @@
+import { Users } from "lucide-react";
+
 import { PARTY_TYPES, PARTY_TYPES_LIST } from "../../../constants/partyTypes";
 import useTranslation from "../../../hooks/useTranslation";
 
@@ -7,6 +9,7 @@ const CpCard = ({
   onUpdateMeta,
   onDragStart,
   canEdit = false,
+  canEditMembers = false,
 }) => {
   const { t } = useTranslation();
 
@@ -20,10 +23,42 @@ const CpCard = ({
   };
 
   const handleCountChange = (e) => {
-    if (!canEdit) return;
+    if (!canEditMembers) return;
     const val = parseInt(e.target.value, 10);
-    onUpdateMeta(cpName, { members_count: isNaN(val) ? 0 : val });
+    onUpdateMeta(cpData.firebaseKey || cpName, { members_count: isNaN(val) ? 0 : val });
   };
+
+  if (cpData.firebaseKey) {
+    return (
+      <div className={`flex items-center gap-3 rounded-xl border px-3 py-2.5
+        ${partyTypeConfig?.cardBg || "border-slate-700 bg-slate-900"}`}>
+        {partyTypeConfig && <img src={partyTypeConfig.icon} alt="" className="size-6 shrink-0" />}
+        <div className="flex-1 min-w-0 text-left">
+          <div className="text-sm font-bold text-white break-words">{cpName}</div>
+          <div className="text-xs text-slate-400 break-words">{t.cps.leader} · {cpData.leader || "—"}</div>
+        </div>
+        <div className="flex flex-col items-end gap-1 text-xs">
+          <span className={`rounded-md border px-1.5 py-0.5 ${partyTypeConfig?.badgeBg || "border-slate-600"}`}>
+            {cpData.party_class || "—"}
+          </span>
+          <label className="flex items-center gap-1.5 font-mono text-slate-300" title={t.cps.members}>
+            <Users size={13} aria-hidden="true" />
+            {canEditMembers ? (
+              <input
+                type="number"
+                min="1"
+                max="18"
+                aria-label={`${t.cps.members} · ${cpName}`}
+                value={membersCount}
+                onChange={handleCountChange}
+                className="w-14 rounded border border-slate-700 bg-slate-950 text-center text-amber-400"
+              />
+            ) : membersCount}
+          </label>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
