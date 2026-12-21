@@ -175,3 +175,10 @@ npm run dev
 ### 🤝 License & Author
 
 Developed for alliance and clan event management by Anton Omelchuk.
+
+### Castle artwork
+
+Nine custom castle icons are bundled in `public/castles/` and displayed in the respawn list,
+nearest event, calendar, Schedule Builder, clan roster and admin event selector. The square
+frames crop the original artwork’s top and bottom padding while retaining diplomacy colors.
+Local assets also avoid cross-origin image downloads when exporting a Schedule screenshot.

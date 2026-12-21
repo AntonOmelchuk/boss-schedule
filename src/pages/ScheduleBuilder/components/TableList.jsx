@@ -42,6 +42,7 @@ const TableList = ({
                         size={72}
                         icon={icon}
                         name={name}
+                        category={category}
                         relation={relation}
                         bossColor={bossColor}
                       />
