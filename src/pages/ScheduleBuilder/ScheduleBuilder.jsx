@@ -93,7 +93,7 @@ export default function ScheduleBuilder() {
         <Header
           tableRef={tableRef}
           scheduleKey={JSON.stringify([activeTimezones, showLocalTime, limit, filters, timeFilter, deletedEventIds,
-            language, processedEvents?.map(({ id, ts, name, serverTime }) => [id, ts, name, serverTime])])}
+            language, processedEvents?.map(({ id, ts, name, serverTime, location }) => [id, ts, name, serverTime, location])])}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <TimezoneBlock
