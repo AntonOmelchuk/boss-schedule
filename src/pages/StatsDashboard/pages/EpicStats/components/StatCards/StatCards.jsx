@@ -1,17 +1,18 @@
 import { useMemo } from "react";
 import { useShallow } from "zustand/shallow";
 
+import useTranslation from "../../../../../../hooks/useTranslation";
 import useAppStore from "../../../../../../store/useAppStore";
 import Card from "./Card";
 import GroupedCard from "./GroupedCard";
 import Header from "./Header";
 
 const StatCards = () => {
+  const { t } = useTranslation();
   const { summary, unassigned_loot } = useAppStore(
     useShallow((state) => ({
       summary: state.epicData?.summary,
       unassigned_loot: state.epicData?.unassigned_loot,
-      isLoading: state.isLoading,
     })),
   );
 
@@ -22,7 +23,7 @@ const StatCards = () => {
     const map = new Map();
 
     unassigned_loot.forEach((item) => {
-      const name = item.epic_name;
+      const name = item.epic_name?.trim() || "—";
       if (!map.has(name)) {
         map.set(name, { name, count: 0 });
       }
@@ -43,21 +44,14 @@ const StatCards = () => {
     >
       <Header />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-4">
-        <Card title="Total Epics Farmed" value={total_farmed} />
-        <Card title="Shared to CPs" value={total_shared} />
+        <Card title={t.epicTotals.farmed} value={total_farmed} />
+        <Card title={t.epicTotals.shared} value={total_shared} />
 
         {/* Treasury Card */}
-        <div
-          className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 relative overflow-hidden
-          flex flex-col justify-between"
-        >
-          <div>
-            <span className="text-base text-amber-300 uppercase font-semibold">
-              In Treasury (Awaiting Share)
-            </span>
-            <div className="text-3xl font-extrabold text-amber-400 mt-1">
-              {unassigned_count}
-            </div>
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span className="text-base text-amber-300 uppercase font-semibold">{t.epicTotals.treasury}</span>
+            <span className="text-2xl font-extrabold text-amber-400 tabular-nums">{unassigned_count}</span>
           </div>
 
           {groupedLoot.length > 0 && <GroupedCard groupedLoot={groupedLoot} />}

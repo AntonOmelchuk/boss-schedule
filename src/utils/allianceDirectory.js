@@ -1,3 +1,5 @@
+import { isClanHall } from "./clanHall.js";
+
 export const nameKey = (name) => (name || "").trim().toLowerCase();
 
 export function rosterEntries(parties, saved) {
@@ -11,7 +13,7 @@ export function rosterEntries(parties, saved) {
 export function eventLabel(key, event) {
   const name = event.event || key;
   if (event.category === "siege") return name.replace(/^siege(?:\s*:\s*|\s+)/i, "") || name;
-  if (event.category === "ch") return name.replace(/^ch(?:\s*:\s*|\s+)/i, "") || name;
+  if (isClanHall(event)) return name.replace(/^ch(?:\s*:\s*|\s+)/i, "") || name;
   return name;
 }
 
@@ -19,7 +21,7 @@ export function eventGroups(events) {
   const groups = { epic: [], siege: [], ch: [], other: [] };
   for (const [key, event] of Object.entries(events)) {
     if (!event) continue;
-    const category = Object.hasOwn(groups, event.category) ? event.category : "other";
+    const category = isClanHall(event) ? "ch" : Object.hasOwn(groups, event.category) ? event.category : "other";
     groups[category].push({ key, label: eventLabel(key, event), owner: event.owner || "NPC" });
   }
   for (const rows of Object.values(groups)) rows.sort((a, b) => a.label.localeCompare(b.label));

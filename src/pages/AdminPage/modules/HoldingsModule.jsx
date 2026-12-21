@@ -6,6 +6,7 @@ import Button from "../../../components/UI/Button";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import { eventGroups } from "../../../utils/allianceDirectory";
+import { hallLocation, holdingChanges, isClanHall, MAX_LOCATION_LENGTH } from "../../../utils/clanHall";
 import EventSelect from "../components/EventSelect";
 
 const RELATIONS = {
@@ -22,6 +23,7 @@ const HoldingsModule = () => {
   const [selectedKey, setSelectedKey] = useState("");
   const [ownerInput, setOwnerInput] = useState("");
   const [relationInput, setRelationInput] = useState(RELATIONS.NEUTRAL);
+  const [locationInput, setLocationInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -46,15 +48,18 @@ const HoldingsModule = () => {
     setRelationInput(relation || RELATIONS.NEUTRAL);
   }, [selectedKey, owner, relation]);
 
+  const currentObj = eventsDb[selectedKey] || {};
+  const location = hallLocation(currentObj);
+  useEffect(() => setLocationInput(location), [selectedKey, location]);
+
+  const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
+
   const handleSave = async () => {
     if (!selectedKey) return;
 
     setIsSaving(true);
     try {
-      await update(ref(db, `regroups/events/${selectedKey}`), {
-        owner: ownerInput.trim() || "NPC",
-        relation: relationInput,
-      });
+      await update(ref(db, `regroups/events/${selectedKey}`), changes);
 
       toast.success(tHoldings.saveSuccess);
     } catch (err) {
@@ -64,8 +69,6 @@ const HoldingsModule = () => {
       setIsSaving(false);
     }
   };
-
-  const currentObj = eventsDb[selectedKey] || {};
 
   return (
     <div className="w-full min-w-0 flex flex-col gap-6">
@@ -128,9 +131,28 @@ const HoldingsModule = () => {
           </select>
         </div>
 
+        {isClanHall(currentObj) && (
+          <label className="grid gap-1.5 text-left">
+            <span className="flex justify-between text-xs font-bold text-slate-400">
+              <span className="uppercase">{tHoldings.location}</span>
+              <span className="tabular-nums">{locationInput.length}/{MAX_LOCATION_LENGTH}</span>
+            </span>
+            <textarea
+              rows={2}
+              maxLength={MAX_LOCATION_LENGTH}
+              value={locationInput}
+              onChange={(e) => setLocationInput(e.target.value)}
+              placeholder={tHoldings.locationHint}
+              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-base
+                text-white outline-none focus:border-amber-500 md:text-sm"
+            />
+            <span className="text-xs text-slate-400">{tHoldings.locationHelp}</span>
+          </label>
+        )}
+
         <Button
           onClick={handleSave}
-          disabled={isSaving || !selectedKey}
+          disabled={isSaving || !selectedKey || !Object.keys(changes).length}
           className="mt-2 bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20
             hover:text-amber-300 hover:border-amber-500/50 justify-center py-3"
         >

@@ -6,6 +6,7 @@ import { ADMIN_TAB_KEYS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import TabButton from "./components/TabButton";
+import BotTestsModule from "./modules/BotTestsModule";
 import ClanRosterModule from "./modules/ClanRosterModule";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
@@ -102,6 +103,13 @@ const ADMIN_TABS = [
     key: "MARKETPLACE",
     component: MarketplaceAdmin,
     icon: "🛒",
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    key: "BOT_TESTS",
+    labelKey: "tabBotTests",
+    icon: "🧪",
+    component: BotTestsModule,
     allowedRoles: [ROLES.ADMIN],
   },
   {
