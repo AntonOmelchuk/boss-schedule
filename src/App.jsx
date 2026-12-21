@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Loader from "./components/UI/Loader";
-import { EVENT_TYPES } from "./constants/general";
+import { CATEGORIES, EVENT_TYPES } from "./constants/general";
 import { MARKETPLACE_ROUTE } from "./constants/routes";
 import AdminRouteGuard from "./guards/AdminRouteGuard";
 import DesktopOnlyGuard from "./guards/DesktopOnlyGuard";
@@ -28,6 +28,7 @@ import StatsDashboard from "./pages/StatsDashboard/StatsDashboard";
 import TournamentPage from "./pages/TournamentPage/TournamentPage";
 import { db } from "./services/firebase";
 import useAppStore from "./store/useAppStore";
+import { hallLocation, isClanHall } from "./utils/clanHall";
 import {
   checkIsOutPrime,
   getEmojiIcon,
@@ -92,7 +93,7 @@ function App() {
           (e) =>
             e &&
             (e.respawnTimestamp ||
-              (e.type === EVENT_TYPES.CH && e.day !== undefined && e.time)),
+              (isClanHall(e) && e.day !== undefined && e.time)),
         )
         .map(
           ({
@@ -104,9 +105,11 @@ function App() {
             day,
             time,
             category,
+            location,
           }) => {
+            const hall = isClanHall({ type, category });
             const ts =
-              type === EVENT_TYPES.CH && day !== undefined && time
+              hall && day !== undefined && time
                 ? getNextWeeklyEvent(day, time)
                 : respawnTimestamp * 1000;
 
@@ -115,10 +118,11 @@ function App() {
               name: event,
               relation: relation,
               ts,
-              type,
-              category,
+              type: hall ? EVENT_TYPES.CH : type,
+              category: hall ? CATEGORIES.CH : category,
+              location: hallLocation({ type, category, location }),
               owner: owner || null,
-              icon: getEmojiIcon(type),
+              icon: getEmojiIcon(hall ? EVENT_TYPES.CH : type),
               isOutPrime:
                 category && checkIsOutPrime(category, ts, dbPrimeTime),
             };

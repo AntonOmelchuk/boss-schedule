@@ -69,6 +69,17 @@ Include English and Ukrainian copy, an icon and its route. Mark desktop-only lin
 and provide `mobileDescription` when mobile behavior differs. Keep the ID unchanged for copy fixes
 and skip admin-only changes. A new digest replaces the previous one.
 
+**Admin → Holdings** lets admins and co-admins save up to 240 characters of teleport directions
+for each clan hall. Clear **Location** to remove them. The nearest event and the Discord bot read
+`regroups/events/<event key>/location`. Editing only directions leaves ownership and timers unchanged.
+
+**Admin → Bot tests** lets an ADMIN send an event preview to the designated Discord test channel.
+Select an event and a future test time in UTC. This tests the Out prime label and saved directions
+without updating the schedule or mentioning anyone. Deploy the matching IronGatesManager update
+and grant the bot View Channel, Send Messages and Embed Links in the test channel. The signed-in
+admin needs read/write access to `users/<their Discord ID>/botAlertTest`. The bot confirms
+delivery there and returns a link to the message.
+
 **Admin → Clan roster** lets admins and co-admins edit leaders, in-game names and HTTPS crest links.
 The sheet name stays fixed for matching. Only clans with active parties appear on the automatic public
 board. Castles and clan halls use the same ownership data as **Holdings**. Review the proposed transfers

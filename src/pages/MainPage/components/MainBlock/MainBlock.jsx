@@ -1,3 +1,5 @@
+import { MapPin } from "lucide-react";
+
 import BadgeOwner from "../../../../components/BadgeOwner/BadgeOwner";
 import EventIcon from "../../../../components/EventIcon/EventIcon";
 import OutPrime from "../../../../components/OutPrime/OutPrime";
@@ -46,7 +48,7 @@ const MainBlock = () => {
         className="p-4 md:p-6 flex flex-col md:flex-row justify-between items-start md:items-center
           gap-2 md:gap-6 text-left"
       >
-        <div className="flex items-center gap-4 md:gap-5">
+        <div className="flex min-w-0 items-center gap-4 md:gap-5">
           <EventIcon
             icon={icon}
             name={name}
@@ -54,7 +56,7 @@ const MainBlock = () => {
             bossColor={bossColor}
           />
 
-          <div>
+          <div className="min-w-0">
             <span
               className="text-xs md:text-base uppercase font-black tracking-widest text-amber-400 px-2.5 py-1
               rounded-md bg-amber-500/10 border border-amber-500/20"
@@ -74,11 +76,20 @@ const MainBlock = () => {
                 <BadgeOwner owner={owner} badgeIcon={badgeIcon} withoutBorder />
               )}
             </div>
+            {nearestEvent?.location && (
+              <p className="mt-2 flex gap-1.5 text-sm text-slate-200">
+                <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
+                <span className="whitespace-pre-line wrap-anywhere">
+                  <span className="font-semibold text-emerald-300">{t.admin.holdings.location}</span>
+                  {" · "}{nearestEvent.location}
+                </span>
+              </p>
+            )}
           </div>
         </div>
 
         <div
-          className="w-full md:w-auto text-left md:text-right border-t border-slate-800/80
+          className="w-full shrink-0 md:w-auto text-left md:text-right border-t border-slate-800/80
             md:border-t-0"
         >
           <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
