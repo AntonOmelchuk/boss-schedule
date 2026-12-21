@@ -3,8 +3,9 @@ import { ChevronDown } from "lucide-react";
 import EventIcon from "../../../components/EventIcon/EventIcon";
 import useTranslation from "../../../hooks/useTranslation";
 import { eventGroups } from "../../../utils/allianceDirectory";
-import { castleIconUrl } from "../../../utils/castleIcons";
+import { isClanHall } from "../../../utils/clanHall";
 import { getBossColor } from "../../../utils/general";
+import { holdingArtwork } from "../../../utils/holdingIcons";
 
 export default function EventSelect({ events, selected, onSelect, holdings = false }) {
   const { t } = useTranslation();
@@ -12,13 +13,14 @@ export default function EventSelect({ events, selected, onSelect, holdings = fal
     .filter(([key, rows]) => rows.length && (!holdings || key === "siege" || key === "ch"));
   const event = events[selected];
   const name = event?.event || selected;
-  const castle = castleIconUrl(name, event?.category);
+  const category = isClanHall(event) ? "ch" : event?.category;
+  const artwork = holdingArtwork(name, category);
   return (
     <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">
       <span className="uppercase">{t.respawnAdmin.selectEventLabel}</span>
       <div className="flex items-center gap-2">
-        {castle && (
-          <EventIcon size={48} icon="🏰" name={name} category={event.category}
+        {artwork && (
+          <EventIcon size={48} icon={category === "ch" ? "🛡️" : "🏰"} name={name} category={category}
             relation={event.relation} bossColor={getBossColor(name, event.relation)} />
         )}
         <div className="relative min-w-0 flex-1">

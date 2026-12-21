@@ -3,9 +3,9 @@ import { Shield, Sword } from "lucide-react";
 import { useState } from "react";
 
 import { EVENT_TYPES } from "../../constants/general";
-import { castleIconUrl } from "../../utils/castleIcons";
+import { holdingArtwork } from "../../utils/holdingIcons";
 
-const CastleArtwork = ({ src, fallback }) => {
+const HoldingArtwork = ({ src, scale, fallback }) => {
   const [failed, setFailed] = useState(false);
 
   if (failed) return fallback;
@@ -16,7 +16,7 @@ const CastleArtwork = ({ src, fallback }) => {
         src={src}
         alt=""
         className="block h-full w-full object-cover"
-        style={{ transform: "scale(1.78)" }}
+        style={{ transform: `scale(${scale})` }}
         onError={() => setFailed(true)}
       />
     </span>
@@ -83,7 +83,7 @@ const EventIcon = ({
     return "⏳";
   };
 
-  const castle = castleIconUrl(name, category, icon);
+  const artwork = holdingArtwork(name, category, icon);
 
   return (
     <div
@@ -95,8 +95,8 @@ const EventIcon = ({
         height: `${size}px`,
       }}
     >
-      {castle ? (
-        <CastleArtwork key={castle} src={castle} fallback={renderIconContent()} />
+      {artwork ? (
+        <HoldingArtwork key={artwork.src} {...artwork} fallback={renderIconContent()} />
       ) : renderIconContent()}
     </div>
   );

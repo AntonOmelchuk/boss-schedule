@@ -35,30 +35,30 @@ const TableList = ({
           return (
             <tr key={id} className="hover:bg-slate-800/30 transition-colors">
               <td className="p-4 font-bold text-slate-200">
-                <div className="flex items-center justify-between group">
-                  <div className="flex items-center">
-                    <span className="mr-2.5">
-                      <EventIcon
-                        size={72}
-                        icon={icon}
-                        name={name}
-                        category={category}
-                        relation={relation}
-                        bossColor={bossColor}
-                      />
-                    </span>
-                    <div className="mr-4 min-w-52.5 max-w-sm">
-                      <span className="text-xl">{name}</span>
-                      {directions && (
-                        <div className="mt-1 flex gap-1.5 text-sm font-normal text-slate-300">
-                          <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
-                          <span className="whitespace-pre-line wrap-anywhere">
-                            <span className="font-semibold text-emerald-300">{t.admin.holdings.location}</span>
-                            {" · "}{directions}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                <div className="grid grid-cols-[72px_minmax(13rem,1fr)_10rem_1rem] items-center gap-3 group">
+                  <span>
+                    <EventIcon
+                      size={72}
+                      icon={icon}
+                      name={name}
+                      category={category}
+                      relation={relation}
+                      bossColor={bossColor}
+                    />
+                  </span>
+                  <div className="min-w-0 max-w-sm">
+                    <span className="text-xl">{name}</span>
+                    {directions && (
+                      <div className="mt-1 flex gap-1.5 text-sm font-normal text-slate-300">
+                        <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
+                        <span className="whitespace-pre-line wrap-anywhere">
+                          <span className="font-semibold text-emerald-300">{t.admin.holdings.location}</span>
+                          {" · "}{directions}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-col items-start gap-1">
                     {owner && (
                       <BadgeOwner badgeClass={badgeClass} owner={owner} />
                     )}
