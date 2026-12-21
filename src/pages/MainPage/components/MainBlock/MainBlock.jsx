@@ -52,6 +52,7 @@ const MainBlock = () => {
           <EventIcon
             icon={icon}
             name={name}
+            category={nearestEvent?.category}
             relation={relation}
             bossColor={bossColor}
           />

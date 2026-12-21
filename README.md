@@ -175,3 +175,13 @@ npm run dev
 ### 🤝 License & Author
 
 Developed for alliance and clan event management by Anton Omelchuk.
+
+### Castle and clan hall artwork
+
+Nine custom castle icons and six clan hall icons are bundled in `public/castles/` and
+`public/clan-halls/` and displayed in the respawn list,
+nearest event, calendar, Schedule Builder, clan roster and admin event selector. The square
+frames crop the older castle artwork’s top and bottom padding while retaining diplomacy colors.
+Rune and clan hall artwork is square and needs no additional zoom. Schedule ownership and Out prime
+labels occupy a dedicated aligned status column.
+Local assets also avoid cross-origin image downloads when exporting a Schedule screenshot.

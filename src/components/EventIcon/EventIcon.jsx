@@ -1,12 +1,33 @@
 /* eslint-disable max-len */
 import { Shield, Sword } from "lucide-react";
+import { useState } from "react";
 
 import { EVENT_TYPES } from "../../constants/general";
+import { holdingArtwork } from "../../utils/holdingIcons";
+
+const HoldingArtwork = ({ src, scale, fallback }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return fallback;
+
+  return (
+    <span className="block h-full w-full overflow-hidden rounded-[inherit]">
+      <img
+        src={src}
+        alt=""
+        className="block h-full w-full object-cover"
+        style={{ transform: `scale(${scale})` }}
+        onError={() => setFailed(true)}
+      />
+    </span>
+  );
+};
 
 const EventIcon = ({
   size,
   icon,
   name,
+  category,
   relation,
   bossColor,
   className = "w-14 h-14 md:w-20 md:h-20 text-3xl rounded-2xl border flex items-center justify-center shrink-0 shadow-inner bg-black/50",
@@ -62,6 +83,8 @@ const EventIcon = ({
     return "⏳";
   };
 
+  const artwork = holdingArtwork(name, category, icon);
+
   return (
     <div
       className={className}
@@ -72,7 +95,9 @@ const EventIcon = ({
         height: `${size}px`,
       }}
     >
-      {renderIconContent()}
+      {artwork ? (
+        <HoldingArtwork key={artwork.src} {...artwork} fallback={renderIconContent()} />
+      ) : renderIconContent()}
     </div>
   );
 };

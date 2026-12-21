@@ -17,6 +17,7 @@ const AllEventsItem = ({
   ts,
   icon,
   name,
+  category,
   owner,
   spawnDate,
   relation,
@@ -95,6 +96,7 @@ const AllEventsItem = ({
         size={isMobile ? 54 : 72}
         icon={icon}
         name={name}
+        category={category}
         relation={relation}
         bossColor={bossColor}
       />
