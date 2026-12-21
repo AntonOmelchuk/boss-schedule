@@ -1,4 +1,6 @@
 /* eslint-disable indent */
+import { MapPin } from "lucide-react";
+
 import BadgeOwner from "../../../../components/BadgeOwner/BadgeOwner";
 import EventIcon from "../../../../components/EventIcon/EventIcon";
 import OutPrime from "../../../../components/OutPrime/OutPrime";
@@ -22,6 +24,7 @@ const AllEventsItem = ({
   spawnDate,
   relation,
   isOutPrime,
+  location,
 }) => {
   const config = getDiplomacyConfig(relation);
   const { titleClass, badgeClass, badgeIcon } = config || {};
@@ -128,6 +131,17 @@ const AllEventsItem = ({
           />
           <span className="truncate">{spawnDate}</span>
         </div>
+        {location && (
+          <p className="mt-2 flex gap-1.5 text-xs text-slate-200">
+            <MapPin size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
+            <span className="min-w-0 whitespace-pre-line wrap-anywhere">
+              <span className="font-semibold text-emerald-300">
+                {t.admin.holdings.location}
+              </span>
+              {" · "}{location}
+            </span>
+          </p>
+        )}
       </div>
 
       {!shouldHideBell && isPWA && (

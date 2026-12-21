@@ -136,6 +136,7 @@ const CalendarView = () => {
                         icon={icon}
                         name={name}
                         category={event.category}
+                        location={event.location}
                         enemy={enemy}
                         owner={owner}
                         isOutPrime={isOutPrime}
