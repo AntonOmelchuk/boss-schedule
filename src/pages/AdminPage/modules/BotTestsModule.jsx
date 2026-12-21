@@ -1,6 +1,6 @@
 import { getAuth } from "firebase/auth";
 import { onValue, ref, serverTimestamp, set } from "firebase/database";
-import { Send } from "lucide-react";
+import { ExternalLink, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -23,6 +23,7 @@ export default function BotTestsModule() {
   const [selected, setSelected] = useState("");
   const [time, setTime] = useState(inHalfAnHour);
   const [pending, setPending] = useState(null);
+  const [messageUrl, setMessageUrl] = useState("");
   const location = hallLocation(events[selected]);
 
   useEffect(() => onValue(ref(db, "regroups/events"), (snapshot) => {
@@ -34,15 +35,19 @@ export default function BotTestsModule() {
 
   useEffect(() => {
     if (!pending || !uid) return;
-    function finish(status) {
+    function finish(status, url) {
       setPending(null);
-      if (status === "sent") toast.success(labels.sent);
-      else toast.error(labels[status] || labels.failed);
+      if (status === "sent") {
+        if (/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(url)) setMessageUrl(url);
+        toast.success(labels.sent);
+      } else toast.error(labels[status] || labels.failed);
     }
     const timer = setTimeout(() => finish("expired"), 35000);
     const unsubscribe = onValue(ref(db, `users/${uid}/botAlertTest`), (snapshot) => {
       const result = snapshot.val();
-      if (result?.id === pending && !["pending", "sending"].includes(result.status)) finish(result.status);
+      if (result?.id === pending && !["pending", "sending"].includes(result.status)) {
+        finish(result.status, result.messageUrl);
+      }
     }, () => finish("failed"));
     return () => { clearTimeout(timer); unsubscribe(); };
   }, [pending, uid, labels]);
@@ -55,6 +60,7 @@ export default function BotTestsModule() {
     if (!startMs || startMs <= now || startMs > now + 366 * 86400000) return toast.error(labels.invalid);
     try {
       const id = crypto.randomUUID();
+      setMessageUrl("");
       setPending(id);
       const session = await getDiscordSession(getAuth().currentUser, uid);
       if (!session) throw new Error("No active Discord session");
@@ -91,6 +97,12 @@ export default function BotTestsModule() {
         </button>
         <button type="button" disabled={Boolean(pending)} onClick={() => setTime(inHalfAnHour())}
           className="cursor-pointer text-sm text-amber-300 hover:underline">{labels.resetTime}</button>
+        {messageUrl && (
+          <a href={messageUrl} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-indigo-300 hover:underline">
+            {labels.openMessage} <ExternalLink size={15} aria-hidden="true" />
+          </a>
+        )}
       </div>
     </form>
   );

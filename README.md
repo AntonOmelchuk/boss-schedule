@@ -73,11 +73,12 @@ and skip admin-only changes. A new digest replaces the previous one.
 for each clan hall. Clear **Location** to remove them. The nearest event and the Discord bot read
 `regroups/events/<event key>/location`. Editing only directions leaves ownership and timers unchanged.
 
-**Admin → Bot tests** lets an ADMIN send a private event preview to their own Discord account.
+**Admin → Bot tests** lets an ADMIN send an event preview to the designated Discord test channel.
 Select an event and a future test time in UTC. This tests the Out prime label and saved directions
-without updating the schedule, posting to a server or mentioning anyone. Deploy the matching
-IronGatesManager update and allow DMs. The signed-in admin needs read/write access to
-`users/<their Discord ID>/botAlertTest`. The bot acknowledges delivery there.
+without updating the schedule or mentioning anyone. Deploy the matching IronGatesManager update
+and grant the bot View Channel, Send Messages and Embed Links in the test channel. The signed-in
+admin needs read/write access to `users/<their Discord ID>/botAlertTest`. The bot confirms
+delivery there and returns a link to the message.
 
 **Admin → Clan roster** lets admins and co-admins edit leaders, in-game names and HTTPS crest links.
 The sheet name stays fixed for matching. Only clans with active parties appear on the automatic public
