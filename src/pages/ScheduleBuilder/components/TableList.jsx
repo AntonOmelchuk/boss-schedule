@@ -1,8 +1,11 @@
+import { MapPin } from "lucide-react";
+
 import BadgeOwner from "../../../components/BadgeOwner/BadgeOwner";
 import EventIcon from "../../../components/EventIcon/EventIcon";
 import OutPrime from "../../../components/OutPrime/OutPrime";
 import { CATEGORIES_STYLE } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
+import { hallLocation } from "../../../utils/clanHall";
 import {
   formatDateForZone,
   formatTimeForZone,
@@ -23,7 +26,8 @@ const TableList = ({
   return (
     <>
       {events?.map(
-        ({ id, ts, name, icon, category, owner, relation, isOutPrime }) => {
+        ({ id, ts, name, icon, category, type, owner, relation, isOutPrime, location }) => {
+          const directions = hallLocation({ category, type, location });
           const isoTime = getEventIsoTime(ts);
           const { badgeClass } = getDiplomacyConfig(relation);
           const bossColor = getBossColor(name, relation);
@@ -42,7 +46,18 @@ const TableList = ({
                         bossColor={bossColor}
                       />
                     </span>
-                    <span className="text-xl mr-4 min-w-52.5">{name}</span>
+                    <div className="mr-4 min-w-52.5 max-w-sm">
+                      <span className="text-xl">{name}</span>
+                      {directions && (
+                        <div className="mt-1 flex gap-1.5 text-sm font-normal text-slate-300">
+                          <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
+                          <span className="whitespace-pre-line wrap-anywhere">
+                            <span className="font-semibold text-emerald-300">{t.admin.holdings.location}</span>
+                            {" · "}{directions}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                     {owner && (
                       <BadgeOwner badgeClass={badgeClass} owner={owner} />
                     )}
