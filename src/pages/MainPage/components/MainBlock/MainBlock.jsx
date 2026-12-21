@@ -57,14 +57,8 @@ const MainBlock = () => {
           />
 
           <div className="min-w-0">
-            <span
-              className="text-xs md:text-base uppercase font-black tracking-widest text-amber-400 px-2.5 py-1
-              rounded-md bg-amber-500/10 border border-amber-500/20"
-            >
-              {t.nearestEvent}
-            </span>
             <h2
-              className={`text-xl md:text-3xl font-black tracking-wide text-slate-100 mt-2 capitalize ${
+              className={`text-xl md:text-3xl font-black tracking-wide text-slate-100 capitalize ${
                 titleClass || ""
               }`}
             >
