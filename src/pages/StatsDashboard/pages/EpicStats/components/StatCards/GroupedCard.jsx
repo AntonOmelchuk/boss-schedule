@@ -19,7 +19,7 @@ const GroupedCard = ({ groupedLoot }) => {
           >
             <span className="wrap-anywhere">{name}</span>
             <span
-              style={{ backgroundColor: `color-mix(in srgb, ${epicColor} 65%, white)` }}
+              style={{ backgroundColor: epicColor }}
               className="text-slate-950 px-1 py-0.5 rounded text-xs"
             >
               ×{count}
