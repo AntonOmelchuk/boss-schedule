@@ -51,12 +51,12 @@ function Balance({ labels, counts, filter, onFilter, total }) {
       role="group" aria-label={labels.filter}>
       {emblem("alliance", logo)}
       <div className="grid flex-1 h-14 sm:h-22 lg:h-26 grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] text-center">
-        <button {...button("neutral")}
+        <button {...button("neutral")} hidden={counts.neutral === 0}
           className="self-end text-xs sm:text-sm xl:text-[1.3125rem] text-slate-300 font-semibold
           aria-pressed:underline underline-offset-4 enabled:cursor-pointer enabled:hover:text-white pb-1 sm:pb-3">
           {labels.neutral} · {counts.neutral}
         </button>
-        <div className="relative flex overflow-hidden h-3 sm:h-4 rounded-full ring-4 ring-slate-800/70">
+        <div className="row-start-2 relative flex overflow-hidden h-3 sm:h-4 rounded-full ring-4 ring-slate-800/70">
           {sides.map((side) => counts[side] > 0 && (
             <button key={side} {...button(side)} aria-label={`${labels[side]} · ${counts[side]}`}
               style={{ width: `${100 * counts[side] / total}%` }}
