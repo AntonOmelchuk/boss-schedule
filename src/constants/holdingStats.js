@@ -1,5 +1,8 @@
 export const holdingLabels = {
   en: {
+    participants: "Siege participants", close: "Close",
+    instructions: "One clan per line or separated by commas. Lists stay public until edited or cleared.",
+    conflict: "Listed on both sides", clear: "Clear list",
     badge: "Territory", alliance: "3rd Side", enemy: "Enemies", neutral: "Neutral",
     siege: "Next siege", unknown: "Date pending", time: "Siege times are shown in your local time.",
     leader: "Leader", loading: "Loading holdings…", empty: "No holdings available.",
@@ -7,6 +10,9 @@ export const holdingLabels = {
     retry: "Retry", all: "Show all", filter: "Filter by side", total: "Total",
   },
   ua: {
+    participants: "Учасники облоги", close: "Закрити",
+    instructions: "Назви кланів через кому або з нового рядка. Списки публічні до зміни або очищення.",
+    conflict: "Клан вказано з обох сторін", clear: "Очистити список",
     badge: "Володіння", alliance: "3rd Side", enemy: "Вороги", neutral: "Нейтральні",
     siege: "Наступна облога", unknown: "Дату не визначено", time: "Час облог вказано за вашим місцевим часом.",
     leader: "Лідер", loading: "Завантаження володінь…", empty: "Володінь поки немає.",

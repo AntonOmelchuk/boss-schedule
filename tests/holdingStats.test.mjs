@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { allianceProfiles, clanChanges, enemyDirectory } from "../src/utils/allianceDirectory.js";
 import { CASTLE_NAMES } from "../src/utils/castleIcons.js";
 import { getHoldings, illustration, pictureSources } from "../src/utils/holdingStats.js";
+import { participantEdit } from "../src/utils/siegeParticipants.js";
 
 const now = Date.UTC(2026, 11, 22, 14);
 const events = {
@@ -80,4 +81,24 @@ test("each castle has HD art, with optional CDN priority and original fallback",
   const hall = illustration("Bandit Stronghold", "ch");
   assert.deepEqual(pictureSources(hall, "ch", "https://images.test"), [hall]);
   assert.deepEqual(pictureSources(null, "siege"), []);
+});
+
+test("participant editing deduplicates pasted names, flags opposing entries and only patches edited sides", () => {
+  const saved = { alliance: ["A"], enemy: ["B"] };
+  assert.equal(participantEdit(saved, { ...saved, enemy: "B, a" }).conflict, "a");
+  assert.deepEqual(participantEdit(saved, { ...saved, enemy: " B;C\n c , D " }).changes,
+    { "siegeParticipants/enemy": ["B", "C", "D"] });
+  assert.deepEqual(participantEdit(saved, { ...saved, alliance: "" }).changes,
+    { "siegeParticipants/alliance": null });
+  assert.deepEqual(participantEdit(undefined, {}).changes, {});
+});
+
+test("siege lists resolve clan aliases independently of ownership for castles and halls", () => {
+  for (const category of ["ch", "siege"]) {
+    const data = { Test: { category, owner: "NPC", siegeParticipants: { alliance: ["Arcane"], enemy: ["Red"] } } };
+    const { rows, counts } = getHoldings(data, clans, category, now);
+    assert.equal(rows[0].participants.alliance[0].clan.crest, "crest");
+    assert.equal(rows[0].participants.enemy[0].title, "Red");
+    assert.equal(counts.neutral, 1);
+  }
 });

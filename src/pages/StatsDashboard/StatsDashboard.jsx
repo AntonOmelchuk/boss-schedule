@@ -9,7 +9,9 @@ import EpicStats from "./pages/EpicStats/EpicStats";
 import HoldingStats from "./pages/HoldingStats/HoldingStats";
 
 const StatsDashboard = () => {
-  const { hash } = useLocation();
+  const { hash: routeHash } = useLocation();
+  const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
+  const hash = routeHash || (isDesktop ? "#points" : "#castles");
   const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
 
   if (hash === "#castles" || hash === "#clan-halls") {

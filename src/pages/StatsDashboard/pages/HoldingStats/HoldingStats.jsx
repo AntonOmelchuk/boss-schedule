@@ -12,11 +12,17 @@ import { db } from "../../../../services/firebase";
 import { validCrest } from "../../../../utils/allianceDirectory";
 import { getHoldings, pictureSources, sides } from "../../../../utils/holdingStats";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
+import Participants from "./Participants";
 
 const colors = {
   alliance: "text-emerald-300",
   neutral: "text-slate-300",
   enemy: "text-rose-400",
+};
+const cardStyles = {
+  alliance: "border-emerald-500/25 shadow-[0_5px_22px_-6px_rgba(16,185,129,0.24)]",
+  enemy: "border-rose-500/25 shadow-[0_5px_22px_-6px_rgba(244,63,94,0.24)]",
+  neutral: "border-slate-800",
 };
 const segments = {
   alliance: "from-emerald-600 to-emerald-300",
@@ -101,7 +107,7 @@ function HoldingCard({ row, labels, formatter, Icon }) {
   const allyCrest = validCrest(clan?.allyCrest) ? clan?.allyCrest : null;
   const crest = validCrest(clan?.crest) ? clan?.crest : null;
   return (
-    <article className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/75">
+    <article className={`rounded-2xl overflow-hidden border bg-slate-900/75 ${cardStyles[side]}`}>
       <div className="group relative aspect-[1.65] overflow-hidden">
         <Picture key={src} Icon={Icon}
           sources={pictureSources(src, row.category, import.meta.env.VITE_CASTLE_ART_ORIGIN)} />
@@ -122,6 +128,9 @@ function HoldingCard({ row, labels, formatter, Icon }) {
           <Crown size={16} className="shrink-0 text-amber-400" /> {labels.leader}
           <strong className="ml-auto text-slate-100 wrap-anywhere">{clan?.leader || "—"}</strong>
         </div>
+        {(row.participants.alliance.length > 0 || row.participants.enemy.length > 0) && (
+          <Participants name={name} lists={row.participants} labels={labels} />
+        )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 pt-3 border-t border-slate-800">
           <CalendarDays size={16} className="text-sky-400" /> {labels.siege}
           <span className="ml-auto text-slate-100 font-medium">

@@ -146,6 +146,7 @@ export const NAV_CONFIG = [
   // --- Dropdown: STATISTICS ---
   {
     id: NAV_ITEMS.STATISTICS,
+    mobilePath: "/statistics#castles",
     path: "/statistics#points",
     titleKey: "navStatistics",
     icon: Activity,
@@ -185,6 +186,24 @@ export const NAV_CONFIG = [
     ],
   },
   {
+    id: NAV_ITEMS.STATISTICS_CASTLES,
+    path: "/statistics#castles",
+    titleKey: "navCastles",
+    icon: Castle,
+    mobileActiveClass: "text-sky-400",
+    showOnlyInStatsMobile: true,
+    indicatorGradient: "from-sky-500 via-sky-300 to-sky-500",
+  },
+  {
+    id: NAV_ITEMS.STATISTICS_CLAN_HALLS,
+    path: "/statistics#clan-halls",
+    titleKey: "navClanHalls",
+    icon: Landmark,
+    mobileActiveClass: "text-amber-400",
+    showOnlyInStatsMobile: true,
+    indicatorGradient: "from-amber-500 via-amber-300 to-amber-500",
+  },
+  {
     id: NAV_ITEMS.STATISTICS_POINTS,
     path: "/statistics#points",
     titleKey: "navDkpPoints",
@@ -205,24 +224,6 @@ export const NAV_CONFIG = [
 
     indicatorGradient: "from-emerald-500 via-teal-400 to-green-300",
     indicatorShadow: "shadow-[0_-2px_10px_rgba(16,185,129,0.7)]",
-  },
-  {
-    id: NAV_ITEMS.STATISTICS_CASTLES,
-    path: "/statistics#castles",
-    titleKey: "navCastles",
-    icon: Castle,
-    mobileActiveClass: "text-sky-400",
-    showOnlyInStatsMobile: true,
-    indicatorGradient: "from-sky-500 via-sky-300 to-sky-500",
-  },
-  {
-    id: NAV_ITEMS.STATISTICS_CLAN_HALLS,
-    path: "/statistics#clan-halls",
-    titleKey: "navClanHalls",
-    icon: Landmark,
-    mobileActiveClass: "text-amber-400",
-    showOnlyInStatsMobile: true,
-    indicatorGradient: "from-amber-500 via-amber-300 to-amber-500",
   },
   {
     id: NAV_ITEMS.IRON_GATES,

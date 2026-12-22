@@ -210,3 +210,14 @@ Castle illustrations use the
 Use the pencil to enter the leader and HTTPS links for the alliance crest (left) and clan crest
 (right). Use **Add clan** to register a future opponent. New enemy profiles carry `enemy: true`
 under `clans` and stay out of the alliance directory. The editor never changes siege ownership.
+
+### Siege participants
+
+Mobile Statistics opens Castles first, followed by Clan Halls, DKP and Epic Stats.
+On desktop, Statistics still opens DKP. Direct links to each tab work on both layouts.
+
+In **Admin → Holdings**, select a castle or clan hall and paste participating clans
+on each side, separated by commas or line breaks. Save to publish or clear a list.
+Entries under `regroups/events/{key}/siegeParticipants/{alliance,enemy}` remain public
+until changed. Review them before each siege. The participant button appears when either
+side has entries. These lists do not change territory control or the siege schedule.

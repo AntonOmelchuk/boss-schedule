@@ -38,7 +38,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
     if (isStatsRoute) {
       return (
         currentFullLocation === item.path ||
-        (item.path.endsWith("#points") && !hash)
+        (item.id === NAV_ITEMS.STATISTICS_CASTLES && !hash)
       );
     }
 
@@ -89,7 +89,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
 
       {visibleNavItems.map(
         (
-          { id, path, titleKey, icon: IconComponent, title, mobileActiveClass },
+          { id, path, mobilePath, titleKey, icon: IconComponent, title, mobileActiveClass },
           index,
         ) => {
           const isActive = index === activeIndex;
@@ -103,7 +103,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
               ref={(el) => (tabRefs.current[index] = el)}
               onClick={() => {
                 if (highlighted) onDismiss();
-                navigate(path);
+                navigate(mobilePath || path);
               }}
               className={`flex-1 flex flex-col items-center justify-center min-h-11 pt-1 cursor-pointer
                 transition-transform duration-200 active:scale-110
