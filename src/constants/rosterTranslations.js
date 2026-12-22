@@ -1,4 +1,6 @@
 export const rosterEn = {
+  enemies: "Enemy clans",
+  enemyInfo: "Enemy owners appear here automatically. Editing crests or leaders does not change ownership.",
   current: "Alliance roster", saved: "Firebase directory", seasonal: "Seasonal", missing: "No roster link",
   unavailable: "Alliance sheet unavailable. Showing saved entries only.",
   cpInfo: "Add CPs here without editing Google Sheets. A matching sheet row takes priority. Roster links are optional.",
@@ -22,6 +24,8 @@ export const rosterEn = {
   noClan: "No clans found.", addClan: "Add clan",
 };
 export const rosterUa = {
+  enemies: "Ворожі клани",
+  enemyInfo: "Ворожі власники з’являються тут автоматично. Зміна гербів або лідера не змінює власника чи сторону.",
   current: "Склад альянсу", saved: "Довідник Firebase", seasonal: "Сезонна", missing: "Без посилання",
   unavailable: "Таблиця альянсу недоступна. Показано лише збережені записи.",
   cpInfo: "КП можна додати без посилання. Для однакових назв пріоритет мають дані Google Sheets.",

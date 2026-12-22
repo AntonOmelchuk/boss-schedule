@@ -1,27 +1,20 @@
-import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import TitleWithWatermark from "../../components/TitleWithWatermark/TitleWithWatermark";
 import Watermark from "../../components/Watermark/Watermark";
-import { BREAKPOINTS, DASHBOARD_TABS } from "../../constants/general";
+import { BREAKPOINTS } from "../../constants/general";
 import useMediaQuery from "../../hooks/useMediaQuery";
-// import Tabs from "./components/Tabs"; -> Unused, remove in future
 import AllianceStats from "./pages/AllianceStats/AllianceStats";
 import EpicStats from "./pages/EpicStats/EpicStats";
+import HoldingStats from "./pages/HoldingStats/HoldingStats";
 
 const StatsDashboard = () => {
   const { hash } = useLocation();
-  const [activeTab, setActiveTab] = useState(DASHBOARD_TABS.ATTENDANCE);
   const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
 
-  // Synchronize state with URL hash (#points or #epic)
-  useEffect(() => {
-    if (hash === "#epic") {
-      setActiveTab(DASHBOARD_TABS.EPICS);
-    } else if (hash === "#points" || !hash) {
-      setActiveTab(DASHBOARD_TABS.ATTENDANCE);
-    }
-  }, [hash]);
+  if (hash === "#castles" || hash === "#clan-halls") {
+    return <HoldingStats key={hash} category={hash === "#castles" ? "siege" : "ch"} />;
+  }
 
   return (
     <div className="min-h-screen text-slate-100 md:p-6 flex flex-col gap-6">
@@ -37,8 +30,7 @@ const StatsDashboard = () => {
 
       {/* Dynamic Content */}
       <main className="w-full">
-        {activeTab === DASHBOARD_TABS.ATTENDANCE && <AllianceStats />}
-        {activeTab === DASHBOARD_TABS.EPICS && <EpicStats />}
+        {hash === "#epic" ? <EpicStats /> : <AllianceStats />}
       </main>
     </div>
   );

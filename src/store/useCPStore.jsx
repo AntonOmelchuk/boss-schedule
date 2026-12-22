@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { BASE_URL } from "../constants/general";
 import { fetchAllianceParties } from "../services/allianceRoster";
 import { db } from "../services/firebase";
+import { allianceProfiles } from "../utils/allianceDirectory";
 
 const useCPStore = create((set) => ({
   cpList: [],
@@ -48,7 +49,7 @@ const useCPStore = create((set) => ({
     const cpMetaRef = ref(db, "cp_meta");
 
     const unsubClans = onValue(clansRef, (snap) => {
-      set({ clansMap: snap.val() || {} });
+      set({ clansMap: allianceProfiles(snap.val() || {}) });
     });
 
     const unsubCpMeta = onValue(cpMetaRef, (snap) => {

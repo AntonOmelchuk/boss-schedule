@@ -190,3 +190,23 @@ frames crop the older castle artwork’s top and bottom padding while retaining 
 Rune and clan hall artwork is square and needs no additional zoom. Schedule ownership and Out prime
 labels occupy a dedicated aligned status column.
 Local assets also avoid cross-origin image downloads when exporting a Schedule screenshot.
+
+### Territory statistics
+
+**Statistics → [Castles](https://iron-gates.vercel.app/statistics#castles)** and **[Clan Halls](https://iron-gates.vercel.app/statistics#clan-halls)** show
+live ownership from `regroups/events` and match clan names or display names against `clans`.
+Use the emblems or bar segments to filter by side. Counts always cover the full territory list.
+Weekly schedules use UTC and dates display in the viewer's time zone. Undated holdings stay visible.
+Castle cards lazy-load 1586 × 992 WebP files from Cloudflare R2 under `holdings/hd-v1/` by default.
+To override the public origin, set `VITE_CASTLE_ART_ORIGIN` to an HTTPS origin without a path and rebuild.
+An explicitly empty value selects local artwork only.
+Each card falls back to bundled HD, then the original illustration, then a placeholder.
+Clan halls and square schedule icons keep their existing paths.
+
+Castle illustrations use the
+[Deiceland gallery](https://deiceland.org/en/castle-x30) as visual reference.
+
+**Admin → Clan roster → Enemy clans** lists current enemy owners and previously saved opponents.
+Use the pencil to enter the leader and HTTPS links for the alliance crest (left) and clan crest
+(right). Use **Add clan** to register a future opponent. New enemy profiles carry `enemy: true`
+under `clans` and stay out of the alliance directory. The editor never changes siege ownership.

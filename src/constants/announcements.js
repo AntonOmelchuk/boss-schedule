@@ -1,50 +1,43 @@
-import { Compass, Shield } from "lucide-react";
+import { Castle, Landmark } from "lucide-react";
 
 import { LANGUAGES } from "./general";
 import { NAV_ITEMS } from "./routes";
 
 // Publish one current digest so new visitors never have to dismiss old releases.
 const currentAnnouncement = {
-  id: "clan-roster-loot-2026-12",
-  navigationItem: NAV_ITEMS.ALLIANCE,
+  id: "territory-statistics-2026-12",
+  navigationItem: NAV_ITEMS.STATISTICS,
   copy: {
     [LANGUAGES.UA]: { heading: "Що нового", close: "Закрити" },
     [LANGUAGES.EN]: { heading: "What’s new", close: "Close" },
   },
   updates: [
     {
-      path: "/alliance/clans",
-      desktopOnly: true,
-      icon: Shield,
+      path: "/statistics#castles",
+      icon: Castle,
       [LANGUAGES.UA]: {
-        title: "Склад кланів",
-        description: "Активні КП згруповано за кланами за даними таблиці альянсу. У картці клану видно лідера, "
-          + "замки та клан-холи, якщо ці дані вказані.",
-        mobileDescription: "У версії для ПК видно активні КП кожного клану, його лідера, замки та клан-холи.",
+        title: "Замки",
+        description: "У статистиці видно, скільки замків контролює кожна сторона. "
+          + "Натисніть на сегмент шкали, щоб побачити лише її замки.",
       },
       [LANGUAGES.EN]: {
-        title: "Clan roster",
-        description: "Active CPs are grouped by clan using the alliance spreadsheet. Each clan card shows "
-          + "its leader, castles and clan halls when available.",
-        mobileDescription: "On desktop, each clan card now lists active CPs, the leader, castles and clan halls.",
+        title: "Castles",
+        description: "See how many castles each side controls. Select a section of the bar "
+          + "to show only the castles held by that side.",
       },
     },
     {
-      path: "/alliance/loot",
-      icon: Compass,
+      path: "/statistics#clan-halls",
+      icon: Landmark,
       [LANGUAGES.UA]: {
-        title: "Рандомайзер луту",
-        description: "Якщо КП немає у списку, введіть її назву вручну. Це доступно й гостям. "
-          + "КП бере участь лише в поточному розіграші.",
-        mobileDescription: "Перед перемішуванням можна додати КП вручну навіть без входу. "
-          + "Вона залишиться лише в поточному списку.",
+        title: "Клан-холи",
+        description: "На картках клан-холів і замків вказано клан-власник, його лідера й дату "
+          + "наступної облоги. Час показано у вашому часовому поясі.",
       },
       [LANGUAGES.EN]: {
-        title: "Loot Randomizer",
-        description: "If a CP is missing from the list, enter its name manually. Guests can do this too. "
-          + "The CP takes part in this draw only.",
-        mobileDescription: "Anyone, including guests, can add a missing CP before shuffling. "
-          + "The CP stays in the current list only.",
+        title: "Clan Halls",
+        description: "Each clan hall and castle card shows the owning clan, its leader and the next "
+          + "siege in your local time.",
       },
     },
   ],
