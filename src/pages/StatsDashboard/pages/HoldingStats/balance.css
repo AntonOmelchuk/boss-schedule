@@ -8,3 +8,7 @@
     to { opacity: 0.75; }
   }
 }
+
+html:has(.siege-participants[open]) {
+  overflow: hidden;
+}

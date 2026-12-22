@@ -1,6 +1,7 @@
 import { eventLabel, nameKey } from "./allianceDirectory.js";
 import { isClanHall } from "./clanHall.js";
 import { holdingArtwork } from "./holdingIcons.js";
+import { participantLists, participantSides } from "./siegeParticipants.js";
 
 export const sides = ["alliance", "neutral", "enemy"];
 
@@ -52,7 +53,12 @@ export function getHoldings(events, clans, category, now) {
     const clan = npc ? null : profiles.get(nameKey(owner));
     const side = !npc && sides.includes(event.relation) ? event.relation : "neutral";
     counts[side]++;
-    rows.push({ key, category, name, owner, side, clan, ts: nextSiege(event, now), src: illustration(name, category) });
+    const participants = participantLists(event.siegeParticipants);
+    for (const group of participantSides) {
+      participants[group] = participants[group].map((title) => ({ title, clan: profiles.get(nameKey(title)) }));
+    }
+    rows.push({ key, category, name, owner, side, clan, participants,
+      ts: nextSiege(event, now), src: illustration(name, category) });
   }
   rows.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || a.name.localeCompare(b.name));
   return { rows, counts };

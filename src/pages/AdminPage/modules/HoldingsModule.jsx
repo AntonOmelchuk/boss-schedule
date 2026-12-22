@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import Button from "../../../components/UI/Button";
+import { holdingLabels } from "../../../constants/holdingStats";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import { eventGroups } from "../../../utils/allianceDirectory";
 import { hallLocation, holdingChanges, isClanHall, MAX_LOCATION_LENGTH } from "../../../utils/clanHall";
+import { participantEdit, participantLists, participantSides } from "../../../utils/siegeParticipants";
 import EventSelect from "../components/EventSelect";
 
 const RELATIONS = {
@@ -16,7 +18,8 @@ const RELATIONS = {
 };
 
 const HoldingsModule = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const labels = holdingLabels[language] || holdingLabels.en;
   const { holdings: tHoldings = {} } = t.admin || {};
 
   const [eventsDb, setEventsDb] = useState({});
@@ -25,6 +28,7 @@ const HoldingsModule = () => {
   const [relationInput, setRelationInput] = useState(RELATIONS.NEUTRAL);
   const [locationInput, setLocationInput] = useState("");
   const [skipInput, setSkipInput] = useState(false);
+  const [draft, setDraft] = useState({});
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -56,16 +60,21 @@ const HoldingsModule = () => {
   const skip = currentObj.skip === true;
   useEffect(() => setSkipInput(skip), [selectedKey, skip]);
 
+  const saved = participantLists(currentObj.siegeParticipants);
+  const edit = participantEdit(saved, { ...saved, ...draft });
   const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
   if (isClanHall(currentObj) && skipInput !== skip) changes.skip = skipInput;
 
+  Object.assign(changes, edit.changes);
+
   const handleSave = async () => {
-    if (!selectedKey) return;
+    if (!selectedKey || edit.conflict || isSaving) return;
 
     setIsSaving(true);
     try {
       await update(ref(db, `regroups/events/${selectedKey}`), changes);
 
+      setDraft({});
       toast.success(tHoldings.saveSuccess);
     } catch (err) {
       console.error("Error updating holding owner:", err);
@@ -85,7 +94,12 @@ const HoldingsModule = () => {
       </div>
 
       <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex flex-col gap-5">
-        <EventSelect events={eventsDb} selected={selectedKey} onSelect={setSelectedKey} holdings />
+        <fieldset disabled={isSaving}>
+          <EventSelect events={eventsDb} selected={selectedKey} holdings onSelect={(key) => {
+            setDraft({});
+            setSelectedKey(key);
+          }} />
+        </fieldset>
 
         {/* Поточний стан у базі */}
         <div
@@ -167,9 +181,35 @@ const HoldingsModule = () => {
           </label>
         )}
 
+        <fieldset disabled={isSaving || !selectedKey} className="min-w-0 border-t border-slate-800 pt-3">
+          <legend className="pr-3 font-bold text-white">{labels.participants}</legend>
+          <p className="mb-3 text-sm text-slate-400">{labels.instructions}</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {participantSides.map((side) => (
+              <div className="min-w-0" key={side}>
+                <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+                  <label htmlFor={side} className={side === "alliance" ? "text-emerald-300" : "text-rose-300"}>
+                    {labels[side]} · {edit.lists[side].length}
+                  </label>
+                  <button type="button" disabled={!edit.lists[side].length}
+                    className="cursor-pointer text-xs text-slate-400 hover:text-white disabled:invisible"
+                    onClick={() => setDraft({ ...draft, [side]: "" })}>{labels.clear}</button>
+                </div>
+                <textarea id={side} rows={5} maxLength={8000} value={draft[side] ?? saved[side].join("\n")}
+                  onChange={(event) => setDraft({ ...draft, [side]: event.target.value })}
+                  className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 p-3 text-base
+                    text-white outline-none focus:border-sky-400 md:text-sm" />
+              </div>
+            ))}
+          </div>
+          {edit.conflict && (
+            <p role="alert" className="text-rose-300 wrap-anywhere">{labels.conflict} · {edit.conflict}</p>
+          )}
+        </fieldset>
+
         <Button
           onClick={handleSave}
-          disabled={isSaving || !selectedKey || !Object.keys(changes).length}
+          disabled={isSaving || !selectedKey || Boolean(edit.conflict) || !Object.keys(changes).length}
           className="mt-2 bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20
             hover:text-amber-300 hover:border-amber-500/50 justify-center py-3"
         >
