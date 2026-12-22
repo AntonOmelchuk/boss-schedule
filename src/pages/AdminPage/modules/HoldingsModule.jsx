@@ -24,6 +24,7 @@ const HoldingsModule = () => {
   const [ownerInput, setOwnerInput] = useState("");
   const [relationInput, setRelationInput] = useState(RELATIONS.NEUTRAL);
   const [locationInput, setLocationInput] = useState("");
+  const [skipInput, setSkipInput] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -52,7 +53,11 @@ const HoldingsModule = () => {
   const location = hallLocation(currentObj);
   useEffect(() => setLocationInput(location), [selectedKey, location]);
 
+  const skip = currentObj.skip === true;
+  useEffect(() => setSkipInput(skip), [selectedKey, skip]);
+
   const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
+  if (isClanHall(currentObj) && skipInput !== skip) changes.skip = skipInput;
 
   const handleSave = async () => {
     if (!selectedKey) return;
@@ -147,6 +152,18 @@ const HoldingsModule = () => {
                 text-white outline-none focus:border-amber-500 md:text-sm"
             />
             <span className="text-xs text-slate-400">{tHoldings.locationHelp}</span>
+          </label>
+        )}
+
+        {isClanHall(currentObj) && (
+          <label className="flex items-center gap-3 text-sm font-semibold text-slate-200">
+            <input
+              type="checkbox"
+              checked={skipInput}
+              onChange={(e) => setSkipInput(e.target.checked)}
+              className="h-5 w-5 accent-amber-500"
+            />
+            Skip (Discord alerts)
           </label>
         )}
 
