@@ -2,6 +2,7 @@ import { getAuth } from "firebase/auth";
 import { onValue, ref, runTransaction, serverTimestamp, update } from "firebase/database";
 
 import { BASE_URL } from "../constants/general";
+import { manualDetails, nameKey, updatedCpRecord } from "../utils/allianceDirectory";
 import { db } from "./firebase";
 
 export const CP_NAME_LIMIT = 128;
@@ -29,7 +30,9 @@ function cpLink(record) {
 
 export function subscribeToCpDirectory(onEntries, onError) {
   return onValue(ref(db, directoryPath), (snapshot) => {
-    const entries = Object.entries(snapshot.val() || {}).map(([name, record]) => ({ name, url: cpLink(record) }));
+    const entries = Object.entries(snapshot.val() || {}).map(([name, record]) => ({
+      name, url: cpLink(record), manualRoster: manualDetails(record),
+    }));
     entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
     onEntries(entries);
   }, onError);
@@ -48,19 +51,19 @@ export async function changeCpDirectoryEntry(original, draft) {
     error = "";
     const entries = Object.entries(current || {});
     const existing = entries.find(([key]) => key === original?.name);
-    if (original && (!existing || cpLink(existing[1]) !== original.url)) {
+    if (original && (!existing || cpLink(existing[1]) !== original.url ||
+      JSON.stringify(manualDetails(existing[1])) !== JSON.stringify(original.manualRoster))) {
       error = "stale";
       return;
     }
-    if (draft && entries.some(([key]) => key !== original?.name && key.toLowerCase() === name.toLowerCase())) {
+    if (draft && entries.some(([key]) => key !== original?.name && nameKey(key) === nameKey(name))) {
       error = "duplicate";
       return;
     }
     const next = entries.filter(([key]) => key !== original?.name);
     if (draft) {
       const record = existing?.[1];
-      const nextRecord = record && typeof record === "object" ? { ...record, url } : url || { url };
-      next.push([name, nextRecord]);
+      next.push([name, updatedCpRecord(record, url, draft)]);
     }
     return Object.fromEntries(next);
   }, { applyLocally: false });

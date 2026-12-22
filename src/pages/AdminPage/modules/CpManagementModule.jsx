@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ROLES } from "../../../constants/roles";
@@ -13,7 +13,7 @@ import {
   subscribeToCpDirectory,
 } from "../../../services/cpDirectory";
 import useAuthStore from "../../../store/useAuthStore";
-import { rosterEntries } from "../../../utils/allianceDirectory";
+import { liveRoster, nameKey, rosterEntries } from "../../../utils/allianceDirectory";
 
 const editorRoles = [ROLES.ADMIN, ROLES.CO_ADMIN, "CO-ADMIN"];
 const inputStyle = "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100";
@@ -38,15 +38,30 @@ export default function CpManagementModule() {
 
   useEffect(() => subscribeToCpDirectory(setEntries, () => setLoadError(true)), []);
 
-  function startEditing(entry = null) {
+  const saved = showSaved;
+  const sheet = parties?.filter((party) => !party.manual) ?? [];
+  const current = rosterEntries(liveRoster(parties || [], entries || []), entries || []);
+  const inSheet = (name) => sheet.some((party) => nameKey(party.name) === nameKey(name));
+
+  function startEditing(entry = null, addToRoster = false) {
     setFeedback(null);
-    const linked = Boolean(entry?.status);
-    const original = linked ? entry.record : entry;
-    setForm({ original, linked, name: original?.name ?? entry?.name ?? "", url: entry?.url ?? "" });
+    const linked = Boolean(entry?.status && !entry.manual);
+    const original = entry?.status ? entry.record : entry;
+    const manual = addToRoster || (!saved && !linked);
+    setForm({
+      original, linked, name: original?.name ?? entry?.name ?? "", url: entry?.url ?? "",
+      manualRoster: manual ? original?.manualRoster ?? {
+        status: "active", clan: "", leader: "", party_class: "",
+      } : null,
+    });
   }
 
   async function commit(original, draft) {
     if (pending || !canEdit || loadError) return;
+    if (draft?.manualRoster && !draft.removeManual && inSheet(draft.name)) {
+      setFeedback({ error: "duplicate" });
+      return;
+    }
     setPending(true);
     setFeedback(null);
     try {
@@ -54,7 +69,11 @@ export default function CpManagementModule() {
       if (error) {
         setFeedback({ error });
       } else {
-        if (draft && !form?.linked) setShowSaved(true);
+        if (draft?.manualRoster) {
+          setShowSaved(false);
+          setQuery("");
+          setMissingOnly(false);
+        }
         setFeedback({ success: draft ? "saved" : "deleted" });
         setForm(null);
       }
@@ -70,7 +89,7 @@ export default function CpManagementModule() {
     setPending(true);
     setFeedback(null);
     try {
-      const count = await importMissingCpNames(parties.map(({ name }) => name));
+      const count = await importMissingCpNames(sheet.map(({ name }) => name));
       setFeedback({ success: count ? "imported" : "alreadyImported", count });
     } catch {
       setFeedback({ error: "saveError" });
@@ -79,8 +98,9 @@ export default function CpManagementModule() {
     }
   }
 
-  const current = parties?.length ? rosterEntries(parties, entries || []) : [];
-  const saved = showSaved || parties?.length === 0;
+  const match = form?.manualRoster && !form.original && !inSheet(form.name)
+    ? entries?.find((entry) => !entry.manualRoster && nameKey(entry.name) === nameKey(form.name))
+    : null;
   const list = saved ? entries : current;
   const filtered = list?.filter(({ name, clan, url }) =>
     (!missingOnly || !googleSheetUrl(url)) &&
@@ -110,11 +130,11 @@ export default function CpManagementModule() {
             </button>
             <button
               type="button"
-              disabled={pending || !entries || loadError}
+              disabled={pending || !entries || loadError || !parties}
               className={`${primaryStyle} inline-flex items-center gap-2`}
               onClick={() => startEditing()}
             >
-              <Plus size={16} aria-hidden="true" /> {labels.add}
+              <Plus size={16} aria-hidden="true" /> {saved ? labels.add : t.roster.addParty}
             </button>
           </div>
         )}
@@ -130,7 +150,8 @@ export default function CpManagementModule() {
           }}
         >
           <h3 className="font-semibold text-slate-100">
-            {form.original ? labels.edit : form.linked ? t.roster.addLink : labels.add}
+            {form.manualRoster && !form.original?.manualRoster ? t.roster.addParty :
+              form.original ? labels.edit : form.linked ? t.roster.addLink : labels.add}
           </h3>
           <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="space-y-1 text-left text-sm text-slate-300">
@@ -159,6 +180,41 @@ export default function CpManagementModule() {
               />
             </label>
           </fieldset>
+          {form.manualRoster && (
+            <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {["clan", "leader", "party_class"].map((field) => (
+                <label key={field} className="space-y-1 text-sm text-slate-300">
+                  <span>{t.roster[field === "leader" ? "cpLeader" : field]}</span>
+                  <input className={inputStyle} maxLength={128} value={form.manualRoster[field]}
+                    list={field === "leader" ? undefined : `cp-${field}`}
+                    onChange={(e) => setForm({ ...form, manualRoster: {
+                      ...form.manualRoster, [field]: e.target.value,
+                    } })} />
+                  {field !== "leader" && <datalist id={`cp-${field}`}>
+                    {[...new Set(current.map((row) => row[field]).filter(Boolean))].sort()
+                      .map((value) => <option key={value} value={value} />)}
+                  </datalist>}
+                </label>
+              ))}
+              <label className="space-y-1 text-sm text-slate-300">
+                <span>{t.roster.status}</span>
+                <select className={inputStyle} value={form.manualRoster.status}
+                  onChange={(e) => setForm({ ...form, manualRoster: {
+                    ...form.manualRoster, status: e.target.value,
+                  } })}>
+                  <option value="active">{t.roster.active}</option>
+                  <option value="seasonal">{t.roster.seasonal}</option>
+                </select>
+              </label>
+            </fieldset>
+          )}
+          {match && <div className="text-sm text-amber-200">
+            {t.roster.existing}
+            <button type="button" className={secondaryStyle} disabled={pending}
+              onClick={() => setForm({ ...form, original: match, name: match.name, url: match.url || form.url })}>
+              {match.name} · {t.roster.addParty}
+            </button>
+          </div>}
           {form.original && form.name.trim() !== form.original.name && (
             <p className="text-sm text-amber-200">{labels.renameNotice}</p>
           )}
@@ -166,7 +222,7 @@ export default function CpManagementModule() {
             <button type="button" className={secondaryStyle} disabled={pending} onClick={() => setForm(null)}>
               {labels.cancel}
             </button>
-            <button type="submit" className={primaryStyle} disabled={pending}>{labels.save}</button>
+            <button type="submit" className={primaryStyle} disabled={pending || Boolean(match)}>{labels.save}</button>
           </div>
         </form>
       )}
@@ -184,10 +240,16 @@ export default function CpManagementModule() {
       {entries && !parties && <p role="status">{labels.loading}</p>}
       {list && (entries || loadError) && parties && (
         <div className="flex flex-wrap items-center gap-3">
-          {parties.length > 0 && entries && [false, true].map((directory) => (
+          {entries && [false, true].map((directory) => (
             <button type="button" key={String(directory)} aria-pressed={directory === saved}
               className={directory === saved ? primaryStyle : secondaryStyle}
-              onClick={() => { setShowSaved(directory); setQuery(""); setMissingOnly(false); }}>
+              disabled={pending} onClick={() => {
+                setForm(null);
+                setFeedback(null);
+                setShowSaved(directory);
+                setQuery("");
+                setMissingOnly(false);
+              }}>
               {directory ? t.roster.saved : t.roster.current} · {directory ? entries.length : current.length}
             </button>
           ))}
@@ -214,12 +276,14 @@ export default function CpManagementModule() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((entry) => {
             const url = googleSheetUrl(entry.url);
+            const needsLink = entry.status && !entry.manual && !url;
             return (
               <li key={entry.name} className="flex items-center gap-2 rounded-xl border border-slate-800
                 bg-slate-950/60 px-3 py-2.5 hover:border-slate-600">
                 <div className="flex-1 min-w-0 text-sm">
                   <strong className="block wrap-anywhere text-slate-100">{entry.name}</strong>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                    {(entry.manual || entry.manualRoster) && <span className="text-amber-300">{t.roster.manual}</span>}
                     {entry.clan && <span>{entry.clan}</span>}
                     {entry.status === "seasonal" && <span>{t.roster.seasonal}</span>}
                     {url ? (
@@ -235,15 +299,34 @@ export default function CpManagementModule() {
                     <>
                       <button
                         type="button"
-                        aria-label={`${entry.status && !url ? t.roster.addLink : labels.edit}: ${entry.name}`}
-                        title={entry.status && !url ? t.roster.addLink : labels.edit}
+                        aria-label={`${needsLink ? t.roster.addLink : labels.edit}: ${entry.name}`}
+                        title={needsLink ? t.roster.addLink : labels.edit}
                         className={secondaryStyle}
                         disabled={pending}
                         onClick={() => startEditing(entry)}
                       >
-                        {entry.status && !url ? <Plus size={17} aria-hidden /> : <Pencil size={16} aria-hidden />}
+                        {needsLink ? <Plus size={17} aria-hidden /> : <Pencil size={16} aria-hidden />}
                       </button>
-                      {saved && <button
+                      {saved && !entry.manualRoster && !inSheet(entry.name) && (
+                        <button type="button" disabled={pending} className={secondaryStyle}
+                          title={t.roster.addParty} aria-label={`${t.roster.addParty}: ${entry.name}`}
+                          onClick={() => startEditing(entry, true)}>
+                          <Plus size={17} aria-hidden />
+                        </button>
+                      )}
+                      {(entry.manual || entry.manualRoster) && (
+                        <button type="button" disabled={pending} className={secondaryStyle}
+                          title={t.roster.removeParty} aria-label={`${t.roster.removeParty}: ${entry.name}`}
+                          onClick={() => {
+                            const record = entry.record || entry;
+                            if (window.confirm(t.roster.removeConfirm.replace("{name}", () => entry.name))) {
+                              commit(record, { ...record, removeManual: true });
+                            }
+                          }}>
+                          <Minus size={16} aria-hidden />
+                        </button>
+                      )}
+                      {saved && !entry.manualRoster && <button
                         type="button"
                         aria-label={`${labels.delete}: ${entry.name}`}
                         className={`${actionStyle} text-rose-300 hover:bg-rose-950/70`}
