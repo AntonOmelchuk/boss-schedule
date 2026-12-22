@@ -1,0 +1,49 @@
+import { eventLabel, nameKey } from "./allianceDirectory.js";
+import { isClanHall } from "./clanHall.js";
+import { holdingArtwork } from "./holdingIcons.js";
+
+export const sides = ["alliance", "neutral", "enemy"];
+
+export function illustration(name, category) {
+  const icon = holdingArtwork(name.replace(/château$/i, "chateau"), category);
+  return icon ? icon.src.replace(/^\/(castles|clan-halls)\//, "/holdings/") : null;
+}
+
+function nextSiege(event, now) {
+  if (event.category === "ch" && /^[0-6]$/.test(event.day) && /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(event.time)) {
+    const [hours, minutes] = event.time.split(":").map(Number);
+    const date = new Date(now);
+    date.setUTCDate(date.getUTCDate() + Number(event.day) - date.getUTCDay());
+    date.setUTCHours(hours, minutes, 0, 0);
+    if (date.getTime() <= now) date.setUTCDate(date.getUTCDate() + 7);
+    return date.getTime();
+  }
+  const ts = Number(event.respawnTimestamp) * 1000;
+  return ts > now && Number.isFinite(new Date(ts).getTime()) ? ts : null;
+}
+
+export function getHoldings(events, clans, category, now) {
+  const profiles = new Map();
+  for (const [id, clan] of Object.entries(clans)) {
+    for (const alias of [clan?.name || id, clan?.displayName]) {
+      if (alias) profiles.set(nameKey(alias), clan);
+    }
+  }
+  const counts = { alliance: 0, neutral: 0, enemy: 0 };
+  const rows = [];
+  for (const [key, raw] of Object.entries(events)) {
+    if (!raw) continue;
+    const kind = isClanHall(raw) ? "ch" : raw.category || raw.type;
+    if (kind !== category) continue;
+    const event = { ...raw, category };
+    const name = eventLabel(key, event).trim();
+    const owner = event.owner?.trim() || "NPC";
+    const npc = nameKey(owner) === "npc";
+    const clan = npc ? null : profiles.get(nameKey(owner));
+    const side = !npc && sides.includes(event.relation) ? event.relation : "neutral";
+    counts[side]++;
+    rows.push({ key, name, owner, side, clan, ts: nextSiege(event, now), src: illustration(name, category) });
+  }
+  rows.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || a.name.localeCompare(b.name));
+  return { rows, counts };
+}

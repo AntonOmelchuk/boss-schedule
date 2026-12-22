@@ -190,3 +190,12 @@ frames crop the older castle artwork’s top and bottom padding while retaining 
 Rune and clan hall artwork is square and needs no additional zoom. Schedule ownership and Out prime
 labels occupy a dedicated aligned status column.
 Local assets also avoid cross-origin image downloads when exporting a Schedule screenshot.
+
+### Territory statistics
+
+**Statistics → [Castles](https://iron-gates.vercel.app/statistics#castles)** and **[Clan Halls](https://iron-gates.vercel.app/statistics#clan-halls)** show
+live ownership from `regroups/events` and match clan names or display names against `clans`.
+Use the emblems or bar segments to filter by side. Counts always cover the full territory list.
+Weekly schedules use UTC and dates display in the viewer's time zone. Undated holdings stay visible.
+Artwork ships as WebP in `public/holdings`. Castle illustrations use the
+[Deiceland gallery](https://deiceland.org/en/castle-x30) as visual reference.
