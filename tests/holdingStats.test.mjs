@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 
+import { allianceProfiles, clanChanges, enemyDirectory } from "../src/utils/allianceDirectory.js";
 import { getHoldings, illustration } from "../src/utils/holdingStats.js";
 
 const now = Date.UTC(2026, 11, 22, 14);
@@ -43,4 +44,25 @@ test("all known holding images exist, with aliases and a safe fallback", () => {
   }
   assert.equal(illustration("New Hall", "ch"), null);
   assert.equal(illustration("Castle Aden", "siege"), "/holdings/aden.webp");
+});
+
+test("enemy profiles combine both crests across holdings and never assign ownership", () => {
+  const holdings = { ...events, second: { type: "ch", owner: " RED ", relation: "enemy" } };
+  const enemies = enemyDirectory(holdings, clans);
+  assert.deepEqual(enemies, [{ name: "Red" }]);
+  const draft = { name: "Red", displayName: "", leader: "A", crest: "https://test/clan", allyCrest: "https://test/ally" };
+  const { updates, changes } = clanChanges(enemies[0], draft, [], holdings, true);
+  assert.deepEqual(updates, {
+    "clans/Red/name": "Red", "clans/Red/leader": "A", "clans/Red/enemy": true,
+    "clans/Red/crest": draft.crest, "clans/Red/allyCrest": draft.allyCrest,
+  });
+  assert.deepEqual(changes, []);
+  const saved = { ...clans, Red: { ...draft, enemy: true } };
+  assert.deepEqual(allianceProfiles(saved), clans);
+  assert.equal(enemyDirectory({}, saved)[0].id, "Red");
+  for (const category of ["ch", "siege"]) {
+    const row = getHoldings(holdings, saved, category, now).rows.find((item) => item.side === "enemy");
+    assert.equal(row.clan.allyCrest, draft.allyCrest);
+    assert.equal(row.clan.crest, draft.crest);
+  }
 });

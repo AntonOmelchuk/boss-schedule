@@ -199,3 +199,8 @@ Use the emblems or bar segments to filter by side. Counts always cover the full 
 Weekly schedules use UTC and dates display in the viewer's time zone. Undated holdings stay visible.
 Artwork ships as WebP in `public/holdings`. Castle illustrations use the
 [Deiceland gallery](https://deiceland.org/en/castle-x30) as visual reference.
+
+**Admin → Clan roster → Enemy clans** lists current enemy owners and previously saved opponents.
+Use the pencil to enter the leader and HTTPS links for the alliance crest (left) and clan crest
+(right). Use **Add clan** to register a future opponent. New enemy profiles carry `enemy: true`
+under `clans` and stay out of the alliance directory. The editor never changes siege ownership.

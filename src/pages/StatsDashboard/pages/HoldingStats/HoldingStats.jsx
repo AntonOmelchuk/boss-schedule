@@ -1,3 +1,5 @@
+import "./balance.css";
+
 import { onValue, ref } from "firebase/database";
 import { CalendarDays, Castle, Crown, Landmark, Shield } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -9,6 +11,7 @@ import useTranslation from "../../../../hooks/useTranslation";
 import { db } from "../../../../services/firebase";
 import { validCrest } from "../../../../utils/allianceDirectory";
 import { getHoldings, sides } from "../../../../utils/holdingStats";
+import ClanCrest from "../../../CpManagement/components/ClanCrest";
 
 const colors = {
   alliance: "text-emerald-300",
@@ -33,27 +36,27 @@ function Balance({ labels, counts, filter, onFilter, total }) {
 
   function emblem(side, src) {
     return (
-      <button {...button(side)}
+      <button {...button(side)} aria-label={`${labels[side]} · ${counts[side]}`}
         className={`group flex flex-col items-center gap-1 cursor-pointer disabled:cursor-default ${colors[side]}`}>
         <img src={src} alt="" className="size-14 sm:size-22 lg:size-26 rounded-full ring-1 ring-current
           shadow-[0_0_22px_-9px_currentColor] motion-safe:transition-transform
           group-enabled:group-hover:scale-105 group-aria-pressed:ring-4" />
         <strong className="mt-1 text-2xl sm:text-3xl font-black tabular-nums leading-none">{counts[side]}</strong>
-        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wide">{labels[side]}</span>
       </button>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl items-center gap-3 sm:gap-7 px-1 py-4 sm:py-6"
+    <div className="mx-auto flex max-w-5xl items-start gap-3 sm:gap-7 px-1 py-4 sm:py-6"
       role="group" aria-label={labels.filter}>
       {emblem("alliance", logo)}
-      <div className="flex-1 text-center">
-        <button {...button("neutral")} className="text-xs sm:text-sm text-slate-300 font-semibold
-          aria-pressed:underline underline-offset-4 enabled:cursor-pointer enabled:hover:text-white py-2">
+      <div className="grid flex-1 h-14 sm:h-22 lg:h-26 grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] text-center">
+        <button {...button("neutral")}
+          className="self-end text-xs sm:text-sm xl:text-[1.3125rem] text-slate-300 font-semibold
+          aria-pressed:underline underline-offset-4 enabled:cursor-pointer enabled:hover:text-white pb-1 sm:pb-3">
           {labels.neutral} · {counts.neutral}
         </button>
-        <div className="relative flex overflow-hidden h-3 sm:h-4 rounded-full ring-4 ring-slate-800/70 my-2">
+        <div className="relative flex overflow-hidden h-3 sm:h-4 rounded-full ring-4 ring-slate-800/70">
           {sides.map((side) => counts[side] > 0 && (
             <button key={side} {...button(side)} aria-label={`${labels[side]} · ${counts[side]}`}
               style={{ width: `${100 * counts[side] / total}%` }}
@@ -61,11 +64,12 @@ function Balance({ labels, counts, filter, onFilter, total }) {
                 motion-safe:transition-[width,opacity] focus-visible:ring-inset focus-visible:ring-2
                 ${filter && filter !== side ? "opacity-40" : ""}`} />
           ))}
-          <span className="pointer-events-none absolute inset-0 motion-safe:animate-pulse
-            bg-linear-to-b from-white/35 via-transparent to-black/20" />
+          <span className="pointer-events-none absolute inset-0 territory-pulse
+            bg-linear-to-b from-white/60 via-transparent to-black/20" />
         </div>
         <button type="button" onClick={() => onFilter(null)} disabled={!filter}
-          className="py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-300
+          className="self-start pt-1 sm:pt-3 text-[11px] sm:text-xs xl:text-lg font-bold uppercase tracking-wider
+            text-sky-300
             enabled:cursor-pointer disabled:text-slate-400">
           {filter ? labels.all : labels.total} · {total}
         </button>
@@ -75,27 +79,28 @@ function Balance({ labels, counts, filter, onFilter, total }) {
   );
 }
 
-function Picture({ src, Icon, crest = false }) {
+function Picture({ src, Icon }) {
   const [state, setState] = useState(src ? "loading" : "failed");
   return (
-    <div className={crest ? "size-7 shrink-0 grid place-items-center" :
-      "absolute inset-0 grid place-items-center bg-linear-to-br from-slate-800 to-slate-950"}>
-      {state !== "ready" && <Icon size={crest ? 21 : 56}
+    <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-slate-800 to-slate-950">
+      {state !== "ready" && <Icon size={56}
         className={state === "loading" ? "text-slate-400 motion-safe:animate-pulse" : "text-slate-500"} />}
       {state !== "failed" && <img src={src} alt="" decoding="async" loading="lazy" referrerPolicy="no-referrer"
         onLoad={() => setState("ready")} onError={() => setState("failed")}
-        className={`${crest ? "size-7 object-contain" : "absolute inset-0 size-full object-cover"}
-          motion-safe:transition-opacity ${state === "ready" ? "opacity-100" : "opacity-0"}`} />}
+        className={`absolute inset-0 size-full object-cover motion-safe:group-hover:scale-105
+          motion-safe:transition-[opacity,scale] duration-500 ease-out
+          ${state === "ready" ? "opacity-100" : "opacity-0"}`} />}
     </div>
   );
 }
 
 function HoldingCard({ row, labels, formatter, Icon }) {
   const { name, src, clan, owner, side, ts } = row;
+  const allyCrest = validCrest(clan?.allyCrest) ? clan?.allyCrest : null;
   const crest = validCrest(clan?.crest) ? clan?.crest : null;
   return (
     <article className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/75">
-      <div className="relative aspect-[1.65] overflow-hidden">
+      <div className="group relative aspect-[1.65] overflow-hidden">
         <Picture src={src} Icon={Icon} key={src} />
         <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-transparent to-transparent" />
         <div className={`absolute top-3 left-3 px-2 py-1 rounded-md bg-slate-950/90 text-xs font-bold ${colors[side]}`}>
@@ -107,7 +112,7 @@ function HoldingCard({ row, labels, formatter, Icon }) {
       </div>
       <div className="space-y-2 px-4 py-3">
         <div className={`flex items-center gap-2 font-bold wrap-anywhere ${colors[side]}`}>
-          <Picture src={crest} Icon={Shield} crest key={crest} />
+          <ClanCrest allyCrest={allyCrest} crest={crest} large fallback={<Shield size={22} />} />
           {owner}
         </div>
         <div className="flex items-center gap-2 text-sm text-slate-400">
@@ -151,9 +156,9 @@ export default function HoldingStats({ category }) {
   const formatter = new Intl.DateTimeFormat(language === "ua" ? "uk-UA" : "en-GB", {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   });
-  const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-6";
+  const grid = "mx-auto max-w-[2340px] grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-6";
   return (
-    <section className="mx-auto max-w-[1560px] py-4 text-left">
+    <section className="w-full py-4 text-left">
       <PageBadgeTitle badgeText={labels.badge} title={castles ? t.navCastles : t.navClanHalls}
         subTitle={labels.time} bgColor={castles ? "bg-blue-600" : "bg-teal-700"} />
       {(events === false || clans === false) && (

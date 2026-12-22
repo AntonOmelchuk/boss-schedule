@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .territory-pulse {
+    animation: territory-glow 3.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes territory-glow {
+    from { opacity: 0.12; }
+    to { opacity: 0.75; }
+  }
+}
