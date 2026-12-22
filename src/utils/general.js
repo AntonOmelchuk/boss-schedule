@@ -94,7 +94,6 @@ export const getDiplomacyConfig = (rel) => {
       gradientStyle:
         "conic-gradient(from 90deg at 50% 50%, #0f172a 0%, #ef4444 50%, #7f1d1d 75%, #0f172a 100%)",
       titleClass: "text-slate-100 drop-shadow-[0_2px_8px_rgba(239,68,68,0.35)]",
-      badgeIcon: "💀",
       badgeClass: "bg-red-500/10 text-red-400 border-red-500/20",
       iconBorder: "border-red-500/30 text-red-400 bg-red-950/20",
       glowClass:
@@ -108,7 +107,6 @@ export const getDiplomacyConfig = (rel) => {
         "conic-gradient(from 90deg at 50% 50%, #0f172a 0%, #10b981 50%, #064e3b 75%, #0f172a 100%)",
       titleClass:
         "text-slate-100 drop-shadow-[0_2px_8px_rgba(16,185,129,0.35)]",
-      badgeIcon: "🛡️",
       badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
       iconBorder: "border-emerald-500/30 text-emerald-400 bg-emerald-950/20",
       glowClass:
