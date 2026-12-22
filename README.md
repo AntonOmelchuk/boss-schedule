@@ -42,6 +42,11 @@ The shortcut and the route share the same access check. Each role sees its permi
 
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
+Use **Alliance roster → Add CP to roster** to create an active or seasonal party. Only the name
+is required. Existing directory entries can be added using **+**. Manual entries are stored in
+`cp_list/{name}/manualRoster`. The alliance sheet wins on matching names. The minus button
+removes manual membership while keeping the nickname link. Deploy the roster API update to
+include manual CPs in profiles, the clan board, loot draws and tournaments.
 **Import CP names** adds missing names without overwriting roster links.
 Those links select a nickname sheet by `gid`. Editing the Firebase directory does not change the alliance sheet.
 

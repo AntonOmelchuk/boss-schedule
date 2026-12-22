@@ -2,6 +2,33 @@ import { isClanHall } from "./clanHall.js";
 
 export const nameKey = (name) => (name || "").trim().toLowerCase();
 
+export function liveRoster(parties, entries) {
+  // The API snapshot can predate the latest Firebase edit or removal.
+  const sheet = parties.filter((party) => !party.manual);
+  const names = new Set(sheet.map(({ name }) => nameKey(name)));
+  for (const { name, manualRoster } of entries) {
+    if (!manualRoster || names.has(nameKey(name))) continue;
+    names.add(nameKey(name));
+    sheet.push({ ...manualRoster, name, manual: true });
+  }
+  return sheet.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function manualDetails(record) {
+  const data = record?.manualRoster;
+  if (!["active", "seasonal"].includes(data?.status)) return null;
+  const clean = (value) => typeof value === "string" ? value.trim().slice(0, 128) : "";
+  return { status: data.status, clan: clean(data.clan), leader: clean(data.leader),
+    party_class: clean(data.party_class) };
+}
+
+export function updatedCpRecord(record, url, draft) {
+  const next = typeof record === "object" && record ? { ...record, url } : { url };
+  if (draft.removeManual) delete next.manualRoster;
+  else if (draft.manualRoster) next.manualRoster = manualDetails(draft);
+  return next;
+}
+
 export function rosterEntries(parties, saved) {
   const links = new Map(saved.map((entry) => [nameKey(entry.name), entry]));
   return parties.map((party) => {

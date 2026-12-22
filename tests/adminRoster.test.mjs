@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  clanChanges, clanDirectory, eventGroups, ownedKeys, rosterEntries, validClanName, validCrest,
+  clanChanges, clanDirectory, eventGroups, liveRoster, manualDetails, updatedCpRecord, ownedKeys, rosterEntries, validClanName, validCrest,
 } from "../src/utils/allianceDirectory.js";
 import { persistedLoot } from "../src/utils/lootParties.js";
 import { buildPartyOptions, customParty } from "../src/utils/partySelection.js";
@@ -94,4 +94,29 @@ test("custom participants, winners and losing rolls never persist, including in 
   }
   assert.deepEqual(persistedLoot({ parties: [official, extra], lots, results: [regular] }),
     { parties: [official], lots, results: [regular] });
+});
+
+test("manual membership keeps private directory data and can be removed independently", () => {
+  const record = { url: "link", extra: 1 };
+  const draft = { manualRoster: { status: "active", clan: " Arcane ", leader: "Leo" } };
+  const added = updatedCpRecord(record, record.url, draft);
+  const manualRoster = manualDetails(added);
+  assert.deepEqual(manualRoster, { status: "active", clan: "Arcane", leader: "Leo", party_class: "" });
+  const entries = [{ name: "New", manualRoster }, { name: "Legacy" }];
+  const rows = liveRoster([{ name: "Removed", manual: true }], entries);
+  assert.deepEqual(rows, [{ name: "New", manual: true, ...manualRoster }]);
+  assert.deepEqual(updatedCpRecord(added, record.url, { removeManual: true }), record);
+  assert.equal(manualDetails(record), null);
+  assert.equal(manualDetails({ manualRoster: { status: "invalid" } }), null);
+});
+
+test("sheet data wins on name collisions and seasonal additions stay outside draws", () => {
+  const sheet = [{ name: "IronGates", clan: "Ally", status: "active" }];
+  const rows = liveRoster(sheet, [
+    { name: " irongates ", manualRoster: { status: "seasonal" } },
+    { name: "Season", manualRoster: { status: "seasonal" } },
+  ]);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0], sheet[0]);
+  assert.deepEqual(buildPartyOptions(rows, []).map((p) => p.name), ["IronGates"]);
 });
