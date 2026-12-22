@@ -55,6 +55,29 @@ export function eventGroups(events) {
   return groups;
 }
 
+export function allianceProfiles(saved) {
+  return Object.fromEntries(Object.entries(saved).filter(([, clan]) => !clan?.enemy));
+}
+
+// Include previously saved enemies even after they lose their last holding.
+export function enemyDirectory(events, saved) {
+  const rows = new Map();
+  for (const [id, clan] of Object.entries(saved)) {
+    if (!clan?.enemy) continue;
+    const name = clan.name || id;
+    rows.set(nameKey(name), { ...clan, name, id });
+  }
+  for (const event of Object.values(events)) {
+    if (event?.relation !== "enemy" || !(isClanHall(event) || (event.category || event.type) === "siege")) continue;
+    const owner = event.owner?.trim();
+    if (!owner || nameKey(owner) === "npc" || [...rows.values()].some((row) => ownsHolding(row, owner))) continue;
+    const existing = Object.entries(saved).find(([id, clan]) => ownsHolding({ name: id, ...clan }, owner));
+    const row = existing ? { name: existing[0], ...existing[1], id: existing[0] } : { name: owner };
+    rows.set(nameKey(row.name), row);
+  }
+  return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function clanDirectory(parties, saved) {
   const rows = new Map();
   for (const [id, clan] of Object.entries(saved)) {
@@ -97,7 +120,7 @@ export function ownedKeys(clan, events) {
 }
 
 // Only explicit ownership changes touch events. Never write an event object or its timing fields.
-export function clanChanges(clan, draft, selected, events) {
+export function clanChanges(clan, draft, selected, events, profileOnly = false) {
   const updates = {};
   const changes = [];
   const id = clan.id || draft.name;
@@ -105,6 +128,10 @@ export function clanChanges(clan, draft, selected, events) {
     if ((!clan.id && field === "name") || (clan[field] || "") !== draft[field]) {
       updates[`clans/${id}/${field}`] = draft[field] || null;
     }
+  }
+  if (profileOnly) {
+    if (!clan.id) updates[`clans/${id}/enemy`] = true;
+    return { updates, changes };
   }
   const before = ownedKeys(clan, events);
   const owner = draft.displayName || draft.name;

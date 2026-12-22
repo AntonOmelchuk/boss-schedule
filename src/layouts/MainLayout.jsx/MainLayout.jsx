@@ -13,7 +13,7 @@ import Header from "../Header/Header";
 import MobileTabs from "../MobileTabs/MobileTabs";
 
 const MainLayout = ({ children }) => {
-  const { pathname, key } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
 
   // List of routes where mobile tabs SHOULD be visible
@@ -28,7 +28,10 @@ const MainLayout = ({ children }) => {
 
   const [announcement, setAnnouncement] = useState(getUnseenAnnouncement);
   const [shownAt, setShownAt] = useState(null);
-  const showAnnouncement = announcement && !announcement.updates.some((update) => update.path === pathname)
+  const onAnnouncedPage = announcement?.updates.some(
+    ({ path }) => path === pathname || path === pathname + hash,
+  );
+  const showAnnouncement = announcement && !onAnnouncedPage
     && !["/iron-gates", "/admin", "/onboarding", "/auth/callback", "/404"].includes(pathname)
     && (isDesktop || (shouldShowTabs && pathname !== "/statistics"))
     && (shownAt === null || shownAt === key);

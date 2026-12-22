@@ -7,7 +7,8 @@ import useAllianceParties from "../../../hooks/useAllianceParties";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import {
-  clanChanges, clanDirectory, eventGroups, nameKey, ownedKeys, validClanName, validCrest,
+  allianceProfiles, clanChanges, clanDirectory, enemyDirectory, eventGroups, nameKey, ownedKeys,
+  validClanName, validCrest,
 } from "../../../utils/allianceDirectory";
 import ClanCrest from "../../CpManagement/components/ClanCrest";
 import ClanDetails from "../../CpManagement/components/ClanDetails";
@@ -19,14 +20,14 @@ const secondary = "inline-flex items-center gap-2 rounded-xl border border-slate
 const fields = ["name", "displayName", "leader", "crest", "allyCrest"];
 const profile = (clan) => Object.fromEntries(fields.map((key) => [key, clan?.[key] || ""]));
 
-function ClanEditor({ original, snapshot, clans, events, close }) {
+function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
   const { t } = useTranslation();
   const labels = t.roster;
   const [draft, setDraft] = useState(() => profile(original));
   const [selected, setSelected] = useState(() => ownedKeys(original, snapshot));
   const [pending, setPending] = useState(false);
   const groups = eventGroups(snapshot);
-  const names = { ...labels, name: labels.sheetName, displayName: labels.display };
+  const names = { ...labels, name: enemies ? labels.clan : labels.sheetName, displayName: labels.display };
 
   async function submit(event) {
     event.preventDefault();
@@ -45,10 +46,10 @@ function ClanEditor({ original, snapshot, clans, events, close }) {
     if (original.name && (!current || fields.some((key) => current[key] !== original[key]))) {
       return toast.error(labels.stale);
     }
-    const { updates, changes } = clanChanges(original, data, selected, snapshot);
+    const { updates, changes } = clanChanges(original, data, selected, snapshot, enemies);
     const changed = [...ownedKeys(original, snapshot), ...selected].some((key) =>
       events[key]?.owner !== snapshot[key]?.owner || events[key]?.category !== snapshot[key]?.category);
-    if (changed) return toast.error(labels.stale);
+    if (!enemies && changed) return toast.error(labels.stale);
     if (!Object.keys(updates).length) return close();
     if (changes.length && !window.confirm([labels.confirm, ...changes].join("\n"))) return;
     setPending(true);
@@ -93,7 +94,7 @@ function ClanEditor({ original, snapshot, clans, events, close }) {
             );
           })}
         </div>
-        <div className="grid gap-5 xl:grid-cols-2">
+        {!enemies && <div className="grid gap-5 xl:grid-cols-2">
           {["siege", "ch"].map((category) => (
             <fieldset key={category} className="min-w-0">
               <legend className="mb-2 text-sm font-bold text-slate-300">{labels[category]}</legend>
@@ -113,7 +114,7 @@ function ClanEditor({ original, snapshot, clans, events, close }) {
               </div>
             </fieldset>
           ))}
-        </div>
+        </div>}
         <div className="flex justify-end gap-2">
           <button className={secondary} type="button" onClick={close}>{t.cpDirectory.cancel}</button>
           <button className={primary}>{pending ? t.admin.holdings.saving : t.cpDirectory.save}</button>
@@ -128,6 +129,7 @@ export default function ClanRosterModule() {
   const parties = useAllianceParties();
   const [saved, setSaved] = useState(null);
   const [events, setEvents] = useState(null);
+  const [enemies, setEnemies] = useState(false);
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState(false);
 
@@ -140,21 +142,32 @@ export default function ClanRosterModule() {
 
   if (error) return <p role="alert" className="text-rose-300">{t.roster.loadError}</p>;
   if (!saved || !events || !parties) return <p role="status">{t.cpDirectory.loading}</p>;
-  const clans = clanDirectory(parties, saved);
+  const allies = clanDirectory(parties, allianceProfiles(saved));
+  const opponents = enemyDirectory(events, saved);
+  const clans = enemies ? opponents : allies;
   return (
     <section className="space-y-4 text-left">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-white">{t.roster.clanTitle}</h2>
-          <p className="mt-1 text-sm text-slate-400">{t.roster.clanInfo}</p>
+          <p className="mt-1 text-sm text-slate-400">{enemies ? t.roster.enemyInfo : t.roster.clanInfo}</p>
         </div>
         {!editing && <button className={primary} onClick={() => setEditing({ original: {}, snapshot: events })}>
           <Plus size={16} /> {t.roster.addClan}
         </button>}
       </div>
-      {!parties.length && <p className="text-amber-300">{t.roster.unavailable}</p>}
+      {!editing && <div className="flex flex-wrap gap-2">
+        {[false, true].map((enemy) => (
+          <button type="button" key={String(enemy)} aria-pressed={enemies === enemy}
+            className={enemies === enemy ? primary : secondary} onClick={() => setEnemies(enemy)}>
+            {enemy ? t.roster.enemies : t.roster.current} · {enemy ? opponents.length : allies.length}
+          </button>
+        ))}
+      </div>}
+      {!enemies && !parties.length && <p className="text-amber-300">{t.roster.unavailable}</p>}
       {editing ? (
-        <ClanEditor {...editing} events={events} clans={clans} close={() => setEditing(null)} />
+        <ClanEditor {...editing} events={events} clans={[...clans, ...(enemies ? allies : opponents)]}
+          enemies={enemies} close={() => setEditing(null)} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
           {!clans.length && <p>{t.roster.noClan}</p>}
@@ -166,10 +179,10 @@ export default function ClanRosterModule() {
                   : <Shield className="text-slate-400" />}
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-white wrap-anywhere">{clan.displayName || clan.name}</h3>
-                  <p className="text-xs text-slate-400">
+                  {!enemies && <p className="text-xs text-slate-400">
                     {clan.displayName && `${clan.name} · `}
                     {clan.count ? `${clan.count} ${t.cps.cpsCount}` : t.roster.outside}
-                  </p>
+                  </p>}
                 </div>
                 <button type="button" className={secondary} aria-label={`${t.roster.editClan} ${clan.name}`}
                   onClick={() => setEditing({ original: clan, snapshot: events })}>
