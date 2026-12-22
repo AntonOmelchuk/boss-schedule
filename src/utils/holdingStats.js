@@ -9,6 +9,14 @@ export function illustration(name, category) {
   return icon ? icon.src.replace(/^\/(castles|clan-halls)\//, "/holdings/") : null;
 }
 
+export function pictureSources(src, category, cdnOrigin) {
+  if (!src) return [];
+  if (category !== "siege") return [src];
+  const hd = src.replace("/holdings/", "/holdings/hd-v1/");
+  const origin = cdnOrigin?.trim().replace(/\/+$/, "");
+  return origin ? [origin + hd, hd, src] : [hd, src];
+}
+
 function nextSiege(event, now) {
   if (event.category === "ch" && /^[0-6]$/.test(event.day) && /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(event.time)) {
     const [hours, minutes] = event.time.split(":").map(Number);
@@ -42,7 +50,7 @@ export function getHoldings(events, clans, category, now) {
     const clan = npc ? null : profiles.get(nameKey(owner));
     const side = !npc && sides.includes(event.relation) ? event.relation : "neutral";
     counts[side]++;
-    rows.push({ key, name, owner, side, clan, ts: nextSiege(event, now), src: illustration(name, category) });
+    rows.push({ key, category, name, owner, side, clan, ts: nextSiege(event, now), src: illustration(name, category) });
   }
   rows.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || a.name.localeCompare(b.name));
   return { rows, counts };

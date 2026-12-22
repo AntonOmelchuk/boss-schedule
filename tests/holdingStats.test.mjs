@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 
 import { allianceProfiles, clanChanges, enemyDirectory } from "../src/utils/allianceDirectory.js";
-import { getHoldings, illustration } from "../src/utils/holdingStats.js";
+import { CASTLE_NAMES } from "../src/utils/castleIcons.js";
+import { getHoldings, illustration, pictureSources } from "../src/utils/holdingStats.js";
 
 const now = Date.UTC(2026, 11, 22, 14);
 const events = {
@@ -65,4 +66,17 @@ test("enemy profiles combine both crests across holdings and never assign owners
     assert.equal(row.clan.allyCrest, draft.allyCrest);
     assert.equal(row.clan.crest, draft.crest);
   }
+});
+
+test("each castle has HD art, with optional CDN priority and original fallback", () => {
+  for (const name of CASTLE_NAMES) {
+    const src = illustration(name, "siege");
+    const hd = `/holdings/hd-v1/${name}.webp`;
+    assert.ok(existsSync("public" + hd));
+    assert.deepEqual(pictureSources(src, "siege"), [hd, src]);
+    assert.deepEqual(pictureSources(src, "siege", "https://images.test/"), ["https://images.test" + hd, hd, src]);
+  }
+  const hall = illustration("Bandit Stronghold", "ch");
+  assert.deepEqual(pictureSources(hall, "ch", "https://images.test"), [hall]);
+  assert.deepEqual(pictureSources(null, "siege"), []);
 });

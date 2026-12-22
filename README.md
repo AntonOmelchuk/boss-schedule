@@ -197,7 +197,13 @@ Local assets also avoid cross-origin image downloads when exporting a Schedule s
 live ownership from `regroups/events` and match clan names or display names against `clans`.
 Use the emblems or bar segments to filter by side. Counts always cover the full territory list.
 Weekly schedules use UTC and dates display in the viewer's time zone. Undated holdings stay visible.
-Artwork ships as WebP in `public/holdings`. Castle illustrations use the
+Castle cards lazy-load 1586 × 992 WebP files from `public/holdings/hd-v1/`.
+To serve them from Cloudflare R2, upload the folder under `holdings/hd-v1/` at the bucket root,
+set `VITE_CASTLE_ART_ORIGIN` to the public HTTPS origin without a path and rebuild.
+Each card falls back to bundled HD, then the original illustration, then a placeholder.
+Clan halls and square schedule icons keep their existing paths.
+
+Castle illustrations use the
 [Deiceland gallery](https://deiceland.org/en/castle-x30) as visual reference.
 
 **Admin → Clan roster → Enemy clans** lists current enemy owners and previously saved opponents.

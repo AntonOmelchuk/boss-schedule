@@ -10,7 +10,7 @@ import { holdingLabels } from "../../../../constants/holdingStats";
 import useTranslation from "../../../../hooks/useTranslation";
 import { db } from "../../../../services/firebase";
 import { validCrest } from "../../../../utils/allianceDirectory";
-import { getHoldings, sides } from "../../../../utils/holdingStats";
+import { getHoldings, pictureSources, sides } from "../../../../utils/holdingStats";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 
 const colors = {
@@ -79,17 +79,19 @@ function Balance({ labels, counts, filter, onFilter, total }) {
   );
 }
 
-function Picture({ src, Icon }) {
-  const [state, setState] = useState(src ? "loading" : "failed");
+function Picture({ sources, Icon }) {
+  const [index, setIndex] = useState(0);
+  const [ready, setReady] = useState(false);
+  const src = sources[index];
   return (
     <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-slate-800 to-slate-950">
-      {state !== "ready" && <Icon size={56}
-        className={state === "loading" ? "text-slate-400 motion-safe:animate-pulse" : "text-slate-500"} />}
-      {state !== "failed" && <img src={src} alt="" decoding="async" loading="lazy" referrerPolicy="no-referrer"
-        onLoad={() => setState("ready")} onError={() => setState("failed")}
+      {!ready && <Icon size={56}
+        className={src ? "text-slate-400 motion-safe:animate-pulse" : "text-slate-500"} />}
+      {src && <img key={src} src={src} alt="" decoding="async" loading="lazy" referrerPolicy="no-referrer"
+        onLoad={() => setReady(true)} onError={() => setIndex(index + 1)}
         className={`absolute inset-0 size-full object-cover motion-safe:group-hover:scale-105
           motion-safe:transition-[opacity,scale] duration-500 ease-out
-          ${state === "ready" ? "opacity-100" : "opacity-0"}`} />}
+          ${ready ? "opacity-100" : "opacity-0"}`} />}
     </div>
   );
 }
@@ -101,7 +103,8 @@ function HoldingCard({ row, labels, formatter, Icon }) {
   return (
     <article className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/75">
       <div className="group relative aspect-[1.65] overflow-hidden">
-        <Picture src={src} Icon={Icon} key={src} />
+        <Picture key={src} Icon={Icon}
+          sources={pictureSources(src, row.category, import.meta.env.VITE_CASTLE_ART_ORIGIN)} />
         <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-transparent to-transparent" />
         <div className={`absolute top-3 left-3 px-2 py-1 rounded-md bg-slate-950/90 text-xs font-bold ${colors[side]}`}>
           {labels[side]}
