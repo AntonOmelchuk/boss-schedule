@@ -9,7 +9,9 @@ export function illustration(name, category) {
   return icon ? icon.src.replace(/^\/(castles|clan-halls)\//, "/holdings/") : null;
 }
 
-export function pictureSources(src, category, cdnOrigin) {
+const CASTLE_ART_ORIGIN = "https://pub-198cc158f5564f2b939d81cfb73add34.r2.dev";
+
+export function pictureSources(src, category, cdnOrigin = CASTLE_ART_ORIGIN) {
   if (!src) return [];
   if (category !== "siege") return [src];
   const hd = src.replace("/holdings/", "/holdings/hd-v1/");

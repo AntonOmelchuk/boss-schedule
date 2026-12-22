@@ -73,7 +73,8 @@ test("each castle has HD art, with optional CDN priority and original fallback",
     const src = illustration(name, "siege");
     const hd = `/holdings/hd-v1/${name}.webp`;
     assert.ok(existsSync("public" + hd));
-    assert.deepEqual(pictureSources(src, "siege"), [hd, src]);
+    assert.deepEqual(pictureSources(src, "siege"), ["https://pub-198cc158f5564f2b939d81cfb73add34.r2.dev" + hd, hd, src]);
+    assert.deepEqual(pictureSources(src, "siege", ""), [hd, src]);
     assert.deepEqual(pictureSources(src, "siege", "https://images.test/"), ["https://images.test" + hd, hd, src]);
   }
   const hall = illustration("Bandit Stronghold", "ch");
