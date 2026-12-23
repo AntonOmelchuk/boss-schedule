@@ -18,12 +18,12 @@ const currentAnnouncement = {
       [LANGUAGES.UA]: {
         title: "Clan PVP",
         description: "З понеділка по суботу, 19:00–20:00 UTC. Під час бою на сторінці «Респавн» "
-          + "видно, скільки часу залишилося. Увімкніть фільтр PVP, щоб побачити наступний регруп.",
+          + "видно, скільки часу залишилося. Увімкніть фільтр «Кланові події», щоб побачити наступний регруп.",
       },
       [LANGUAGES.EN]: {
         title: "Clan PVP",
         description: "Monday through Saturday, 19:00–20:00 UTC. Respawn shows the time remaining "
-          + "during the fight. Enable the PVP filter to see the next regroup.",
+          + "during the fight. Enable the Clan Events filter to see the next regroup.",
       },
     },
   ],

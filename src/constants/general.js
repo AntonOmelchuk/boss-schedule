@@ -49,6 +49,7 @@ export const TIME_FILTERS = {
 export const CATEGORIES = {
   Epic: "epic",
   PVP: "pvpEvents",
+  Clan: "clan-events",
   CH: "ch",
   Siege: "siege",
 };
@@ -127,6 +128,7 @@ export const CATEGORIES_STYLE = {
   [CATEGORIES.Epic]: "border-amber-500/30 text-amber-400 bg-amber-500/10",
   [CATEGORIES.Siege]: "border-blue-500/30 text-blue-400 bg-blue-500/10",
   [CATEGORIES.CH]: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10",
+  [CATEGORIES.Clan]: "border-violet-500/30 text-violet-400 bg-violet-500/10",
   [CATEGORIES.PVP]: "border-red-500/30 text-red-400 bg-red-500/10",
 };
 

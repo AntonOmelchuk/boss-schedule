@@ -225,7 +225,7 @@ side has entries. These lists do not change territory control or the siege sched
 ### Clan PVP
 
 Monday through Saturday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
-The upcoming regroup appears in the PVP category, including Schedule Builder, and supports
+The upcoming regroup appears in the independent Clan Events category, including Schedule Builder, and supports
 personal PWA reminders through the `clan-pvp` push key.
 
 In **Admin → Respawn → Clan PVP**, choose a UTC date and click **Skip** before the reminder window.

@@ -16,6 +16,11 @@ const FilterModal = ({ isOpen, onClose, t }) => {
       color: "border-amber-500/30 text-amber-400 checked:bg-amber-500",
     },
     {
+      key: CATEGORIES.Clan,
+      label: t[CATEGORIES.Clan],
+      color: "border-violet-500/30 text-violet-400 checked:bg-violet-500",
+    },
+    {
       key: CATEGORIES.PVP,
       label: t.pvpEvents,
       color: "border-red-500/30 text-red-400 checked:bg-red-500",
@@ -44,7 +49,9 @@ const FilterModal = ({ isOpen, onClose, t }) => {
 
       {/* Modal Box */}
       <div
-        className="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl
+        className="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-sm
+        max-h-[90dvh] overflow-y-auto overscroll-contain
+        w-full p-6 shadow-2xl
         z-10 animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="flex justify-between items-center mb-6 border-b border-slate-800 pb-3">

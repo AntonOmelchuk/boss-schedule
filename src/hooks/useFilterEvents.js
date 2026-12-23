@@ -54,7 +54,7 @@ const useFilterEvents = () => {
 
     const { next } = clanPvpWindow(now);
     return baseMergedEvents.concat({
-      id: "clan-pvp", name: "Clan PVP", type: "clan-pvp", ts: next, category: CATEGORIES.PVP,
+      id: "clan-pvp", name: "Clan PVP", type: "clan-pvp", ts: next, category: CATEGORIES.Clan,
     })
       .filter(({ category }) => filters[category] !== false)
       .filter((e) => e.ts > now)
