@@ -13,7 +13,7 @@ const currentAnnouncement = {
   },
   updates: [
     {
-      path: "/#clan-pvp",
+      id: "clan-pvp",
       icon: Swords,
       [LANGUAGES.UA]: {
         title: "Clan PVP",
