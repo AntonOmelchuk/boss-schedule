@@ -157,6 +157,23 @@ npm run dev
   - Add environment variables (FIREBASE_DATABASE_URL, VAPID_PRIVATE_KEY, VAPID_MAILTO, etc.) in the Render dashboard.
   - Set up an external Uptime service (e.g., UptimeRobot) to hit /api/ping every 5–10 minutes to prevent the free instance from sleeping.
 
+### Stable dev site (live data)
+
+Use https://iron-gates-git-dev-tobe-l2.vercel.app for the latest successful dev build.
+In Vercel, set the dev branch Preview values for VITE_API_URL, VITE_DISCORD_CLIENT_ID,
+VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_DATABASE_URL and
+VITE_VAPID_PUBLIC_KEY to match Production. Redeploy after changing variables.
+Keep the Discord client secret on Render only.
+
+Register https://iron-gates-git-dev-tobe-l2.vercel.app/auth/callback as an additional
+Discord OAuth2 redirect. Keep the production callback. Sign in from the branch URL
+itself so the callback can validate the original session state. The API must also
+support this exact origin. Other preview domains do not gain access.
+
+The DEV badge indicates a shared live environment. Admin writes, marketplace changes,
+push subscriptions and Discord actions are real. For a read-only check, open the CP
+list after login and compare it with production without saving.
+
 ### Frontend (Netlify / Vercel)
 
 # Deploy the frontend repository to Netlify or Vercel.

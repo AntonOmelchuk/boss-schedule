@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { isSharedDev } from "../../constants/deployment";
 import { ROLES } from "../../constants/roles";
 import { ADMIN_TAB_KEYS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
@@ -152,6 +153,11 @@ const AdminPage = () => {
 
   return (
     <div className="w-full min-w-0 py-4 space-y-5 text-left">
+      {isSharedDev && (
+        <p role="note" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">
+          <strong>DEV · </strong>{t.admin.sharedDataWarning}
+        </p>
+      )}
       {/* Header Bar */}
       <div
         className="bg-slate-900 border border-slate-800 rounded-2xl p-3 md:p-4 flex flex-col md:flex-row md:items-center
