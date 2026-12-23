@@ -1,73 +1,15 @@
 import { Crown, Trophy } from "lucide-react";
-import { useMemo } from "react";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import CPNameItem from "../CPNameItem/CPNameItem";
 import HeaderList from "../HeaderList/HeaderList";
 
-const FullPartyLeaderboard = () => {
+const FullPartyLeaderboard = ({ rows }) => {
   const { t } = useTranslation();
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
+  if (!rows.length) return null;
 
-  const { cpFullPartyList, topCP, maxFullParties } = useMemo(() => {
-    if (!rawTimeline.length) {
-      return { cpFullPartyList: [], topCP: null, maxFullParties: 0 };
-    }
-
-    const systemKeys = ["date", "action", "event_label", "total_players"];
-    const cpNames = Object.keys(rawTimeline[0]).filter(
-      (key) => !systemKeys.includes(key),
-    );
-
-    const stats = cpNames.map((cp) => {
-      let totalAttended = 0;
-      let fullPartyCount = 0;
-
-      rawTimeline.forEach((entry) => {
-        const count = Number(entry[cp]) || 0;
-        if (count > 0) {
-          totalAttended += 1;
-        }
-        if (count >= 9) {
-          fullPartyCount += 1;
-        }
-      });
-
-      // Event percent when CP was full (9/9)
-      const fullPartyRate =
-        totalAttended > 0
-          ? Math.round((fullPartyCount / totalAttended) * 100)
-          : 0;
-
-      return {
-        cpName: cp,
-        fullPartyCount,
-        totalAttended,
-        fullPartyRate,
-      };
-    });
-
-    // Sort: Full pt amount || Full Party Rate (%) = (events amount with Full PT / events amount) x 100
-    stats.sort(
-      (a, b) =>
-        b.fullPartyCount - a.fullPartyCount ||
-        b.fullPartyRate - a.fullPartyRate,
-    );
-
-    const maxFP = Math.max(...stats.map((s) => s.fullPartyCount), 1);
-    const leader = stats[0] && stats[0].fullPartyCount > 0 ? stats[0] : null;
-
-    return {
-      cpFullPartyList: stats,
-      topCP: leader,
-      maxFullParties: maxFP,
-    };
-  }, [rawTimeline]);
-
-  if (!cpFullPartyList.length) return null;
+  const topCP = rows[0].fullPartyCount > 0 ? rows[0] : null;
+  const maxFullParties = rows[0].fullPartyCount || 1;
 
   return (
     <div
@@ -108,8 +50,8 @@ const FullPartyLeaderboard = () => {
 
       {/* Roster List */}
       <div className="h-150 flex flex-col gap-3 overflow-y-auto pr-2 custom-scrollbar">
-        {cpFullPartyList.map(
-          ({ cpName, fullPartyCount, totalAttended, fullPartyRate }, index) => {
+        {rows.map(
+          ({ cpName, fullPartyCount, attendedEvents, fullPartyRate }, index) => {
             const fillWidth = Math.min(
               (fullPartyCount / maxFullParties) * 100,
               100,
@@ -132,7 +74,7 @@ const FullPartyLeaderboard = () => {
                     >
                       {fullPartyCount}{" "}
                       <span className="text-xs md:text-sm min-[1820px]:text-lg text-slate-300 font-normal">
-                        / {totalAttended}
+                        / {attendedEvents}
                       </span>
                     </span>
                   </div>

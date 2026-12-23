@@ -7,6 +7,7 @@ import {
   LANGUAGES,
   TIME_FILTERS,
 } from "../constants/general";
+import { fetchAllianceStats } from "../services/allianceStats";
 
 const useAppStore = create(
   persist(
@@ -134,28 +135,8 @@ const useAppStore = create(
       fetchAllStatData: async () => {
         set({ isLoading: true, error: null });
         try {
-          const [statsRes, timelineRes, summaryRes] = await Promise.all([
-            fetch(`${BASE_URL}/api/cp-stats`),
-            fetch(`${BASE_URL}/api/timeline`),
-            fetch(`${BASE_URL}/api/summary`),
-          ]);
-
-          if (!statsRes.ok || !timelineRes.ok || !summaryRes.ok) {
-            throw new Error("Failed to fetch analytics data from backend");
-          }
-
-          const statsJson = await statsRes.json();
-          const timelineJson = await timelineRes.json();
-          const summaryJson = await summaryRes.json();
-
-          set({
-            statsData: statsJson.data ? { ...statsJson.data } : null,
-            timelineData: Array.isArray(timelineJson.data)
-              ? [...timelineJson.data]
-              : timelineJson.data,
-            summaryData: summaryJson.data ? { ...summaryJson.data } : null,
-            isLoading: false,
-          });
+          const data = await fetchAllianceStats(BASE_URL);
+          set({ ...data, isLoading: false });
         } catch (err) {
           console.error("Error fetching analytics data:", err);
           set({ error: err.message, isLoading: false });

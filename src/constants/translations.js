@@ -478,7 +478,7 @@ export default {
 
     fullPartyLeaderboard: {
       title: "Лідерборд Фулл Паті (9/9)",
-      subtitle: "Рейтинг КП за загальною кількістю повністю зібраних паті",
+      subtitle: "Кількість подій з 9+ гравцями від КП та їхня частка серед відвіданих подій",
       championLabel: "Найдисциплінованіше КП",
       fullText: "Фулл Паті",
       ofEventsText: "від своїх івентів",
@@ -487,11 +487,11 @@ export default {
 
     cpAvgOnlineMatrix: {
       title: "Середня Чисельність КП",
-      subtitle: "Середня кількість активних гравців на івент за весь час",
+      subtitle: "Середній онлайн на відвіданих подіях. Першими йдуть КП з 10+ подіями.",
       eventOne: "івент",
       eventsFew: "івенти",
       eventsMany: "івентів",
-      ptsPerEvent: "балів/івент",
+      playersPerEvent: "гравців/івент",
     },
 
     performanceChart: {
@@ -1284,7 +1284,7 @@ export default {
 
     fullPartyLeaderboard: {
       title: "Full Party (9/9) Leaderboard",
-      subtitle: "Ranking CPs by total number of fully assembled 9-man squads",
+      subtitle: "Events with 9+ players from the CP and their share of all events it attended",
       championLabel: "Most Disciplined Squad",
       fullText: "Full Party",
       ofEventsText: "of their events",
@@ -1293,11 +1293,11 @@ export default {
 
     cpAvgOnlineMatrix: {
       title: "CP Average Online Capacity",
-      subtitle: "Average active members per event across all clan activities",
+      subtitle: "Average players per event attended. CPs with 10+ events are listed first.",
       eventOne: "event",
       eventsFew: "events",
       eventsMany: "events",
-      ptsPerEvent: "pts/event",
+      playersPerEvent: "players/event",
     },
 
     performanceChart: {
