@@ -1,11 +1,12 @@
+import { FolderOpen } from "lucide-react";
 import { useState } from "react";
 
 import { DASHBOARD_TABS } from "../../../constants/general";
 import MobileTabDrawer from "../mobile/MobileTabDrawer";
 
 const TAB_LABELS = {
-  [DASHBOARD_TABS.ATTENDANCE]: "📊 Attendance Analytics",
-  [DASHBOARD_TABS.EPICS]: "💎 Epic Treasury & Loot",
+  [DASHBOARD_TABS.ATTENDANCE]: "Attendance Analytics",
+  [DASHBOARD_TABS.EPICS]: "Epic Treasury & Loot",
 };
 
 const Tabs = ({ setActiveTab, activeTab }) => {
@@ -28,7 +29,7 @@ const Tabs = ({ setActiveTab, activeTab }) => {
           className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs
             font-bold text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5 cursor-pointer"
         >
-          <span>📂 Switch Tab</span>
+          <span><FolderOpen size="1em" className="inline" /> Switch Tab</span>
         </button>
       </div>
 

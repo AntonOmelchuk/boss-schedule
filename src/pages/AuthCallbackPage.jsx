@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -55,7 +56,7 @@ const AuthCallbackPage = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-4 text-center">
         <div className="bg-slate-900 border border-red-500/30 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
-          <span className="text-3xl">⚠️</span>
+          <span className="text-3xl"><TriangleAlert size="1em" className="inline" /></span>
           <h2 className="text-lg font-bold text-white">{t.authErrorTitle}</h2>
           <p className="text-xs text-red-400">
             {invalidState ? t.marketplace.loginExpired : authError ? t.profileIdentity.loginError : t.authCodeMissing}

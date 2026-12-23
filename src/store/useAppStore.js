@@ -17,6 +17,7 @@ const useAppStore = create(
       filters: {
         [CATEGORIES.Epic]: true,
         [CATEGORIES.PVP]: true,
+        [CATEGORIES.Clan]: true,
         [CATEGORIES.CH]: true,
         [CATEGORIES.Siege]: true,
       },
@@ -101,6 +102,7 @@ const useAppStore = create(
         );
 
         Object.keys(updatedAlerts).forEach((eventId) => {
+          if (eventId === "clan-pvp") return; // Recurring schedule is calculated outside Firebase events.
           const eventTs = activeEventsMap.get(eventId);
 
           // If there is not event among active || respawn time left
@@ -200,6 +202,12 @@ const useAppStore = create(
     }),
     {
       name: "tracker-storage",
+      // Preserve saved selections while enabling categories introduced after the last visit.
+      merge: (saved, current) => ({
+        ...current,
+        ...saved,
+        filters: { ...current.filters, ...saved?.filters },
+      }),
 
       // Important not: partialize save to localStorage only language and filters.
       // Events ignore because we always get data in real time

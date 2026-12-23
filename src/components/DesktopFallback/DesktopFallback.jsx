@@ -1,3 +1,5 @@
+import { Monitor } from "lucide-react";
+
 import BackButton from "../UI/BackButton";
 
 /**
@@ -12,7 +14,7 @@ const DesktopFallback = () => {
           className="w-20 h-20 rounded-3xl bg-slate-900 border border-slate-800 flex items-center
           justify-center text-4xl shadow-xl"
         >
-          🖥️
+          <Monitor size="1em" className="inline" />
         </div>
         <span
           className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full

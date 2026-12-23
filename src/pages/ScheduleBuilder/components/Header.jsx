@@ -1,4 +1,5 @@
 import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { Camera } from "lucide-react";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -168,7 +169,7 @@ const ScheduleActions = ({ tableRef, scheduleKey, discordId }) => {
         hover:bg-teal-500 disabled:bg-teal-800 text-white rounded-xl border border-teal-500/40
           transition-all duration-300 shadow-lg cursor-pointer"
       >
-        {screenshotLabel()}
+        <Camera size="1em" className="inline" /> {screenshotLabel()}
       </button>
       {canSend && (
         <div className="flex max-w-full flex-wrap items-center justify-end gap-3">

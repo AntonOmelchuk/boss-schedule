@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useState } from "react";
 
 import InfoIcon from "../../../../../../components/InfoIcon/InfoIcon";
@@ -98,7 +99,7 @@ const InfoBlock = ({ viewMode }) => {
                   className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center
                   hover:text-slate-100 transition cursor-pointer"
                 >
-                  ✕
+                  <X size="1em" className="inline" />
                 </button>
               </div>
 

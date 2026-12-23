@@ -1,3 +1,5 @@
+import { Hourglass, Shuffle } from "lucide-react";
+
 import useTranslation from "../../../hooks/useTranslation";
 import { canDrawLoot, useLootStore } from "../../../store/useLootStore";
 
@@ -10,7 +12,7 @@ const SimplePartyRandomizer = () => {
     <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4 w-full">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-bold text-slate-200 uppercase tracking-wider">
-          🔀 {t.loot.simpleRandomizerBtn}
+          <Shuffle size="1em" className="inline" /> {t.loot.simpleRandomizerBtn}
         </h3>
         <button
           onClick={shuffleParties}
@@ -18,7 +20,7 @@ const SimplePartyRandomizer = () => {
           className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs
             transition-all cursor-pointer shadow-md shadow-amber-500/20 disabled:opacity-50"
         >
-          {isRolling ? "⏳..." : t.loot.simpleRandomizerBtn}
+          {isRolling ? <span><Hourglass size="1em" className="inline" />...</span> : t.loot.simpleRandomizerBtn}
         </button>
       </div>
 

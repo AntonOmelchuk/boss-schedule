@@ -10,6 +10,7 @@ import useTranslation from "../../hooks/useTranslation";
 import useAppStore from "../../store/useAppStore";
 import AllEvents from "./components/AllEvents/AllEvents";
 import CalendarView from "./components/CalendarView/CalendarView";
+import ClanPvp from "./components/ClanPvp";
 import MainBlock from "./components/MainBlock/MainBlock";
 
 const MainPage = () => {
@@ -37,7 +38,8 @@ const MainPage = () => {
   };
 
   return (
-    <div className="mx-auto px-2 sm:px-4 md:space-y-6">
+    <div id="clan-pvp" className="mx-auto px-2 sm:px-4 md:space-y-6">
+      <ClanPvp />
       {isRespawnLoading ? <MainBlockSkeleton /> : <MainBlock />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:pt-2">

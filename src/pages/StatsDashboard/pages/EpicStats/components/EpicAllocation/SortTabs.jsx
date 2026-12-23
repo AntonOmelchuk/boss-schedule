@@ -1,3 +1,5 @@
+import { Coins, Gem, Shuffle } from "lucide-react";
+
 import Tab from "../../../../../../components/UI/Tab";
 import { SORT } from "../../../../../../constants/general";
 
@@ -9,7 +11,7 @@ const SortTabs = ({ setSortBy, sortBy }) => {
           onClickHandler={() => setSortBy(SORT.EPICS_COUNT)}
           isActive={sortBy === SORT.EPICS_COUNT}
           title="By Epic Amount"
-          icon="🪎"
+          Icon={Coins}
           className="px-2.5 py-1 text-xs font-semibold rounded-lg"
           activeClassName="bg-amber-500/20 text-amber-400 border border-amber-500/30"
           inactiveClassName="text-slate-400 hover:text-slate-200"
@@ -18,7 +20,7 @@ const SortTabs = ({ setSortBy, sortBy }) => {
           onClickHandler={() => setSortBy(SORT.VALUE_GB)}
           isActive={sortBy === SORT.VALUE_GB}
           title="By Value (GB)"
-          icon="💎"
+          Icon={Gem}
           className="px-2.5 py-1 text-xs font-semibold rounded-lg"
           activeClassName="bg-amber-500/20 text-amber-400 border border-amber-500/30"
           inactiveClassName="text-slate-400 hover:text-slate-200"
@@ -27,7 +29,7 @@ const SortTabs = ({ setSortBy, sortBy }) => {
           onClickHandler={() => setSortBy(SORT.RANDOM)}
           isActive={sortBy === SORT.RANDOM}
           title="Random"
-          icon="🔀"
+          Icon={Shuffle}
           className="px-2.5 py-1 text-xs font-semibold rounded-lg"
           activeClassName="bg-amber-500/20 text-amber-400 border border-amber-500/30"
           inactiveClassName="text-slate-400 hover:text-slate-200"

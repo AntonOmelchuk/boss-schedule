@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+
 import useTranslation from "../../../hooks/useTranslation";
 import DynamicTitle from "./DynamicTitle";
 import TableList from "./TableList";
@@ -47,7 +49,7 @@ const MainTable = ({
                       onClick={() => removeTimezone(tz)}
                       className="hover:text-red-400 text-slate-500 text-[11px] font-bold px-1"
                     >
-                      ✕
+                      <X size="1em" className="inline" />
                     </button>
                   </div>
                 </th>

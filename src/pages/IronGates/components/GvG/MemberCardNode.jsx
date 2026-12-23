@@ -1,4 +1,5 @@
 import { Handle, Position } from "@xyflow/react";
+import { X } from "lucide-react";
 import { memo } from "react";
 
 import Input from "../../../../components/UI/Input";
@@ -45,7 +46,7 @@ const MemberCardNode = ({ data, id }) => {
           border border-red-500/40 rounded-lg flex items-center justify-center text-xs transition-all cursor-pointer"
         title="Remove member"
       >
-        ✕
+        <X size="1em" className="inline" />
       </button>
 
       {isHealer && (

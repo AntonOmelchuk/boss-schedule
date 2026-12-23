@@ -1,3 +1,5 @@
+import { CalendarDays, Check, TriangleAlert } from "lucide-react";
+
 import { getBossIcon } from "../../../../../../../utils/general";
 
 const TimelineItem = ({
@@ -51,7 +53,7 @@ const TimelineItem = ({
               </span>
               {farmDate && (
                 <span className="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">
-                  📅 {farmDate}
+                  <CalendarDays size="1em" className="inline" /> {farmDate}
                 </span>
               )}
             </div>
@@ -64,7 +66,7 @@ const TimelineItem = ({
             <div className="text-right">
               <div className="text-lg font-bold text-emerald-400 flex items-center gap-1 justify-end">
                 <span>{cp ? `Given to ${cp}` : "Shared"}</span>
-                <span className="text-emerald-500">✓</span>
+                <span className="text-emerald-500"><Check size="1em" className="inline" /></span>
               </div>
               {shareDate && <div className="text-xs text-slate-500">Shared on {shareDate}</div>}
             </div>
@@ -74,7 +76,7 @@ const TimelineItem = ({
                 className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400
                         border border-amber-500/20 animate-pulse"
               >
-                ⚠️ In Treasury (Awaiting Tuesday Share)
+                <TriangleAlert size="1em" className="inline" /> In Treasury (Awaiting Tuesday Share)
               </span>
             </div>
           )}

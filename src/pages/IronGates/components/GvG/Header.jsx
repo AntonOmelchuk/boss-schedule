@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -110,7 +111,7 @@ const Header = () => {
                     onClick={() => setIsCreating(false)}
                     className="bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-2 py-1"
                   >
-                    ✕
+                    <X size="1em" className="inline" />
                   </Button>
                 </div>
               ) : (

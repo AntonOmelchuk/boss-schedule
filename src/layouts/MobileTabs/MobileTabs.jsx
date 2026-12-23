@@ -13,6 +13,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
 
   const isStatsRoute = pathname === "/statistics";
 
+  const territory = isStatsRoute && ["", "#castles", "#clan-halls"].includes(hash);
   const currentFullLocation = `${pathname}${hash}`;
 
   const containerRef = useRef(null);
@@ -69,8 +70,10 @@ const MobileTabs = ({ announcement, onDismiss }) => {
   return (
     <nav
       ref={containerRef}
-      className="sticky bottom-0 z-50 w-full bg-black/40 border-t border-slate-800
-        pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around shadow-2xl backdrop-blur-md"
+      className={`sticky bottom-0 z-50 w-full border-t border-slate-800
+        ${territory ? "bg-slate-950/95" : "bg-black/40"}
+        pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around
+        shadow-2xl backdrop-blur-md`}
     >
       {/* Dynamic Sliding Bottom Border Indicator */}
       {activeIndex !== -1 && activeItem && (
@@ -113,14 +116,14 @@ const MobileTabs = ({ announcement, onDismiss }) => {
                 className={`transition-all duration-200 ${
                   isActive
                     ? `scale-110 ${mobileActiveClass}`
-                    : "text-slate-500 opacity-50"
+                    : territory ? "text-slate-400" : "text-slate-500 opacity-50"
                 }`}
               >
                 {IconComponent && <IconComponent size={20} />}
               </span>
               <span
                 className={`text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors duration-200
-                  ${isActive ? mobileActiveClass : "text-slate-700"}`}
+                  ${isActive ? mobileActiveClass : territory ? "text-slate-300" : "text-slate-700"}`}
               >
                 {t[titleKey] || title}
               </span>

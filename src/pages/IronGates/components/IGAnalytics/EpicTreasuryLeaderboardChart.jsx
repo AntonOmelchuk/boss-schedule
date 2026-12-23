@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 /* eslint-disable max-len */
 import { BarChart3, List } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -190,7 +191,7 @@ const EpicTreasuryLeaderboardChart = ({ membersAnalytics }) => {
                     </div>
                     {isNegative && (
                       <div className="text-base text-red-500 font-bold uppercase tracking-wider">
-                        <span>⚠️ Debt</span>
+                        <span><TriangleAlert size="1em" className="inline" /> Debt</span>
                       </div>
                     )}
                   </div>

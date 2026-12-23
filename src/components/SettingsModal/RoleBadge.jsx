@@ -11,7 +11,7 @@ const RoleBadge = ({ role = ROLES.MEMBER, showIcon = true, size = "md" }) => {
       className={`inline-flex items-center gap-1 font-mono font-bold border rounded uppercase
         ${sizeClasses} ${config.className}`}
     >
-      {showIcon && <span>{config.icon}</span>}
+      {showIcon && <config.Icon size="1em" aria-hidden="true" />}
       <span>{config.label}</span>
     </span>
   );
