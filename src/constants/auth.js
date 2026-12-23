@@ -1,7 +1,7 @@
+import { discordCallback } from "./deployment";
+
 export const DISCORD_CLIENT_ID = import.meta.env.VITE_DISCORD_CLIENT_ID;
-export const REDIRECT_URI =
-  import.meta.env.VITE_DISCORD_REDIRECT_URI ||
-  "http://localhost:5173/auth/callback";
+export const REDIRECT_URI = discordCallback(globalThis.location?.origin, import.meta.env.VITE_DISCORD_REDIRECT_URI);
 
 const STATE_KEY = "discordOAuth";
 const STANDARD_CONTEXT = "standard";

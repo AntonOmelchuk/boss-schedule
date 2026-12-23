@@ -312,6 +312,7 @@ export default {
     },
     admin: {
       title: "Адмін-панель Альянсу",
+      sharedDataWarning: "Ця версія використовує робочу базу. Зміни одразу бачать користувачі основного сайту.",
       subtitle:
         "Керування складом, перевірки присутності та налаштування системи",
       tabProof: "Перевірка та аудит підтверджень",
@@ -1117,6 +1118,7 @@ export default {
     },
     admin: {
       title: "Alliance Admin Panel",
+      sharedDataWarning: "This version uses the live database. Changes take effect on the main site immediately.",
       subtitle: "Roster management, presence checks, and system settings",
       tabProof: "Proof Checker & Audit",
       tabUsers: "Players & Accounts",
