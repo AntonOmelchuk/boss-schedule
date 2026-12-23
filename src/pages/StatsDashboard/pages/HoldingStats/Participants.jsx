@@ -1,11 +1,14 @@
-import { ChevronRight, Shield, Users, X } from "lucide-react";
+import { ChevronRight, Clock3, Shield, Users, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
+import useTranslation from "../../../../hooks/useTranslation";
 import { validCrest } from "../../../../utils/allianceDirectory";
 import { participantSides } from "../../../../utils/siegeParticipants";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 
 export default function Participants({ name, lists, labels }) {
+  const { language } = useTranslation();
+  const updated = lists.updatedAt ? new Date(lists.updatedAt) : null;
   const dialog = useRef(null);
   const heading = useId();
   const total = lists.alliance.length + lists.enemy.length;
@@ -41,6 +44,17 @@ export default function Participants({ name, lists, labels }) {
               <X size={20} />
             </button>
           </div>
+          <p className="flex flex-wrap items-center gap-1.5 px-4 pt-3 text-xs text-slate-400">
+            <Clock3 size={14} aria-hidden="true" />
+            {updated ? <>
+              {labels.updated} · <time dateTime={updated.toISOString()}>
+                {updated.toLocaleString(language === "ua" ? "uk-UA" : "en-GB", {
+                  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+                  timeZoneName: "short",
+                })}
+              </time>
+            </> : labels.noUpdate}
+          </p>
           <div className="grid gap-4 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2">
             {participantSides.map((side) => (
               <section key={side} className="min-w-0">

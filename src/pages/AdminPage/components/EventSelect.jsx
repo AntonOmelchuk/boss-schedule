@@ -19,7 +19,7 @@ export default function EventSelect({ events, selected, onSelect, holdings = fal
     <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">
       <span className="uppercase">{t.respawnAdmin.selectEventLabel}</span>
       <div className="flex items-center gap-2">
-        {artwork && (
+        {(artwork || event?.type === "clan-pvp") && (
           <EventIcon size={48} icon={category === "ch" ? "🛡️" : "🏰"} name={name} category={category}
             relation={event.relation} bossColor={getBossColor(name, event.relation)} />
         )}

@@ -1,5 +1,6 @@
 export const holdingLabels = {
   en: {
+    updated: "Last updated", noUpdate: "Last update unknown",
     participants: "Siege participants", close: "Close",
     instructions: "One clan per line or separated by commas. Lists stay public until edited or cleared.",
     conflict: "Listed on both sides", clear: "Clear list",
@@ -10,6 +11,7 @@ export const holdingLabels = {
     retry: "Retry", all: "Show all", filter: "Filter by side", total: "Total",
   },
   ua: {
+    updated: "Останнє оновлення", noUpdate: "Час оновлення невідомий",
     participants: "Учасники облоги", close: "Закрити",
     instructions: "Назви кланів через кому або з нового рядка. Списки публічні до зміни або очищення.",
     conflict: "Клан вказано з обох сторін", clear: "Очистити список",
