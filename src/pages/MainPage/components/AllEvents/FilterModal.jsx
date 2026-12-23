@@ -1,3 +1,5 @@
+import { Shield, X } from "lucide-react";
+
 import { CATEGORIES } from "../../../../constants/general";
 import useAppStore from "../../../../store/useAppStore";
 
@@ -47,13 +49,13 @@ const FilterModal = ({ isOpen, onClose, t }) => {
       >
         <div className="flex justify-between items-center mb-6 border-b border-slate-800 pb-3">
           <h3 className="text-lg font-black tracking-wider text-slate-200 uppercase">
-            🛡️ {t.filtersTitle}
+            <Shield size="1em" className="inline" /> {t.filtersTitle}
           </h3>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-slate-200 focus:outline-none text-xl font-bold"
           >
-            ✕
+            <X size="1em" className="inline" />
           </button>
         </div>
 

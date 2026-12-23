@@ -1,3 +1,4 @@
+import { Zap } from "lucide-react";
 import { useMemo } from "react";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
@@ -88,7 +89,7 @@ const CPAvgOnlineMatrix = () => {
     >
       {/* Header */}
       <HeaderList
-        icon="⚡️"
+        icon={<Zap size="1em" className="inline" />}
         title={t.cpAvgOnlineMatrix.title}
         text={t.cpAvgOnlineMatrix.subtitle}
       />

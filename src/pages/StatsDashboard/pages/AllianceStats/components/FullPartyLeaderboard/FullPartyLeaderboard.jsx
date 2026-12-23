@@ -1,3 +1,4 @@
+import { Crown, Trophy } from "lucide-react";
 import { useMemo } from "react";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
@@ -75,7 +76,7 @@ const FullPartyLeaderboard = () => {
     >
       {/* Header */}
       <HeaderList
-        icon="👑"
+        icon={<Crown size="1em" className="inline" />}
         title={t.fullPartyLeaderboard.title}
         text={t.fullPartyLeaderboard.subtitle}
       />
@@ -87,7 +88,7 @@ const FullPartyLeaderboard = () => {
           to-transparent border border-amber-500/30 rounded-xl p-2 md:p-4 flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
-            <span className="text-xs md:text-3xl">🏆</span>
+            <span className="text-xs md:text-3xl"><Trophy size="1em" className="inline" /></span>
             <div>
               <span className="text-xs uppercase font-bold text-amber-400 tracking-wider block">
                 {t.fullPartyLeaderboard.championLabel}

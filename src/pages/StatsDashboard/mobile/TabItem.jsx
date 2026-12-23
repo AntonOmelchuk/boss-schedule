@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 const TabItem = ({ setActiveTab, onClose, isActive, label }) => {
   const activeStyles = isActive
     ? "bg-sky-500/20 text-sky-400 border border-sky-500/30"
@@ -14,7 +15,7 @@ const TabItem = ({ setActiveTab, onClose, isActive, label }) => {
         ${activeStyles}`}
     >
       <span>{label}</span>
-      {isActive && <span className="text-sky-400 font-bold">✓</span>}
+      {isActive && <span className="text-sky-400 font-bold"><Check size="1em" className="inline" /></span>}
     </button>
   );
 };

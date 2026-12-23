@@ -1,3 +1,4 @@
+import { Castle, Package, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import Loader from "../../components/UI/Loader";
@@ -236,7 +237,7 @@ const CpManagementPage = () => {
                     <ClanCrest allyCrest={allyCrest} crest={crest} />
                   ) : (
                     <span className="text-sm shrink-0">
-                      {isUnassigned ? "📦" : "🏰"}
+                      {isUnassigned ? <Package size="1em" /> : <Castle size="1em" />}
                     </span>
                   )}
                   <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
@@ -255,7 +256,7 @@ const CpManagementPage = () => {
                       onClick={() => handleDeleteClanConfirm(id)}
                       className="text-slate-500 hover:text-red-400 text-xs transition cursor-pointer p-0.5"
                     >
-                      ✕
+                      <X size="1em" className="inline" />
                     </button>
                   )}
                 </div>

@@ -1,3 +1,4 @@
+import { Dices } from "lucide-react";
 import { useEffect } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -38,7 +39,7 @@ const LootRandomizerPage = () => {
               hover:to-yellow-300 active:scale-95 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20
               flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
-            <span>🎲</span> {t.loot.runDistributionBtn}
+            <span><Dices size="1em" className="inline" /></span> {t.loot.runDistributionBtn}
           </button>
         </div>
 

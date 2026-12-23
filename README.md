@@ -221,3 +221,14 @@ on each side, separated by commas or line breaks. Save to publish or clear a lis
 Entries under `regroups/events/{key}/siegeParticipants/{alliance,enemy}` remain public
 until changed. Review them before each siege. The participant button appears when either
 side has entries. These lists do not change territory control or the siege schedule.
+
+### Clan PVP
+
+Monday through Saturday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
+The upcoming regroup appears in the PVP category, including Schedule Builder, and supports
+personal PWA reminders through the `clan-pvp` push key.
+
+In **Admin → Respawn → Clan PVP**, choose a UTC date and click **Skip** before the reminder window.
+This sets `regroups/clanPvp/skips/YYYY-MM-DD` to boolean `true`. **Restore** removes only that date.
+The Discord bot checks this flag around 18:30 UTC. It does not cancel an already posted message,
+other alerts, the live timer, or personal Web Push reminders.

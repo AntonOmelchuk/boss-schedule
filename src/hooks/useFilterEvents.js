@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 
 import { PVP_EVENTS } from "../constants/eventData";
-import { TIME_FILTERS } from "../constants/general";
+import { CATEGORIES, TIME_FILTERS } from "../constants/general";
 import useAppStore from "../store/useAppStore";
+import { clanPvpWindow } from "../utils/clanPvp";
 import { getEmojiIcon, getSingleEventTimestamp } from "../utils/general";
 import useCurrentTime from "./useCurrentTime";
 
@@ -51,7 +52,10 @@ const useFilterEvents = () => {
     todayEnd.setUTCHours(24, 0, 0, 0);
     const todayEndTs = todayEnd.getTime();
 
-    return baseMergedEvents
+    const { next } = clanPvpWindow(now);
+    return baseMergedEvents.concat({
+      id: "clan-pvp", name: "Clan PVP", type: "clan-pvp", ts: next, category: CATEGORIES.PVP,
+    })
       .filter(({ category }) => filters[category] !== false)
       .filter((e) => e.ts > now)
       .filter((e) => timeFilter === TIME_FILTERS.AllTime || e.ts <= todayEndTs)

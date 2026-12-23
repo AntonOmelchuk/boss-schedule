@@ -101,6 +101,7 @@ const useAppStore = create(
         );
 
         Object.keys(updatedAlerts).forEach((eventId) => {
+          if (eventId === "clan-pvp") return; // Recurring schedule is calculated outside Firebase events.
           const eventTs = activeEventsMap.get(eventId);
 
           // If there is not event among active || respawn time left

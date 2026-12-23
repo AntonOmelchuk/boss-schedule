@@ -1,3 +1,4 @@
+import { Gift, X } from "lucide-react";
 import { useState } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
@@ -70,7 +71,7 @@ const LootBuilder = () => {
         {/* Header */}
         <div className="flex items-center justify-between bg-slate-900/40 p-3 rounded-2xl border border-slate-800">
           <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <span>🎁</span> {t.loot.lotsTitle} ({lots.length})
+            <span><Gift size="1em" className="inline" /></span> {t.loot.lotsTitle} ({lots.length})
           </h3>
           <button
             onClick={addLot}
@@ -124,7 +125,7 @@ const LootBuilder = () => {
                       className="text-slate-500 hover:text-red-400 text-xs font-bold p-1 transition-colors"
                       title="Видалити лот"
                     >
-                      ✕
+                      <X size="1em" className="inline" />
                     </button>
                   )}
                 </div>
@@ -195,7 +196,7 @@ const LootBuilder = () => {
                         }}
                         className="text-slate-500 hover:text-red-400 ml-1 font-bold text-xs"
                       >
-                        ✕
+                        <X size="1em" className="inline" />
                       </button>
                     </div>
                   ))}

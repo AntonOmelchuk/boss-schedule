@@ -1,3 +1,4 @@
+import { Settings, X } from "lucide-react";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -50,14 +51,14 @@ const SettingsModal = ({ isOpen, onClose }) => {
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-            <span>⚙️</span> {t.settingsTitle}
+            <span><Settings size="1em" className="inline" /></span> {t.settingsTitle}
           </h3>
           <button
             onClick={closeSettings}
             className="text-slate-400 hover:text-white text-xl font-bold p-1 rounded-lg hover:bg-slate-800
               transition-colors cursor-pointer"
           >
-            ✕
+            <X size="1em" className="inline" />
           </button>
         </div>
 

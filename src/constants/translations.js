@@ -140,7 +140,7 @@ export default {
     ],
 
     // Screenshot Tool
-    sbScreenshotBtn: "📸 Знімок",
+    sbScreenshotBtn: "Знімок",
     sbDiscordSend: "Надіслати в Discord",
     sbDiscordSending: "Надсилаємо…",
     sbDiscordServer: "Сервер Discord",
@@ -148,8 +148,8 @@ export default {
     sbDiscordNoChannels: "Немає доступного каналу Discord для публікації.",
     sbDiscordSent: "Надіслано. Відкрити в Discord",
     sbDiscordError: "Не вдалося надіслати розклад. Спробуй ще раз.",
-    sbScreenshotSuccess: "✅ Збережено!",
-    sbScreenshotProgress: "⏳ Малюємо...",
+    sbScreenshotSuccess: "Збережено!",
+    sbScreenshotProgress: "Малюємо...",
     sbShowLimit: "Показувати:",
     sbScheduleFor: "Розклад альянсу",
     sbOn: "на",
@@ -196,21 +196,21 @@ export default {
       lotsTitle: "Конструктор Лотів",
       addLotBtn: "+ Додати Лот",
       customItemPlaceholder: "Власний предмет / опис...",
-      runDistributionBtn: "🎲 Розіграти Лут",
-      simpleRandomizerBtn: "🔀 Перемішати КП",
+      runDistributionBtn: "Розіграти Лут",
+      simpleRandomizerBtn: "Перемішати КП",
       resultsTitle: "Результати Розподілу",
       allianceLootDistributionResult: "Результат розподілу луту альянсу",
       winner: "Переможець",
       lotHeader: "Лот",
       itemsHeader: "Вміст",
       rollHeader: "Випало (Кубик)",
-      completeBtn: "✅ Завершити та очистити",
+      completeBtn: "Завершити та очистити",
       completeConfirm:
         "Це завершить поточний розподіл і очистить усі лоти. Продовжити?",
-      screenshotBtn: "📸 Знімок результатів",
+      screenshotBtn: "Знімок результатів",
       mobileModeNotice:
-        "📱 Мобільний режим: доступна швидке перемішування списку КП",
-      rollingAnimation: "🎲 Кидаємо кубики...",
+        "Мобільний режим: доступна швидке перемішування списку КП",
+      rollingAnimation: "Кидаємо кубики...",
       emptyLotNotice: "Додайте хоча б один предмет або текст у лот",
       catAll: "Всі",
       catWeapon: "Зброя",
@@ -492,13 +492,13 @@ export default {
 
     performanceChart: {
       title: "Продуктивність",
-      tabSorted: "📊 Відсортовано",
-      tabRandom: "🎲 Випадково",
+      tabSorted: "Відсортовано",
+      tabRandom: "Випадково",
     },
 
     cpConsistencyMatrix: {
       title: "Стабільність Відвідуваності КП (%)",
-      badge: "Матриця Надійності 📊",
+      badge: "Матриця Надійності",
       subtitle:
         "Відсоток усіх івентів альянсу, відвіданих кожною КП (відсортовано за активністю)",
       attendanceRateName: "Відсоток відвідуваності",
@@ -518,7 +518,7 @@ export default {
 
     allianceActivityComboChart: {
       title: "Відвідуваність Альянсу та Тренд Середнього Значення",
-      badge: "Клікни на бар для деталізації 💡",
+      badge: "Клікни на бар для деталізації",
       subtitle:
         "Загальна відвідуваність івентів із лінією ковзного середнього за 5 івентів.",
       subtitleHighlight:
@@ -607,8 +607,8 @@ export default {
       formTitle: "Підтвердження присутності",
       formSubtitle: "Вкажіть вашу КП та нікнейм для реєстрації присутніх",
       nicknameLabel: "Ігровий Нікнейм",
-      typeManuallyBtn: "Ввести вручну ✏️",
-      selectFromListBtn: "Вибрати зі списку 📋",
+      typeManuallyBtn: "Ввести вручну",
+      selectFromListBtn: "Вибрати зі списку",
       customNamePlaceholder: "Введіть ваш точний нікнейм",
       systemReady: "Система готова",
       loggedIn: "Авторизовано",
@@ -679,7 +679,7 @@ export default {
       defaultTitle: "PvP Турнір Альянсу",
       bracketTitle: "Турнірна Сітка",
       byeNotice: "Авто-прохід у наступний раунд",
-      finalRound: "Фінал 🏆",
+      finalRound: "Фінал",
       semiFinalRound: "Півфінал",
       quarterFinalRound: "Чвертьфінал",
       singleBracketTitle: "Сітка (Single Elimination)",
@@ -739,7 +739,7 @@ export default {
       epic: "Епік",
     },
     errors: {
-      failedToLoad: "⚠️ Не вдалося завантажити дані",
+      failedToLoad: "Не вдалося завантажити дані",
       defaultTitle: "Не вдалося завантажити дані дашборду",
       retry: "Повторити",
     },
@@ -947,7 +947,7 @@ export default {
     ],
 
     // Screenshot Tool
-    sbScreenshotBtn: "📸 Screenshot",
+    sbScreenshotBtn: "Screenshot",
     sbDiscordSend: "Send to Discord",
     sbDiscordSending: "Sending…",
     sbDiscordServer: "Discord server",
@@ -955,8 +955,8 @@ export default {
     sbDiscordNoChannels: "No Discord channel is available for posting.",
     sbDiscordSent: "Sent. Open in Discord",
     sbDiscordError: "Could not send the schedule. Try again.",
-    sbScreenshotSuccess: "✅ Saved!",
-    sbScreenshotProgress: "⏳ Capturing...",
+    sbScreenshotSuccess: "Saved!",
+    sbScreenshotProgress: "Capturing...",
     sbShowLimit: "Show:",
     sbScheduleFor: "Alliance Schedule",
     sbOn: "for",
@@ -1002,20 +1002,20 @@ export default {
       lotsTitle: "Lots Builder",
       addLotBtn: "+ Add Lot",
       customItemPlaceholder: "Custom item / description...",
-      runDistributionBtn: "🎲 Roll Loot",
-      simpleRandomizerBtn: "🔀 Shuffle Parties",
+      runDistributionBtn: "Roll Loot",
+      simpleRandomizerBtn: "Shuffle Parties",
       resultsTitle: "Distribution Results",
       allianceLootDistributionResult: "Alliance Loot Distribution Result",
       winner: "Winner",
       lotHeader: "Lot",
       itemsHeader: "Items",
       rollHeader: "Roll",
-      completeBtn: "✅ Complete & Clear",
+      completeBtn: "Complete & Clear",
       completeConfirm:
         "This will finish the current loot session and clear all lots. Continue?",
-      screenshotBtn: "📸 Take Screenshot",
-      mobileModeNotice: "📱 Mobile Mode: Quick party shuffle available",
-      rollingAnimation: "🎲 Rolling dice...",
+      screenshotBtn: "Take Screenshot",
+      mobileModeNotice: "Mobile Mode: Quick party shuffle available",
+      rollingAnimation: "Rolling dice...",
       emptyLotNotice: "Add at least one item or custom text to a lot",
       catAll: "All",
       catWeapon: "Weapon",
@@ -1294,13 +1294,13 @@ export default {
 
     performanceChart: {
       title: "Performance",
-      tabSorted: "📊 Sorted",
-      tabRandom: "🎲 Random",
+      tabSorted: "Sorted",
+      tabRandom: "Random",
     },
 
     cpConsistencyMatrix: {
       title: "CP Attendance Consistency Rate (%)",
-      badge: "Reliability Matrix 📊",
+      badge: "Reliability Matrix",
       subtitle:
         "Percentage of all alliance events attended by each CP (Sorted by activity)",
       attendanceRateName: "Attendance Rate",
@@ -1320,7 +1320,7 @@ export default {
 
     allianceActivityComboChart: {
       title: "Alliance Attendance & Moving Average Trend",
-      badge: "Click bar to Deep Dive 💡",
+      badge: "Click bar to Deep Dive",
       subtitle: "Total event attendance with 5-event moving average line.",
       subtitleHighlight:
         "Click on any event bar to inspect CP breakdown below.",
@@ -1408,8 +1408,8 @@ export default {
       formTitle: "Confirm Presence",
       formSubtitle: "Select your CP and character name to confirm AFK status",
       nicknameLabel: "Nickname",
-      typeManuallyBtn: "Type manually ✏️",
-      selectFromListBtn: "Select from list 📋",
+      typeManuallyBtn: "Type manually",
+      selectFromListBtn: "Select from list",
       customNamePlaceholder: "Type your exact character name",
       systemReady: "System Ready",
       loggedIn: "Authorized",
@@ -1429,7 +1429,7 @@ export default {
       secretCodePlaceholder: "Enter 4-digit code",
       invalidSecretCode: "Invalid secret code. Please check and try again.",
       expiredError: "This AFK check has expired.",
-      expiredButtonText: "Time Expired ⏳",
+      expiredButtonText: "Time Expired",
       loadingCheckStatus: "Checking system status...",
       noActiveCheckTitle: "No Active Proof Check",
       noActiveCheckSubtitle:
@@ -1480,7 +1480,7 @@ export default {
       defaultTitle: "Alliance PvP Tournament",
       bracketTitle: "Tournament Bracket",
       byeNotice: "Bye advancement",
-      finalRound: "Finals 🏆",
+      finalRound: "Finals",
       semiFinalRound: "Semi-Finals",
       quarterFinalRound: "Quarter-Finals",
       singleBracketTitle: "Single Elimination Bracket",
@@ -1541,7 +1541,7 @@ export default {
       epic: "Epic",
     },
     errors: {
-      failedToLoad: "⚠️ Failed to load data",
+      failedToLoad: "Failed to load data",
       defaultTitle: "Failed to load dashboard data",
       retry: "Retry",
     },

@@ -1,11 +1,12 @@
+import { Swords, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { DASHBOARD_TABS } from "../../../constants/general";
 import TabItem from "./TabItem";
 
 const TAB_OPTIONS = [
-  { id: DASHBOARD_TABS.ATTENDANCE, label: "📊 Attendance Analytics" },
-  { id: DASHBOARD_TABS.EPICS, label: "💎 Epic Treasury & Loot" },
+  { id: DASHBOARD_TABS.ATTENDANCE, label: "Attendance Analytics" },
+  { id: DASHBOARD_TABS.EPICS, label: "Epic Treasury & Loot" },
 ];
 
 const MobileTabDrawer = ({ isOpen, onClose, activeTab, setActiveTab }) => {
@@ -36,7 +37,7 @@ const MobileTabDrawer = ({ isOpen, onClose, activeTab, setActiveTab }) => {
             className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center
               justify-center hover:text-slate-100"
           >
-            ✕
+            <X size="1em" className="inline" />
           </button>
         </div>
 
@@ -65,7 +66,7 @@ const MobileTabDrawer = ({ isOpen, onClose, activeTab, setActiveTab }) => {
              text-amber-400 font-bold text-sm flex items-center justify-center gap-2
              hover:bg-amber-500/20 transition cursor-pointer"
           >
-            <span>⚔️</span> Go to Boss Respawn
+            <span><Swords size="1em" className="inline" /></span> Go to Boss Respawn
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Camera } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -104,7 +105,7 @@ const MatchListWithPagination = ({
             className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl
               border border-slate-700 transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
           >
-            <span>📸</span>
+            <span><Camera size="1em" className="inline" /></span>
             <span>
               {isCapturing
                 ? t.tournament?.savingScreenshot

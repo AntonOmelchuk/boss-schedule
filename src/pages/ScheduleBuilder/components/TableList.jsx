@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { MapPin } from "lucide-react";
 
 import BadgeOwner from "../../../components/BadgeOwner/BadgeOwner";
@@ -69,7 +70,7 @@ const TableList = ({
                     className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100
                       transition-all p-1 text-xs font-bold cursor-pointer"
                   >
-                    ✕
+                    <X size="1em" className="inline" />
                   </button>
                 </div>
               </td>

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 
@@ -69,7 +70,7 @@ export const TimezoneBlock = ({
               onClick={() => removeTimezone(tz)}
               className="text-red-400 hover:text-red-300 font-bold ml-1 cursor-pointer"
             >
-              ✕
+              <X size="1em" className="inline" />
             </button>
           </span>
         ))}

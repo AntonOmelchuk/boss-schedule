@@ -1,3 +1,4 @@
+import { Hourglass, TriangleAlert, Users } from "lucide-react";
 import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -36,7 +37,7 @@ const PartySelector = () => {
           className="w-100 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-base text-amber-400
           font-bold animate-pulse"
         >
-          ⏳ {t.loadingPartyList}...
+          <Hourglass size="1em" className="inline" /> {t.loadingPartyList}...
         </div>
       </div>
     );
@@ -49,7 +50,7 @@ const PartySelector = () => {
           className="w-100 bg-red-950/30 border border-red-500/30 rounded-2xl p-4 flex justify-between items-center
           text-base text-red-400"
         >
-          <span>⚠️ {t.loot.partiesError}</span>
+          <span><TriangleAlert size="1em" className="inline" /> {t.loot.partiesError}</span>
           <button
             onClick={() => setAttempt((value) => value + 1)}
             className="px-3 py-1 bg-red-600/20 hover:bg-red-600/40 rounded-lg font-bold border border-red-500/30
@@ -75,7 +76,7 @@ const PartySelector = () => {
             sm:text-[1.3125rem] sm:uppercase sm:tracking-wide hover:text-amber-400 transition-colors
             cursor-pointer select-none"
         >
-          <span aria-hidden="true">👥</span>
+          <span aria-hidden="true"><Users size="1em" className="inline" /></span>
           <span>{t.loot.partiesTitle}</span>
           <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-sm tabular-nums text-slate-200">
             {activeCount}/{parties.length}

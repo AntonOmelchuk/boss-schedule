@@ -12,6 +12,7 @@ import {
   parseOcrBossList,
   utcInputStringToSeconds,
 } from "../../../utils/respawnHelper";
+import ClanPvpAlerts from "../components/ClanPvpAlerts";
 import EventSelect from "../components/EventSelect";
 import OCRImageUploader from "../components/OCRImageUploader";
 
@@ -133,6 +134,7 @@ const RespawnModule = () => {
         </p>
       </div>
 
+      <ClanPvpAlerts />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* OCR Uploader & Crop */}
         <div className="flex flex-col gap-4">

@@ -1,3 +1,4 @@
+import { Camera, CircleCheck, Dices, Swords, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
@@ -20,7 +21,7 @@ const LootResults = () => {
         className="p-12 text-center rounded-2xl border border-amber-500/30 bg-slate-900/80 backdrop-blur-xl
         flex flex-col items-center gap-4 animate-pulse"
       >
-        <span className="text-5xl animate-bounce">🎲</span>
+        <span className="text-5xl animate-bounce"><Dices size="1em" className="inline" /></span>
         <h3 className="text-xl font-black text-amber-400">
           {t.loot.rollingAnimation}
         </h3>
@@ -43,15 +44,15 @@ const LootResults = () => {
   // Determine button text and styling based on current screenshot status
   const getScreenshotBtnContent = () => {
     if (screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress) {
-      return t.sbScreenshotProgress || "⏳ Capturing...";
+      return t.sbScreenshotProgress || "Capturing...";
     }
     if (screenshotStatus === MAKE_SCREENSHOT_STATUS.Success) {
-      return t.sbScreenshotSuccess || "✅ Saved!";
+      return t.sbScreenshotSuccess || "Saved!";
     }
     if (screenshotStatus === MAKE_SCREENSHOT_STATUS.Error) {
-      return "❌ Error";
+      return "Error";
     }
-    return t.loot.screenshotBtn || "📸 Screenshot";
+    return t.loot.screenshotBtn || "Screenshot";
   };
 
   const screenshotStyles =
@@ -63,7 +64,7 @@ const LootResults = () => {
     <div className="space-y-4 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 className="text-lg font-black text-amber-400 tracking-tight flex items-center gap-2">
-          🏆 {t.loot.resultsTitle}
+          <Trophy size="1em" className="inline" /> {t.loot.resultsTitle}
         </h3>
         <div className="flex items-center gap-2">
           <button
@@ -72,7 +73,7 @@ const LootResults = () => {
             className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center
               gap-1.5 ${screenshotStyles} disabled:opacity-50`}
           >
-            {getScreenshotBtnContent()}
+            <Camera size="1em" className="inline" /> {getScreenshotBtnContent()}
           </button>
 
           <button
@@ -80,7 +81,7 @@ const LootResults = () => {
             className="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30
               font-bold text-xs transition-all cursor-pointer"
           >
-            {t.loot.completeBtn}
+            <CircleCheck size="1em" className="inline" /> {t.loot.completeBtn}
           </button>
         </div>
       </div>
@@ -92,7 +93,7 @@ const LootResults = () => {
       >
         <div className="border-b border-slate-800 pb-3 flex items-center">
           <span className="text-base font-black text-amber-500 uppercase tracking-widest">
-            ⚔️ {t.loot.allianceLootDistributionResult}
+            <Swords size="1em" className="inline" /> {t.loot.allianceLootDistributionResult}
           </span>
           <span className="text-xs text-slate-300 font-semibold pl-4">
             ({new Date().toLocaleDateString()})

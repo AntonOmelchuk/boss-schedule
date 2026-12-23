@@ -185,9 +185,9 @@ export const SORT = {
 };
 
 export const WINNER_ICONS = {
-  0: "🥇",
-  1: "🥈",
-  2: "🥉",
+  0: "text-amber-400",
+  1: "text-slate-300",
+  2: "text-orange-500",
 };
 
 // Map for epic from backend

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useEffect } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
@@ -40,7 +41,7 @@ const VideoModal = ({ video, onClose }) => {
             className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white
               transition-all flex items-center justify-center cursor-pointer"
           >
-            ✕
+            <X size="1em" className="inline" />
           </button>
         </div>
 

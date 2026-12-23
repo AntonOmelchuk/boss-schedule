@@ -1,4 +1,5 @@
 import { getAuth } from "firebase/auth";
+import { CircleCheck, Hourglass, KeyRound, Zap } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 
 import UserIdentityForm from "../../../components/FormControls/UserIdentityForm";
@@ -153,7 +154,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
           className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center
           justify-center mx-auto text-2xl"
         >
-          ✅
+          <CircleCheck size="1em" className="inline" />
         </div>
         <div>
           <h3 className="text-base font-bold text-emerald-400">
@@ -201,7 +202,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
             </span>
           </div>
           <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-            <span>⚡</span> {event_name || t.afkChecker.formTitle}
+            <span><Zap size="1em" className="inline" /></span> {event_name || t.afkChecker.formTitle}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {t.afkChecker.formSubtitle}
@@ -217,7 +218,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
                 : "bg-rose-500/10 text-rose-400 border-rose-500/30 animate-pulse"
             }`}
           >
-            <span>⏳</span>
+            <span><Hourglass size="1em" className="inline" /></span>
             <span>{formatTimeRemaining(secondsLeft)}</span>
           </div>
         )}
@@ -266,7 +267,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
       {requires_code !== false && (
         <div>
           <label className="block text-xs font-bold text-slate-300 mb-1.5">
-            🔑 {t.afkChecker?.secretCodeLabel}
+            <KeyRound size="1em" className="inline" /> {t.afkChecker?.secretCodeLabel}
           </label>
           <input
             type="text"

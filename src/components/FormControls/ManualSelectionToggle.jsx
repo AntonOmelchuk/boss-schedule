@@ -1,3 +1,5 @@
+import { List, Pencil } from "lucide-react";
+
 import useTranslation from "../../hooks/useTranslation";
 
 export default function ManualSelectionToggle({ manual, onClick, disabled }) {
@@ -7,9 +9,11 @@ export default function ManualSelectionToggle({ manual, onClick, disabled }) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="cursor-pointer text-left py-1 text-xs font-medium leading-tight text-amber-400 hover:text-amber-300
+      className="inline-flex items-center gap-1.5 cursor-pointer text-left py-1 text-xs font-medium
+        leading-tight text-amber-400 hover:text-amber-300
         disabled:opacity-50"
     >
+      {manual ? <List size={15} /> : <Pencil size={14} />}
       {manual ? t.afkChecker.selectFromListBtn : t.afkChecker.typeManuallyBtn}
     </button>
   );

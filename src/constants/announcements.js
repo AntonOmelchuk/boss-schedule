@@ -1,43 +1,29 @@
-import { Castle, Landmark } from "lucide-react";
+import { Swords } from "lucide-react";
 
 import { LANGUAGES } from "./general";
 import { NAV_ITEMS } from "./routes";
 
 // Publish one current digest so new visitors never have to dismiss old releases.
 const currentAnnouncement = {
-  id: "territory-statistics-2026-12",
-  navigationItem: NAV_ITEMS.STATISTICS,
+  id: "clan-pvp-2026-12",
+  navigationItem: NAV_ITEMS.RESPAWN,
   copy: {
     [LANGUAGES.UA]: { heading: "Що нового", close: "Закрити" },
     [LANGUAGES.EN]: { heading: "What’s new", close: "Close" },
   },
   updates: [
     {
-      path: "/statistics#castles",
-      icon: Castle,
+      path: "/#clan-pvp",
+      icon: Swords,
       [LANGUAGES.UA]: {
-        title: "Замки",
-        description: "У статистиці видно, скільки замків контролює кожна сторона. "
-          + "Натисніть на сегмент шкали, щоб побачити лише її замки.",
+        title: "Clan PVP",
+        description: "З понеділка по суботу, 19:00–20:00 UTC. Під час бою на сторінці «Респавн» "
+          + "видно, скільки часу залишилося. Увімкніть фільтр PVP, щоб побачити наступний регруп.",
       },
       [LANGUAGES.EN]: {
-        title: "Castles",
-        description: "See how many castles each side controls. Select a section of the bar "
-          + "to show only the castles held by that side.",
-      },
-    },
-    {
-      path: "/statistics#clan-halls",
-      icon: Landmark,
-      [LANGUAGES.UA]: {
-        title: "Клан-холи",
-        description: "На картках клан-холів і замків вказано клан-власник, його лідера й дату "
-          + "наступної облоги. Час показано у вашому часовому поясі.",
-      },
-      [LANGUAGES.EN]: {
-        title: "Clan Halls",
-        description: "Each clan hall and castle card shows the owning clan, its leader and the next "
-          + "siege in your local time.",
+        title: "Clan PVP",
+        description: "Monday through Saturday, 19:00–20:00 UTC. Respawn shows the time remaining "
+          + "during the fight. Enable the PVP filter to see the next regroup.",
       },
     },
   ],

@@ -1,3 +1,4 @@
+import { Microscope } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { BREAKPOINTS } from "../../../../../../constants/general";
@@ -62,7 +63,7 @@ const EventDeepDive = ({ selectedEventLabel, onSelectEvent }) => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
         <HeaderList
-          icon="🔬"
+          icon={<Microscope size="1em" className="inline" />}
           title={t.eventDeepDive.title}
           text={t.eventDeepDive.subtitle}
         />

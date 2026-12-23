@@ -1,4 +1,5 @@
 import { onValue, ref } from "firebase/database";
+import { Hourglass } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -59,7 +60,7 @@ const AfkProofPage = () => {
       <div className="max-w-xl mx-auto py-8 px-4 space-y-6">
         {!activeCheck || !activeCheck.is_active ? (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3 shadow-xl">
-            <span className="text-4xl">⏳</span>
+            <span className="text-4xl"><Hourglass size="1em" className="inline" /></span>
             <h3 className="text-base font-bold text-white">
               {t.afkChecker?.noActiveCheckTitle}
             </h3>

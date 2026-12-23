@@ -1,3 +1,5 @@
+import { Crown } from "lucide-react";
+
 const BadgeOwner = ({ badgeClass, badgeIcon, owner, withoutBorder }) => {
   const cleanBadgeClass = withoutBorder
     ? badgeClass?.replace(/\bbg-\S+/g, "").replace(/\bborder-\S+/g, "")
@@ -13,7 +15,7 @@ const BadgeOwner = ({ badgeClass, badgeIcon, owner, withoutBorder }) => {
         animate-pulse transition-all truncate
         ${withoutBorderClasses} ${cleanBadgeClass}`}
     >
-      {badgeIcon || ""} {owner}
+      {badgeIcon && <Crown size="1em" />} {owner}
     </span>
   );
 };
