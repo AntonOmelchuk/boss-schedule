@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clanPvpWindow, validPvpDate } from "../src/utils/clanPvp.js";
+import { clanPvpProgress, clanPvpWindow, validPvpDate } from "../src/utils/clanPvp.js";
 
 const start = Date.UTC(2026, 11, 23, 19);
 test("progress runs for exactly one hour starting at 19:00 UTC", () => {
@@ -20,4 +20,13 @@ test("skip dates and next regroup always use server days", () => {
   assert.equal(clanPvpWindow(Date.UTC(2026, 11, 27, 19)).next, monday);
   assert.equal(validPvpDate("2026-12-26"), true);
   for (const date of ["2026-12-27", "2026-02-30", "12/26/2026", ""]) assert.equal(validPvpDate(date), false);
+});
+
+test("preview and the real indicator share progress and stop at one hour", () => {
+  for (const minute of [0, 30, 59]) {
+    const elapsed = minute * 60000;
+    const { active, percent, remaining } = clanPvpWindow(start + elapsed);
+    assert.deepEqual(clanPvpProgress(elapsed), { active, percent, remaining });
+  }
+  assert.equal(clanPvpProgress(3600000).active, false);
 });

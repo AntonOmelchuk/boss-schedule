@@ -10,6 +10,13 @@ export function clanPvpWindow(now) {
   if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1);
   return {
     next: day.getTime(),
+    ...clanPvpProgress(active ? elapsed : -1),
+  };
+}
+
+export function clanPvpProgress(elapsed) {
+  const active = elapsed >= 0 && elapsed < HOUR;
+  return {
     active,
     percent: active ? elapsed / HOUR * 100 : 0,
     remaining: active ? Math.ceil((HOUR - elapsed) / 1000) : 0,

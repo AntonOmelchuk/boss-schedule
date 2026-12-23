@@ -99,6 +99,9 @@ test("siege lists resolve clan aliases independently of ownership for castles an
     const { rows, counts } = getHoldings(data, clans, category, now);
     assert.equal(rows[0].participants.alliance[0].clan.crest, "crest");
     assert.equal(rows[0].participants.enemy[0].title, "Red");
+    assert.equal(rows[0].participants.updatedAt, null);
+    data.Test.siegeParticipants.updatedAt = 1798054200000;
+    assert.equal(getHoldings(data, clans, category, now).rows[0].participants.updatedAt, 1798054200000);
     assert.equal(counts.neutral, 1);
   }
 });

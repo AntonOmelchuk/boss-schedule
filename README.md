@@ -249,3 +249,15 @@ In **Admin → Respawn → Clan PVP**, choose a UTC date and click **Skip** befo
 This sets `regroups/clanPvp/skips/YYYY-MM-DD` to boolean `true`. **Restore** removes only that date.
 The Discord bot checks this flag around 18:30 UTC. It does not cancel an already posted message,
 other alerts, the live timer, or personal Web Push reminders.
+
+### Previewing Clan PVP and checking registration freshness
+
+Admin → Bot tests → Clan PVP shows the live indicator with a simulated elapsed time.
+Moving the slider only changes the preview. The send button separately requests a private
+TEST embed from IronGatesManager using the chosen UTC start. No scheduled alerts are modified.
+For the actual Respawn layout, run npm run dev and append /?clanPvpPreview=30 to the local
+origin (0–59 elapsed minutes). The query override is disabled in production builds.
+
+Saving a changed participant list writes siegeParticipants/updatedAt in Firebase server
+milliseconds. Ownership or teleport edits leave it untouched. For manual Firebase imports,
+set that timestamp with the lists. Older lists without a timestamp show an unknown update time.

@@ -8,29 +8,30 @@ import useTranslation from "../../../hooks/useTranslation";
 import { getDiscordSession } from "../../../services/discordSession";
 import { db } from "../../../services/firebase";
 import useAuthStore from "../../../store/useAuthStore";
-import { eventGroups } from "../../../utils/allianceDirectory";
 import { hallLocation } from "../../../utils/clanHall";
 import { dateToUtcInputString, utcInputStringToSeconds } from "../../../utils/respawnHelper";
+import ClanPvp from "../../MainPage/components/ClanPvp";
 import EventSelect from "../components/EventSelect";
 
+const clanPvp = { event: "Clan PVP", category: "clan-events", type: "clan-pvp" };
 const inHalfAnHour = () => dateToUtcInputString(new Date(Date.now() + 30 * 60000));
 
 export default function BotTestsModule() {
   const { t } = useTranslation();
   const labels = t.admin.botTests;
   const uid = useAuthStore((state) => state.user?.discord_id);
-  const [events, setEvents] = useState({});
-  const [selected, setSelected] = useState("");
+  const [events, setEvents] = useState({ "clan-pvp": clanPvp });
+  const [preview, setPreview] = useState(() => ({ minute: 30, since: Date.now() }));
+  const [selected, setSelected] = useState("clan-pvp");
   const [time, setTime] = useState(inHalfAnHour);
   const [pending, setPending] = useState(null);
   const [messageUrl, setMessageUrl] = useState("");
   const location = hallLocation(events[selected]);
 
   useEffect(() => onValue(ref(db, "regroups/events"), (snapshot) => {
-    const data = snapshot.val() || {};
+    const data = { ...snapshot.val(), "clan-pvp": clanPvp };
     setEvents(data);
-    const options = Object.values(eventGroups(data)).flat();
-    setSelected((key) => options.some((row) => row.key === key) ? key : options[0]?.key || "");
+    setSelected((key) => data[key] ? key : "clan-pvp");
   }, () => toast.error(t.roster.loadError)), [t.roster.loadError]);
 
   useEffect(() => {
@@ -80,7 +81,10 @@ export default function BotTestsModule() {
         <p className="mt-2 text-sm text-slate-300">{labels.info}</p>
       </div>
       <fieldset disabled={Boolean(pending)} className="grid min-w-0 gap-4 md:grid-cols-2">
-        <EventSelect events={events} selected={selected} onSelect={setSelected} />
+        <EventSelect events={events} selected={selected} onSelect={(key) => {
+          setSelected(key);
+          setPreview({ minute: 30, since: Date.now() });
+        }} />
         <label className="grid min-w-0 gap-1.5 text-xs font-bold text-slate-400">
           <span className="uppercase">{labels.time}</span>
           <input type="datetime-local" required value={time} onChange={(e) => setTime(e.target.value)}
@@ -88,6 +92,18 @@ export default function BotTestsModule() {
               text-white focus:outline-amber-400" />
         </label>
       </fieldset>
+      {selected === "clan-pvp" && (
+        <section className="rounded-xl border border-slate-800 bg-black p-4">
+          <h3 className="text-sm font-semibold text-violet-300">{labels.preview}</h3>
+          <ClanPvp preview={preview} />
+          <label className="mx-auto mt-3 flex max-w-md flex-wrap items-center gap-3 text-sm text-slate-300">
+            {labels.elapsed} · {preview.minute}
+            <input type="range" min="0" max="59" value={preview.minute}
+              onChange={(e) => setPreview({ minute: Number(e.target.value), since: Date.now() })}
+              className="min-w-24 flex-1 cursor-pointer accent-violet-400" />
+          </label>
+        </section>
+      )}
       {location && <p className="text-sm wrap-anywhere text-emerald-300">📍 {location}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={!selected || !uid || Boolean(pending)}

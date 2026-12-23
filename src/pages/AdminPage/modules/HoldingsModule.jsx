@@ -1,4 +1,4 @@
-import { onValue, ref, update } from "firebase/database";
+import { onValue, ref, serverTimestamp, update } from "firebase/database";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -65,7 +65,10 @@ const HoldingsModule = () => {
   const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
   if (isClanHall(currentObj) && skipInput !== skip) changes.skip = skipInput;
 
-  Object.assign(changes, edit.changes);
+  if (Object.keys(edit.changes).length) {
+    Object.assign(changes, edit.changes);
+    changes["siegeParticipants/updatedAt"] = serverTimestamp();
+  }
 
   const handleSave = async () => {
     if (!selectedKey || edit.conflict || isSaving) return;

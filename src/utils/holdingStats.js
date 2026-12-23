@@ -57,6 +57,9 @@ export function getHoldings(events, clans, category, now) {
     for (const group of participantSides) {
       participants[group] = participants[group].map((title) => ({ title, clan: profiles.get(nameKey(title)) }));
     }
+    const updatedAt = event.siegeParticipants?.updatedAt;
+    participants.updatedAt = Number.isSafeInteger(updatedAt) && updatedAt > 0 && updatedAt <= 8640000000000000
+      ? updatedAt : null;
     rows.push({ key, category, name, owner, side, clan, participants,
       ts: nextSiege(event, now), src: illustration(name, category) });
   }
