@@ -1,3 +1,5 @@
+import { Check, X } from "lucide-react";
+
 import { CATEGORIES_STYLE } from "../../../constants/general";
 import useFilterEvents from "../../../hooks/useFilterEvents";
 import useTranslation from "../../../hooks/useTranslation";
@@ -31,7 +33,7 @@ const FilterBlock = ({
                   transition-all cursor-pointer
                   ${isActive ? CATEGORIES_STYLE[cat] : "border-slate-800/60 text-slate-500"}`}
               >
-                {t[cat]} {isActive ? "✓" : "✗"}
+                {t[cat]} {isActive ? <Check className="inline" size={14} /> : <X className="inline" size={14} />}
               </button>
             );
           })}

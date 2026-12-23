@@ -1,3 +1,5 @@
+import { Flame, Gem, Swords, Trophy } from "lucide-react";
+
 import SummaryCard from "../../../../../../components/SummaryCard/SummaryCard";
 import useTranslation from "../../../../../../hooks/useTranslation";
 import useAppStore from "../../../../../../store/useAppStore";
@@ -21,7 +23,7 @@ const SummaryCards = () => {
       {/* 1. Total Epics Farmed */}
       <SummaryCard
         title={t.summaryCards.totalEventsTitle}
-        icon="💎"
+        icon={<Gem size="1em" className="inline" />}
         value={total_events}
         subtext={t.summaryCards.totalEventsSubtext}
         valueColor="text-sky-400"
@@ -30,7 +32,7 @@ const SummaryCards = () => {
       {/* 2. Weekly MVP CP */}
       <SummaryCard
         title={t.summaryCards.mvpCpTitle}
-        icon="🔥"
+        icon={<Flame size="1em" className="inline" />}
         value={weekly_mvp_cp}
         subtext={t.summaryCards?.mvpCpSubtext}
         valueColor="text-emerald-400"
@@ -39,7 +41,7 @@ const SummaryCards = () => {
       {/* 3. Peak Event Record */}
       <SummaryCard
         title={t.summaryCards.peakRecordTitle}
-        icon="🏆"
+        icon={<Trophy size="1em" className="inline" />}
         value={peak_event_players}
         valueUnit={t.summaryCards.peakRecordUnit}
         subtext={<span title={peak_event_label}>{peak_event_label}</span>}
@@ -49,7 +51,7 @@ const SummaryCards = () => {
       {/* 4. Weekly Avg Turnout */}
       <SummaryCard
         title={t.summaryCards.avgTurnoutTitle}
-        icon="⚔️"
+        icon={<Swords size="1em" className="inline" />}
         value={weekly_avg_turnout}
         valueUnit={t.summaryCards.avgTurnoutUnit}
         subtext={t.summaryCards.avgTurnoutSubtext}

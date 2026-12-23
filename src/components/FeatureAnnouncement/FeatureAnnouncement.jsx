@@ -37,9 +37,9 @@ export default function FeatureAnnouncement({ announcement, onDismiss, mobile })
           const Icon = update.icon;
           const label = <><Icon size={16} aria-hidden="true" />{title}</>;
           return (
-            <section key={update.path} className="pt-3 pb-3 first:pt-1 last:pb-0">
+            <section key={update.id ?? update.path} className="pt-3 pb-3 first:pt-1 last:pb-0">
               <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                {mobile && update.desktopOnly ? label : (
+                {!update.path || (mobile && update.desktopOnly) ? label : (
                   <Link to={update.path} onClick={onDismiss}
                     className="inline-flex items-center gap-2 rounded py-1 text-sky-300 hover:underline">
                     {label}<ArrowUpRight size={15} aria-hidden="true" />

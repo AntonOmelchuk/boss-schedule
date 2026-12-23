@@ -1,3 +1,5 @@
+import { Gem, Trophy } from "lucide-react";
+
 import InfoIcon from "../../../../../../components/InfoIcon/InfoIcon";
 import { EPIC_COLORS } from "../../../../../../constants/general";
 
@@ -14,7 +16,7 @@ const EpicPrices = ({ epicPrices, isPricesHovered, setIsPricesHovered }) => {
               text-slate-300 hover:text-amber-400 transition-all shadow-sm cursor-help group"
       >
         <span className="text-base group-hover:scale-110 transition-transform">
-          💎
+          <Gem size="1em" className="inline" />
         </span>
         <span className="text-xs xl:text-sm">Epic Prices (GB)</span>
         <InfoIcon />
@@ -31,7 +33,7 @@ const EpicPrices = ({ epicPrices, isPricesHovered, setIsPricesHovered }) => {
             flex flex-col gap-2.5"
           >
             <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
-              <span className="text-base">🏆</span>
+              <span className="text-base"><Trophy size="1em" className="inline" /></span>
               <h4 className="text-xs font-bold text-slate-200">
                 Epic Boss Values
               </h4>

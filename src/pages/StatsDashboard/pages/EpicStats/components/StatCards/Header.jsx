@@ -1,3 +1,4 @@
+import { Gem } from "lucide-react";
 const Header = () => {
   return (
     <div>
@@ -10,7 +11,7 @@ const Header = () => {
           md:py-0.5 rounded-full bg-amber-500/10
          text-amber-400 border border-amber-500/20"
         >
-          Weekly Share Sync 💎
+          Weekly Share Sync <Gem size="1em" className="inline" />
         </span>
       </div>
       <p className="text-xs min-[1880px]:text-xl text-slate-400 mt-1">

@@ -1,3 +1,5 @@
+import { Wrench } from "lucide-react";
+
 import useTranslation from "../hooks/useTranslation";
 
 /**
@@ -30,7 +32,7 @@ const MaintenanceGuard = ({ maintenanceStatus, children }) => {
               className="w-20 h-20 rounded-2xl bg-slate-950 border border-amber-500/20 flex items-center justify-center
               text-4xl shadow-inner shadow-amber-500/5"
             >
-              🛠️
+              <Wrench size="1em" className="inline" />
             </div>
 
             {/* Translation Text Content */}

@@ -3,6 +3,7 @@ import {
   SingleEliminationBracket as GLootSingleBracket,
   SVGViewer,
 } from "@g-loot/react-tournament-brackets";
+import { Trophy } from "lucide-react";
 import { useMemo } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
@@ -47,7 +48,7 @@ const SingleEliminationBracket = ({
     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4 relative">
       <div className="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <span className="text-xl">🏆</span>{" "}
+          <span className="text-xl"><Trophy size="1em" className="inline" /></span>{" "}
           {t.tournament.singleBracketTitle || "Сітка (Single Elimination)"}
         </h3>
       </div>
@@ -125,7 +126,7 @@ const SingleEliminationBracket = ({
                           <div className="flex items-center gap-2 truncate pr-2">
                             {isWinner && (
                               <span className="text-emerald-400 text-xs">
-                                🏆
+                                <Trophy size="1em" className="inline" />
                               </span>
                             )}
                             <span className="truncate">

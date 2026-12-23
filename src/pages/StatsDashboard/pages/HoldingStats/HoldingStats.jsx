@@ -74,9 +74,10 @@ function Balance({ labels, counts, filter, onFilter, total }) {
             bg-linear-to-b from-white/60 via-transparent to-black/20" />
         </div>
         <button type="button" onClick={() => onFilter(null)} disabled={!filter}
-          className="self-start pt-1 sm:pt-3 text-[11px] sm:text-xs xl:text-lg font-bold uppercase tracking-wider
+          className={`${counts.neutral ? "row-start-3 self-start pt-2 sm:pt-3" : "row-start-1 self-end pb-2 sm:pb-3"}
+            text-[11px] sm:text-xs xl:text-lg font-bold uppercase tracking-wider
             text-sky-300
-            enabled:cursor-pointer disabled:text-slate-400">
+            enabled:cursor-pointer disabled:text-slate-400`}>
           {filter ? labels.all : labels.total} · {total}
         </button>
       </div>

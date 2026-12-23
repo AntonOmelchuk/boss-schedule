@@ -1,3 +1,5 @@
+import { Medal } from "lucide-react";
+
 import { SORT, WINNER_ICONS } from "../../../../../../constants/general";
 
 const CPNameItem = ({ cpName, index, viewMode }) => {
@@ -36,7 +38,7 @@ const CPNameItem = ({ cpName, index, viewMode }) => {
       <span
         className={`text-base min-[1820px]:text-lg font-mono font-bold text-slate-500 ${numberWidth}`}
       >
-        {icon && viewMode !== SORT.PRIORITY ? icon : `#${index + 1}`}
+        {icon && viewMode !== SORT.PRIORITY ? <Medal size={18} className={icon} /> : `#${index + 1}`}
       </span>
       <span className={`transition ${font} ${color}`}>{cpName}</span>
     </div>

@@ -1,3 +1,4 @@
+import { Medal } from "lucide-react";
 import { useMemo } from "react";
 
 import { WINNER_ICONS } from "../../../../constants/general";
@@ -49,7 +50,7 @@ const IGMetricBarMatrix = ({
                   <span
                     className={`text-sm font-mono font-bold text-slate-500 ${numberWidth}`}
                   >
-                    {iconSymbol ? iconSymbol : `#${index + 1}`}
+                    {iconSymbol ? <Medal size={18} className={iconSymbol} /> : `#${index + 1}`}
                   </span>
                   <span className={`transition ${font} ${color}`}>
                     {member.name}

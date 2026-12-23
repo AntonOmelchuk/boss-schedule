@@ -1,4 +1,5 @@
 import { onValue, ref, remove, set, update } from "firebase/database";
+import { Swords } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -141,7 +142,7 @@ const TournamentPage = () => {
             <TournamentSetupForm starting={starting} handleStartTournament={handleStartTournament} />
           ) : (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
-              <span className="text-3xl">⚔️</span>
+              <span className="text-3xl"><Swords size="1em" className="inline" /></span>
               <h3 className="text-sm font-bold text-white">
                 {t.tournament?.noActiveTournamentTitle}
               </h3>

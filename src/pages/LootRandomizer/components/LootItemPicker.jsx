@@ -1,3 +1,4 @@
+import { Package, Shield } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { LOOT_CATEGORIES, LOOT_PRESETS } from "../../../constants/lootItems";
@@ -30,7 +31,7 @@ const LootItemPicker = ({ onSelectItem }) => {
       id: LOOT_CATEGORIES.JEWELRY,
       label: `${t.loot?.catJew}`,
     },
-    { id: LOOT_CATEGORIES.MISC, label: `💎 ${t.loot?.catMisc}` },
+    { id: LOOT_CATEGORIES.MISC, label: t.loot?.catMisc },
   ];
 
   // Safely group filtered items by their `set` field
@@ -64,7 +65,7 @@ const LootItemPicker = ({ onSelectItem }) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          <span>📦</span> {t.loot.lootPickerTitle}
+          <span><Package size="1em" className="inline" /></span> {t.loot.lootPickerTitle}
         </h3>
         <span
           className="text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border
@@ -102,7 +103,7 @@ const LootItemPicker = ({ onSelectItem }) => {
                   className="text-[10px] font-black uppercase tracking-widest text-amber-400/90 bg-amber-500/10
                   px-2 py-0.5 rounded border border-amber-500/20"
                 >
-                  🛡️ {group.setName}
+                  <Shield size="1em" className="inline" /> {group.setName}
                 </span>
                 <div className="h-1px bg-slate-800 flex-1" />
               </div>

@@ -1,9 +1,18 @@
 /* eslint-disable max-len */
-import { Shield, Sword } from "lucide-react";
+import { Castle, Flag, Hourglass, Landmark, Shield, Skull, Sword, Swords, Trophy } from "lucide-react";
 import { useState } from "react";
 
+import clanIcon from "../../assets/clan-pvp-icon.webp";
 import { EVENT_TYPES } from "../../constants/general";
 import { holdingArtwork } from "../../utils/holdingIcons";
+
+const symbols = {
+  [EVENT_TYPES.MTB_FULL]: Swords,
+  [EVENT_TYPES.CTB_FULL]: Flag,
+  [EVENT_TYPES.EBC_FULL]: Trophy,
+  [EVENT_TYPES.DM_FULL]: Skull,
+  "Clan PVP": Swords,
+};
 
 const HoldingArtwork = ({ src, scale, fallback }) => {
   const [failed, setFailed] = useState(false);
@@ -69,10 +78,10 @@ const EventIcon = ({
       );
     }
 
-    if (icon) {
-      return icon.length <= 3 ? (
-        icon
-      ) : (
+    const SymbolIcon = Object.hasOwn(symbols, name) ? symbols[name] : null;
+    if (SymbolIcon) return <SymbolIcon size="66%" className="text-amber-300" />;
+    if (icon && icon.length > 3) {
+      return (
         <img
           src={icon}
           className="rounded-xl h-full w-full object-cover"
@@ -80,10 +89,13 @@ const EventIcon = ({
         />
       );
     }
-    return "⏳";
+    const Fallback = category === "siege" ? Castle : category === "ch" ? Landmark : icon ? Swords : Hourglass;
+    return <Fallback size="65%" />;
   };
 
-  const artwork = holdingArtwork(name, category, icon);
+  const artwork = name === "Clan PVP"
+    ? { src: clanIcon, scale: 1 }
+    : holdingArtwork(name, category, icon);
 
   return (
     <div

@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+  .pvp-glow { animation: pvp-light 2s ease-in-out infinite alternate; }
+  .pvp-swords { animation: pvp-emblem 2s ease-in-out infinite alternate; }
+  @keyframes pvp-light {
+    from { opacity: .25; }
+    to { opacity: .9; box-shadow: 0 0 14px #ffffff38; }
+  }
+  @keyframes pvp-emblem {
+    from { transform: scale(.96); filter: drop-shadow(0 0 4px #f59e0b55); }
+    to { transform: scale(1.06); filter: drop-shadow(0 0 12px #fb923c99); }
+  }
+}

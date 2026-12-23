@@ -1,3 +1,5 @@
+import { CalendarDays, ScrollText } from "lucide-react";
+
 import Tab from "../../../../../../components/UI/Tab";
 import { FARMED_EPIC_FILTERS, SORT } from "../../../../../../constants/general";
 
@@ -22,7 +24,7 @@ const HeaderWithControl = ({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
       <div>
         <h3 className="text-sm xl:text-lg font-bold text-slate-100 flex items-center">
-          <span>📜 Epic Bosses Kill History</span>
+          <span><ScrollText size="1em" className="inline" /> Epic Bosses Kill History</span>
           <span
             className="text-[10px] md:text-xs xl:text-lg font-semibold px-2 py-0.5
               rounded-full bg-slate-800 text-sky-400 border
@@ -45,7 +47,7 @@ const HeaderWithControl = ({
             text-xs font-semibold text-slate-300 hover:text-slate-100 hover:border-slate-700 cursor-pointer transition"
           title="Toggle Date Order"
         >
-          <span>📅 Date:</span>
+          <span><CalendarDays size="1em" className="inline" /> Date:</span>
           <span className="text-sky-400 font-bold">
             {sortOrder === SORT.DESC ? "Newest First ↓" : "Oldest First ↑"}
           </span>
