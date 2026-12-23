@@ -14,6 +14,13 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       includeAssets: ["favicon.ico", "apple-touch-icon.png"],
+      // Optional desktop features should not download during PWA installation.
+      injectManifest: {
+        globIgnores: [
+          "**/{AdminPage,IronGatesPage,TournamentPage,RechartsWrapper,CartesianChart}-*.js",
+          "**/{EpicStats,Bar,Line,Legend,CustomTreemap,EventDeepDive,CPProgressLineChart}-*.js",
+        ],
+      },
       devOptions: {
         enabled: true,
         type: "module",

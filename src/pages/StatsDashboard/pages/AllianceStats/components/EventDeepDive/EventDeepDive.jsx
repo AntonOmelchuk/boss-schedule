@@ -1,5 +1,5 @@
 import { Microscope } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, useEffect, useMemo, useState } from "react";
 
 import { BREAKPOINTS } from "../../../../../../constants/general";
 import useMediaQuery from "../../../../../../hooks/useMediaQuery";
@@ -7,8 +7,9 @@ import useTranslation from "../../../../../../hooks/useTranslation";
 import useAppStore from "../../../../../../store/useAppStore";
 import HeaderList from "../HeaderList/HeaderList";
 import CPList from "./CPList";
-import CustomTreemap from "./CustomTreemap";
 import KeyMetrics from "./KeyMetrics";
+
+const CustomTreemap = lazy(() => import("./CustomTreemap"));
 
 const EventDeepDive = ({ selectedEventLabel, onSelectEvent }) => {
   const { t } = useTranslation();
