@@ -2,6 +2,7 @@
 import { Castle, Flag, Hourglass, Landmark, Shield, Skull, Sword, Swords, Trophy } from "lucide-react";
 import { useState } from "react";
 
+import clanIcon from "../../assets/clan-pvp-icon.webp";
 import { EVENT_TYPES } from "../../constants/general";
 import { holdingArtwork } from "../../utils/holdingIcons";
 
@@ -92,7 +93,9 @@ const EventIcon = ({
     return <Fallback size="65%" />;
   };
 
-  const artwork = holdingArtwork(name, category, icon);
+  const artwork = name === "Clan PVP"
+    ? { src: clanIcon, scale: 1 }
+    : holdingArtwork(name, category, icon);
 
   return (
     <div
