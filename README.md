@@ -186,7 +186,7 @@ list after login and compare it with production without saving.
 ### 📡 API Endpoints Overview
 
 - GET /api/cp-stats — Calculates CP statistics and Pareto analysis.
-- GET /api/timeline — Returns clan timeline events.
+- GET /api/timeline — Returns clan timeline events and summary cards from the same sheet read.
 - GET /api/epics — Processes epic boss drop history, warehouse loot, and CP distribution.
 - GET /api/summary — Returns summary cards metrics.
 - POST /api/push/subscribe — Registers or updates a device Web Push subscription and its alerts.
@@ -207,6 +207,17 @@ frames crop the older castle artwork’s top and bottom padding while retaining 
 Rune and clan hall artwork is square and needs no additional zoom. Schedule ownership and Out prime
 labels occupy a dedicated aligned status column.
 Local assets also avoid cross-origin image downloads when exporting a Schedule screenshot.
+
+### CP attendance rankings
+
+[Statistics → DKP Points](https://iron-gates.vercel.app/statistics#points) uses the DKP overview for
+points and the AllyActivities timeline for attendance. Each party counts an event only when at least
+one player attended. Both rankings include parties that first appear later in the timeline.
+
+- **Full Party** ranks by events with 9 or more players, then by their percentage of attended events.
+- **CP Average Online Capacity** averages players across attended events. Parties with at least 10
+  attended events come first. Each group sorts by average, then by events attended.
+- **Consistency** measures attendance against all recorded events, including those a party missed.
 
 ### Territory statistics
 

@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -11,64 +10,11 @@ import {
 } from "recharts";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import CustomTooltip from "./CustomTooltip";
 
-const CPConsistencyMatrix = () => {
+const CPConsistencyMatrix = ({ matrixData }) => {
   const { t } = useTranslation();
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
-
-  const matrixData = useMemo(() => {
-    if (!rawTimeline.length) return [];
-
-    const totalEventsCount = rawTimeline.length;
-    const systemKeys = ["date", "action", "event_label", "total_players"];
-
-    // 1. Unique CP
-    const cpNames = Object.keys(rawTimeline[0]).filter(
-      (key) => !systemKeys.includes(key),
-    );
-
-    // 2. Calculate data for each CP
-    const stats = cpNames.map((cp) => {
-      let attendedEvents = 0;
-      let totalPlayersSum = 0;
-
-      rawTimeline.forEach((entry) => {
-        const count = Number(entry[cp]) || 0;
-        if (count > 0) {
-          attendedEvents += 1;
-          totalPlayersSum += count;
-        }
-      });
-
-      const attendanceRate = Math.round(
-        (attendedEvents / totalEventsCount) * 100,
-      );
-      const avgOnline =
-        attendedEvents > 0
-          ? Math.round((totalPlayersSum / attendedEvents) * 10) / 10
-          : 0;
-
-      return {
-        cpName: cp,
-        attendanceRate, // % visiting
-        attendedEvents,
-        totalEvents: totalEventsCount,
-        avgOnline,
-      };
-    });
-
-    // 3. Sort from more active to less || if equal -> sort by average online
-    return stats.sort(
-      (a, b) =>
-        b.attendanceRate - a.attendanceRate || b.avgOnline - a.avgOnline,
-    );
-  }, [rawTimeline]);
-
-  if (!rawTimeline.length) return null;
+  if (!matrixData.length) return null;
 
   const chartHeight = Math.max(400, matrixData.length * 32);
 
