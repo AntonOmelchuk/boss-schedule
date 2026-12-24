@@ -1,6 +1,16 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "has": [{ "type": "host", "value": "iron-gates.vercel.app" }],
+      "destination": "https://alliance-analytics.onrender.com/api/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "has": [{ "type": "host", "value": "iron-gates-git-dev-tobe-l2.vercel.app" }],
+      "destination": "https://alliance-analytics.onrender.com/api/:path*"
+    },
+    {
       "source": "/assets/dualA-CaafoKt0.png",
       "destination": "/loot/dual-swords.png"
     },
