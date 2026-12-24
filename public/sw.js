@@ -5,6 +5,14 @@ import { CacheFirst } from "workbox-strategies";
 
 precacheAndRoute(self.__WB_MANIFEST || []);
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 // The precache route wins for the app shell. Cache other hashed JS chunks
 // only after the user actually opens that feature.
 registerRoute(

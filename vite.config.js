@@ -1,22 +1,40 @@
+import { env } from "node:process";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { version } from "./package.json";
+
+const build = env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || Date.now().toString(36);
+
 export default defineConfig({
+  define: { "import.meta.env.VITE_BUILD_ID": JSON.stringify(build) },
   plugins: [
+    {
+      name: "release-metadata",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "version.json",
+          source: JSON.stringify({ version, build }),
+        });
+      },
+    },
     react(),
     tailwindcss(),
     VitePWA({
       strategies: "injectManifest",
       srcDir: "public",
       filename: "sw.js",
-      registerType: "autoUpdate",
+      registerType: "prompt",
       injectRegister: "auto",
       includeAssets: ["favicon.ico", "apple-touch-icon.png"],
       // Optional desktop features should not download during PWA installation.
       injectManifest: {
         globIgnores: [
+          "**/version.json",
           "**/{AdminPage,IronGatesPage,TournamentPage,RechartsWrapper,CartesianChart}-*.js",
           "**/{EpicStats,Bar,Line,Legend,CustomTreemap,EventDeepDive,CPProgressLineChart}-*.js",
         ],
