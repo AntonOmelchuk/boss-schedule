@@ -35,13 +35,13 @@ const AllianceStats = () => {
         <>
           <DeferredChart><PerformanceChart /></DeferredChart>
           <DeferredChart><CPConsistencyMatrix matrixData={rankings.consistency} /></DeferredChart>
-          <DeferredChart><CPProgressLineChart /></DeferredChart>
           <DeferredChart><ActivityChart onEventClick={setSelectedEvent} /></DeferredChart>
         </>
       )}
       <DeferredChart>
         <EventDeepDive selectedEventLabel={selectedEvent} onSelectEvent={setSelectedEvent} />
       </DeferredChart>
+      {isDesktop && <DeferredChart><CPProgressLineChart /></DeferredChart>}
     </div>
   );
 };

@@ -36,6 +36,9 @@ self.addEventListener("push", function (event) {
       const data = event.data.json();
 
       title = data.title || title;
+      if (data.eventId === "clan-pvp") {
+        title = title.replace(/ \(\d{1,2}:\d{2}\)$/, "");
+      }
       options.body = data.body || options.body;
       options.tag = data.eventId || options.tag;
       options.data.eventId = data.eventId;
