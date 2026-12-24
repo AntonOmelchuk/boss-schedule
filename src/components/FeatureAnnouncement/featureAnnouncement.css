@@ -37,3 +37,9 @@
 @media (prefers-reduced-motion: reduce) {
   .feature-announcement-highlight { animation: none; }
 }
+
+.feature-announcement--settings {
+  inset-inline: auto 0;
+  translate: none;
+  width: min(23rem, calc(100vw - 2rem));
+}

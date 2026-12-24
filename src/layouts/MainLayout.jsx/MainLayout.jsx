@@ -34,7 +34,7 @@ const MainLayout = ({ children }) => {
   );
   const showAnnouncement = announcement && !onAnnouncedPage
     && !["/iron-gates", "/admin", "/onboarding", "/auth/callback", "/404"].includes(pathname)
-    && (isDesktop || (shouldShowTabs && pathname !== "/statistics"))
+    && (announcement.settings || isDesktop || (shouldShowTabs && pathname !== "/statistics"))
     && (shownAt === null || shownAt === key);
 
   useEffect(() => {
@@ -69,7 +69,7 @@ const MainLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-black flex flex-col text-slate-200 font-sans">
       {/* 1. Header inside min-h-screen container */}
-      <Header announcement={isDesktop && showAnnouncement ? announcement : null} onDismiss={dismissAnnouncement} />
+      <Header announcement={showAnnouncement && (isDesktop || announcement.settings) ? announcement : null} onDismiss={dismissAnnouncement} />
 
       {/* 2. Main content takes all available free space */}
       <Toaster />
@@ -79,7 +79,7 @@ const MainLayout = ({ children }) => {
 
       {/* 3. Footer automatically snaps to the bottom if space allows */}
       {isDesktop ? <Footer /> : shouldShowTabs && (
-        <MobileTabs announcement={showAnnouncement ? announcement : null} onDismiss={dismissAnnouncement} />
+        <MobileTabs announcement={showAnnouncement && !announcement.settings ? announcement : null} onDismiss={dismissAnnouncement} />
       )}
     </div>
   );
