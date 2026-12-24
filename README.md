@@ -46,6 +46,10 @@ list. Totals include participating guest profiles. Each browser profile can cont
 one record per account and a separate anonymous guest record. Counts are approximate,
 not a census of unique people or installed apps.
 
+Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
+Both can change language and check the app version, including in PWA mode.
+The diagnostics release digest highlights this header control on desktop and mobile.
+
 **Settings → Share app diagnostics** is off by default. Enable it once per browser
 profile and account on each stable site. It stays on across visits and app updates
 until disabled or site data is cleared. The earlier dev prompt mentioning seven days
