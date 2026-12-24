@@ -5,6 +5,7 @@ import { onValue, ref } from "firebase/database";
 import { lazy, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
+import { ActivityReporter } from "./components/SettingsModal/Diagnostics";
 import LoadBoundary from "./components/UI/LoadBoundary";
 import { CATEGORIES, EVENT_TYPES } from "./constants/general";
 import { MARKETPLACE_ROUTE } from "./constants/routes";
@@ -201,6 +202,7 @@ function App() {
               <Route path="*" element={<Navigate to="/404" replace />} />
             </Routes>
           </PageContent>
+          <ActivityReporter />
           <Analytics />
         </MainLayout>
       </MaintenanceGuard>

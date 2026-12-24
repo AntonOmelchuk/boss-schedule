@@ -40,6 +40,19 @@ supplies Active and Seasonal names for profiles. Manual entry and existing profi
 **Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
 The shortcut and the route share the same access check. Each role sees its permitted tabs.
 
+**Admin → System Status** shows API latency, build adoption and mobile launch modes
+for the current site over 24 hours or seven days. Select a metric to filter the member
+list. Totals include participating guest profiles. Each browser profile can contribute
+one record per account and a separate anonymous guest record. Counts are approximate,
+not a census of unique people or installed apps.
+
+Reporting is opt-in in **Settings → App diagnostics** on the stable sites. No report is
+sent before consent. The visible page reports on startup and roughly every 15 minutes.
+Turning sharing off stops reports and requests deletion. Old records expire after seven days.
+Deploy the system status API and the build metadata update first. Old releases without the
+reporter cannot be counted. Only ADMIN can read the report. The server verifies membership.
+Keep the Firebase node `client_activity_v1` closed to direct client access.
+
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
 Use **Alliance roster → Add CP to roster** to create an active or seasonal party. Only the name
