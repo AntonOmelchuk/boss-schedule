@@ -12,6 +12,7 @@ import useAuthStore from "../../store/useAuthStore";
 import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
 import DeveloperCredits from "./DeveloperCredits";
+import { DiagnosticsSetting } from "./Diagnostics";
 import LanguageSwitcher from "./LanguageSwitcher";
 import RoleBadge from "./RoleBadge";
 
@@ -155,6 +156,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
 
         {/* Section 2: Language Switcher */}
         <LanguageSwitcher />
+        <DiagnosticsSetting />
 
         {/* Section 3: Default Push Notification Lead Time Slider */}
         {isPWA && <AlertsSlider />}
