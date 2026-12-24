@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 
+import ReleaseToast from "../../components/UI/ReleaseToast";
 import { getUnseenAnnouncement } from "../../constants/announcements";
 import { BREAKPOINTS } from "../../constants/general";
 import { MARKETPLACE_ROUTE } from "../../constants/routes";
@@ -56,6 +57,7 @@ const MainLayout = ({ children }) => {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden flex flex-col">
         <Toaster />
+        <ReleaseToast />
         <MagicSparks />
         <SkyStars />
 
@@ -71,6 +73,7 @@ const MainLayout = ({ children }) => {
 
       {/* 2. Main content takes all available free space */}
       <Toaster />
+      <ReleaseToast />
       <SkyStars />
       <main className="flex-1 w-full mx-auto p-2.5 md:p-8">{children}</main>
 

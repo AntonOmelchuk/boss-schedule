@@ -14,6 +14,14 @@ import { rosterEn, rosterUa } from "./rosterTranslations";
 
 export default {
   [LANGUAGES.UA]: {
+    releaseNotice: {
+      available: "Доступне оновлення",
+      hint: "Збережіть зміни перед перезавантаженням сторінки.",
+      later: "Пізніше",
+      update: "Оновити зараз",
+      updating: "Оновлення…",
+      failed: "Не вдалося оновити застосунок. Перевірте з’єднання та спробуйте ще раз.",
+    },
     navMarketplace: marketplaceUa.title,
     marketplace: marketplaceUa,
     roster: rosterUa,
@@ -837,6 +845,14 @@ export default {
     },
   },
   [LANGUAGES.EN]: {
+    releaseNotice: {
+      available: "Update available",
+      hint: "Save any changes before reloading this page.",
+      later: "Later",
+      update: "Update now",
+      updating: "Updating…",
+      failed: "Could not update the app. Check your connection and try again.",
+    },
     navMarketplace: marketplaceEn.title,
     marketplace: marketplaceEn,
     roster: rosterEn,

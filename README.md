@@ -238,6 +238,12 @@ Snapshots expire after 24 hours. Browsers that block storage still support live 
 Deploy the analytics API before the frontend. Clients fall back to the existing DKP endpoints
 if the new combined endpoint returns 404. Castles and Clan Halls still use live data.
 
+Every production build emits `/version.json` with the app version and a build ID.
+It stays outside the service worker cache. The app checks when opened or resumed,
+when back online, and every 30 minutes while visible. **Update now** activates the new
+worker and reloads only that tab. **Later** dismisses the current notice. Existing
+clients need to load the first release with this check before they can show it.
+
 The PWA downloads large optional modules on demand, including admin tools, Iron Gates,
 tournaments and chart libraries. Opening a feature for the first time needs a connection.
 The service worker caches previously requested modules separately from the app shell.
