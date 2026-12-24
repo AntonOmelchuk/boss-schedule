@@ -472,16 +472,27 @@ export default {
         "Сортування за співвідношенням GB/PTs від найнижчого до найвищого. КП у топі накопичили найбільше балів відносно отриманого епіку, тому мають найвищий пріоритет на наступний дроп.",
     },
 
+    attendancePeriod: {
+      title: "Відвідуваність",
+      days: "днів",
+      all: "Весь час",
+      note: "Період не змінює баланс DKP та чергу пріоритету.",
+      unavailable: "Немає дат подій. Показано всю історію.",
+      empty: "За цей період немає подій. Спробуйте довший період.",
+    },
+
     summaryCards: {
       totalEventsTitle: "Всього Івентів",
+      periodMvp: "MVP КП",
+      periodAverage: "Середня явка",
       totalEventsSubtext: "Включаючи облоги",
       mvpCpTitle: "MVP КП Тижня",
-      mvpCpSubtext: "Топ за останні 10 івентів",
+      mvpCpSubtext: "Найбільша сумарна явка",
       peakRecordTitle: "Рекорд Відвідуваності",
       peakRecordUnit: "гравців",
       avgTurnoutTitle: "Середня Явка Тижня",
       avgTurnoutUnit: "сер./івент",
-      avgTurnoutSubtext: "Тренд активності",
+      avgTurnoutSubtext: "Середня кількість гравців за подію",
     },
 
     leaderboard: {
@@ -1294,16 +1305,27 @@ export default {
         "Sorted by GB/PTs ratio from lowest to highest. CPs at the top have accumulated the most points relative to received epics, making them top priority for the next drop.",
     },
 
+    attendancePeriod: {
+      title: "Attendance",
+      days: "Days",
+      all: "All Time",
+      note: "DKP balances and the priority queue stay unchanged.",
+      unavailable: "Event dates are unavailable. Showing all history.",
+      empty: "No events in this period. Try a longer period.",
+    },
+
     summaryCards: {
       totalEventsTitle: "Total Events",
+      periodMvp: "MVP CP",
+      periodAverage: "Avg Turnout",
       totalEventsSubtext: "Including Sieges",
       mvpCpTitle: "Weekly MVP CP",
-      mvpCpSubtext: "Top contributor past 10 events",
+      mvpCpSubtext: "Highest total player attendance",
       peakRecordTitle: "Peak Event Record",
       peakRecordUnit: "players",
       avgTurnoutTitle: "Weekly Avg Turnout",
       avgTurnoutUnit: "avg/event",
-      avgTurnoutSubtext: "Recent activity trend",
+      avgTurnoutSubtext: "Average players per event",
     },
 
     leaderboard: {

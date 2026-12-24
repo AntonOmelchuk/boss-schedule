@@ -247,6 +247,15 @@ Local assets also avoid cross-origin image downloads when exporting a Schedule s
 points and the AllyActivities timeline for attendance. Each party counts an event only when at least
 one player attended. Both rankings include parties that first appear later in the timeline.
 
+The attendance filter defaults to 30 calendar days, including today in UTC. You can also
+select 7 days, 90 days or all history. Cards, attendance rankings, event details and timeline
+charts use the same events. MVP is the party with the highest sum of player counts. Turnout
+uses the sheet's total players per event. Only parties with attendance appear in rankings.
+The DKP balance, priority queue and performance by balance always use the full overview.
+
+Filtering runs locally using the API's parallel `event_dates` array. Undated rows appear only
+in All Time. Older cached responses without dates stay in All Time until the next refresh.
+
 - **Full Party** ranks by events with 9 or more players, then by their percentage of attended events.
 - **CP Average Online Capacity** averages players across attended events. Parties with at least 10
   attended events come first. Each group sorts by average, then by events attended.
