@@ -4,11 +4,11 @@ import toast from "react-hot-toast";
 import { diagnostics } from "../../constants/diagnostics";
 import useTranslation from "../../hooks/useTranslation";
 import { watchActivity } from "../../services/activity";
+import { getInstallation, setSharing } from "../../services/diagnosticPreference";
 import { canReport, reportActivity } from "../../services/systemStatus";
 import useAuthStore from "../../store/useAuthStore";
 
 const eventName = "diagnostics-choice";
-const toastId = "diagnostics-consent";
 
 function listen(listener) {
   window.addEventListener(eventName, listener);
@@ -20,23 +20,28 @@ function listen(listener) {
 }
 
 function useChoice() {
+  const uid = useAuthStore((state) => state.isAuthenticated ? state.user?.discord_id : null);
+  const installation = useSyncExternalStore(listen, () => canReport ? getInstallation(uid) : null);
+  return { uid, installation };
+}
+
+export function ActivityReporter() {
+  const { uid, installation } = useChoice();
+  useEffect(() => {
+    if (installation) return watchActivity(() => reportActivity(uid, installation));
+  }, [uid, installation]);
+  return null;
+}
+
+export function DiagnosticsSetting() {
+  const { uid, installation } = useChoice();
   const { language } = useTranslation();
   const copy = diagnostics[language] || diagnostics.en;
-  const uid = useAuthStore((state) => state.isAuthenticated ? state.user?.discord_id : null);
-  const key = "diagnostics:v1:" + (uid || "guest");
-  const choice = useSyncExternalStore(listen, () => {
-    if (!canReport) return "off";
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return "off";
-    }
-  });
-  const installation = choice && choice !== "off" ? choice : null;
+  if (!canReport) return null;
 
   function choose(enabled) {
     try {
-      localStorage.setItem(key, enabled ? crypto.randomUUID() : "off");
+      setSharing(uid, enabled);
       window.dispatchEvent(new Event(eventName));
       if (installation && !enabled) {
         reportActivity(uid, installation, true).catch(() => toast.error(copy.removeError));
@@ -46,59 +51,21 @@ function useChoice() {
     }
   }
 
-  return { uid, choice, choose, installation, copy };
-}
-
-function ConsentPrompt() {
-  const { uid, copy, choose } = useChoice();
-  return (
-    <div role="region" aria-label={copy.title}
-      className="mb-24 max-w-sm rounded-2xl md:mb-0 border border-sky-500/40 bg-slate-950 p-4 text-left shadow-xl">
-      <strong className="text-sm text-sky-300">{copy.title}</strong>
-      <p className="mt-1 text-xs leading-5 text-slate-200">{uid ? copy.member : copy.guest}</p>
-      <p className="mt-1 text-xs text-slate-400">{copy.settings}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold text-white">
-        <button type="button" onClick={() => choose(false)}
-          className="min-h-10 cursor-pointer rounded-lg bg-slate-800 hover:bg-slate-700">{copy.no}</button>
-        <button type="button" onClick={() => choose(true)}
-          className="min-h-10 cursor-pointer rounded-lg bg-sky-800 hover:bg-sky-700">{copy.yes}</button>
-      </div>
-    </div>
-  );
-}
-
-export function ActivityReporter() {
-  const { uid, choice, installation } = useChoice();
-  useEffect(() => {
-    if (installation) return watchActivity(() => reportActivity(uid, installation));
-    if (choice !== null) return;
-    const timer = setTimeout(() => {
-      toast.custom(<ConsentPrompt />, { id: toastId, duration: Infinity, position: "bottom-center" });
-    }, 10000);
-    return () => {
-      clearTimeout(timer);
-      toast.remove(toastId);
-    };
-  }, [uid, choice, installation]);
-  return null;
-}
-
-export function DiagnosticsSetting() {
-  const { uid, copy, choose, installation } = useChoice();
-  if (!canReport) return null;
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left">
-      <label className="flex cursor-pointer items-center justify-between gap-2 text-sm font-semibold text-slate-200">
-        {copy.title}
-        <span className="flex items-center gap-2 text-xs text-slate-400">
-          {installation ? copy.enabled : copy.disabled}
-          <input type="checkbox" checked={Boolean(installation)} aria-describedby="diagnostics-info"
-            className="size-5 shrink-0 cursor-pointer accent-sky-400" onChange={(e) => choose(e.target.checked)} />
-        </span>
+      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 font-semibold text-slate-200">
+        <span className="text-sm">{copy.title}</span>
+        <input type="checkbox" role="switch" checked={Boolean(installation)} aria-describedby="diagnostics-info"
+          className="peer sr-only" onChange={(e) => choose(e.target.checked)} />
+        <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-700 px-1
+          peer-checked:bg-emerald-600 peer-focus-visible:outline-2 peer-focus-visible:outline-sky-300
+          after:size-4 after:rounded-full after:bg-white motion-safe:after:transition-transform
+          peer-checked:after:translate-x-5" />
       </label>
-      <p id="diagnostics-info" className="mt-2 text-xs leading-5 text-slate-400">
-        {uid ? copy.member : copy.guest}
-      </p>
+      <div id="diagnostics-info" className="space-y-1 text-xs leading-5 text-slate-400">
+        <p>{uid ? copy.member : copy.guest}</p>
+        <p className="text-slate-300">{copy.duration}</p>
+      </div>
     </div>
   );
 }

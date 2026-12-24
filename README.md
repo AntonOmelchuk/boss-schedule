@@ -46,9 +46,17 @@ list. Totals include participating guest profiles. Each browser profile can cont
 one record per account and a separate anonymous guest record. Counts are approximate,
 not a census of unique people or installed apps.
 
-Reporting is opt-in in **Settings → App diagnostics** on the stable sites. No report is
-sent before consent. The visible page reports on startup and roughly every 15 minutes.
-Turning sharing off stops reports and requests deletion. Old records expire after seven days.
+**Settings → Share app diagnostics** is off by default. Enable it once per browser
+profile and account on each stable site. It stays on across visits and app updates
+until disabled or site data is cleared. The earlier dev prompt mentioning seven days
+does not grant ongoing permission. Update checks work with sharing off.
+
+The visible page reports on startup and roughly every 15 minutes while sharing is on.
+Turning sharing off stops reports and requests deletion. After seven days without a
+report, the profile drops out of the dashboard. The next visit can refresh it using
+the same saved preference. The shared API counts requests and 5xx responses in memory
+per server process since its last restart, separately from the activity filters.
+These counters receive no browser reports and store no user identifiers.
 Deploy the system status API and the build metadata update first. Old releases without the
 reporter cannot be counted. Only ADMIN can read the report. The server verifies membership.
 Keep the Firebase node `client_activity_v1` closed to direct client access.
