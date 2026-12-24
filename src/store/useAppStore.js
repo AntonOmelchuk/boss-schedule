@@ -2,12 +2,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import {
-  BASE_URL,
   CATEGORIES,
   LANGUAGES,
   TIME_FILTERS,
 } from "../constants/general";
-import { fetchAllianceStats } from "../services/allianceStats";
 
 const useAppStore = create(
   persist(
@@ -29,14 +27,11 @@ const useAppStore = create(
       // Alliance Stats
       statsData: { pareto: [], summary: {} },
       timelineData: { current_snapshot: [], timeline: [] },
-      isLoading: false,
       isRespawnLoading: false,
-      error: null,
       // Summary Cards
       summaryData: null,
       // Epics Stats
       epicData: null,
-      loadingEpics: false,
 
       defaultLeadTime: 30, // Default lead time in minutes (for settings slider)
       pushAlerts: {}, // Structure: { "zaken": { leadTimeMinutes: 30 } }
@@ -132,54 +127,6 @@ const useAppStore = create(
             return acc;
           }, {}),
         })),
-      fetchAllStatData: async () => {
-        set({ isLoading: true, error: null });
-        try {
-          const data = await fetchAllianceStats(BASE_URL);
-          set({ ...data, isLoading: false });
-        } catch (err) {
-          console.error("Error fetching analytics data:", err);
-          set({ error: err.message, isLoading: false });
-        }
-      },
-
-      fetchEpicData: async () => {
-        set({ loadingEpics: true, error: null });
-        try {
-          const res = await fetch(`${BASE_URL}/api/epics`);
-
-          if (!res.ok) {
-            let errorMessage = `HTTP error! Status: ${res.status}`;
-            try {
-              const errorJson = await res.json();
-              if (errorJson.message) errorMessage = errorJson.message;
-            } catch {
-              throw new Error(errorMessage);
-            }
-          }
-
-          const json = await res.json();
-
-          if (json.status === "success") {
-            set({
-              epicData: { ...json.data },
-              loadingEpics: false,
-            });
-          } else {
-            throw new Error(json.message || "Failed to load epic data");
-          }
-        } catch (err) {
-          console.error("Error fetching epic data:", err);
-
-          const extractedMessage =
-            typeof err === "string"
-              ? err
-              : err?.message ||
-                "Failed to fetch epic data. Please check your connection or CORS settings.";
-
-          set({ error: extractedMessage, loadingEpics: false });
-        }
-      },
     }),
     {
       name: "tracker-storage",

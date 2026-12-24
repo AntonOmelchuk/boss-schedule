@@ -22,6 +22,13 @@ import UsersModule from "./modules/UsersModule";
 
 const ADMIN_TABS = [
   {
+    key: ADMIN_TAB_KEYS.TIMERS,
+    labelKey: "tabTimers",
+    icon: "⏳",
+    component: RespawnModule,
+    allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN, ROLES.ASSISTANT],
+  },
+  {
     key: ADMIN_TAB_KEYS.PROOF,
     labelKey: "tabProof",
     icon: "📸",
@@ -33,13 +40,6 @@ const ADMIN_TABS = [
       ROLES.RAID_CALLER,
       ROLES.ALLY_GENERAL,
     ],
-  },
-  {
-    key: ADMIN_TAB_KEYS.TIMERS,
-    labelKey: "tabTimers",
-    icon: "⏳",
-    component: RespawnModule,
-    allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN, ROLES.ASSISTANT],
   },
   {
     key: "CLANS",

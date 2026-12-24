@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { LANGUAGES } from "../../constants/general";
 import useTranslation from "../../hooks/useTranslation";
 
-export default function FeatureAnnouncement({ announcement, onDismiss, mobile }) {
+export default function FeatureAnnouncement({ announcement, onDismiss, mobile, settings }) {
   const { language } = useTranslation();
   const titleId = useId();
   const copy = announcement.copy[language] || announcement.copy[LANGUAGES.EN];
@@ -15,7 +15,7 @@ export default function FeatureAnnouncement({ announcement, onDismiss, mobile })
   return (
     <aside
       aria-labelledby={titleId}
-      className={`feature-announcement ${mobile ? "feature-announcement--mobile" : ""}`}
+      className={`feature-announcement ${mobile ? "feature-announcement--mobile" : ""} ${settings ? "feature-announcement--settings" : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape") onDismiss();
       }}

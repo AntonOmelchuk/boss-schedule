@@ -1,38 +1,21 @@
 import { Microscope } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, useMemo } from "react";
 
 import { BREAKPOINTS } from "../../../../../../constants/general";
 import useMediaQuery from "../../../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import HeaderList from "../HeaderList/HeaderList";
 import CPList from "./CPList";
-import CustomTreemap from "./CustomTreemap";
 import KeyMetrics from "./KeyMetrics";
 
-const EventDeepDive = ({ selectedEventLabel, onSelectEvent }) => {
+const CustomTreemap = lazy(() => import("./CustomTreemap"));
+
+const EventDeepDive = ({ rawTimeline, selectedIndex, onSelectEvent }) => {
   const { t } = useTranslation();
 
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
-
-  const [activeLabel, setActiveLabel] = useState("");
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
-
-  // Update state after select event
-  useEffect(() => {
-    if (selectedEventLabel) {
-      setActiveLabel(selectedEventLabel);
-    } else if (rawTimeline.length > 0 && !activeLabel) {
-      setActiveLabel(rawTimeline[rawTimeline.length - 1].event_label);
-    }
-  }, [selectedEventLabel, rawTimeline]);
-
-  // Find data for selected event
-  const currentEvent = useMemo(() => {
-    return rawTimeline.find((e) => e.event_label === activeLabel);
-  }, [rawTimeline, activeLabel]);
+  const index = rawTimeline[selectedIndex] ? selectedIndex : rawTimeline.length - 1;
+  const currentEvent = rawTimeline[index];
 
   // Format data for chart
   const cpBreakdown = useMemo(() => {
@@ -70,16 +53,13 @@ const EventDeepDive = ({ selectedEventLabel, onSelectEvent }) => {
 
         {/* Dropdown */}
         <select
-          value={activeLabel}
-          onChange={(e) => {
-            setActiveLabel(e.target.value);
-            if (onSelectEvent) onSelectEvent(e.target.value);
-          }}
+          value={index}
+          onChange={(e) => onSelectEvent(Number(e.target.value))}
           className="bg-slate-900/40 border border-slate-700 text-slate-200 text-sm rounded-xl px-4 py-2
             focus:outline-none focus:border-sky-500 transition cursor-pointer"
         >
-          {rawTimeline.map((item) => (
-            <option key={item.event_label} value={item.event_label}>
+          {rawTimeline.map((item, i) => (
+            <option key={i} value={i}>
               {item.event_label}
             </option>
           ))}

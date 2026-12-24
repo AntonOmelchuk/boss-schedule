@@ -3,13 +3,13 @@ import { CircleCheck, Hourglass, KeyRound, Zap } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 
 import UserIdentityForm from "../../../components/FormControls/UserIdentityForm";
+import { BASE_URL } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
 import useAuthStore from "../../../store/useAuthStore";
 import useCPStore from "../../../store/useCPStore";
 import { formatTimeRemaining } from "../../../utils/general";
 
 const LOCAL_STORAGE_KEY_PREFIX = "afk_proof_submitted_";
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
   const { t } = useTranslation();
@@ -90,7 +90,7 @@ const ProofAfkSubmitForm = ({ activeCheck, isExpired: initialExpired }) => {
     try {
       const currentUser = getAuth().currentUser;
       const idToken = currentUser && !currentUser.isAnonymous ? await currentUser.getIdToken() : null;
-      const response = await fetch(`${API_BASE_URL}/api/proof/submit`, {
+      const response = await fetch(`${BASE_URL}/api/proof/submit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

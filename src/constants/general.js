@@ -7,6 +7,7 @@ import orfenIcon from "../assets/epic/orfen-upd.png";
 import qaIcon from "../assets/epic/qa.png";
 import valakasIcon from "../assets/epic/valakas-upd.png";
 import zakenIcon from "../assets/epic/zaken.png";
+import { apiBaseUrl } from "./deployment";
 
 /**
  * @file constants.js
@@ -31,7 +32,7 @@ export const LANGUAGES = {
   UA: "ua",
 };
 
-export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+export const BASE_URL = apiBaseUrl(globalThis.location?.origin, import.meta.env.VITE_API_URL);
 
 export const TIME_FILTERS = {
   AllTime: "allTime",

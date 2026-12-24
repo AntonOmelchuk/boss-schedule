@@ -12,28 +12,14 @@ import {
 } from "recharts";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import CustomTooltip from "./CustomTooltip";
 
 const MOVING_AVERAGE_WINDOW = 5;
 
-const AllianceActivityComboChart = ({ onEventClick }) => {
+const AllianceActivityComboChart = ({ rawTimeline, onEventClick }) => {
   const { t } = useTranslation();
 
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
-
-  // 1. Get all CPs
-  const allCPNames = useMemo(() => {
-    if (!rawTimeline.length) return [];
-    const systemKeys = ["date", "action", "event_label", "total_players"];
-    return Object.keys(rawTimeline[0]).filter(
-      (key) => !systemKeys.includes(key),
-    );
-  }, [rawTimeline]);
-
-  // 2. Prepare data
+  // Keep each original attendance row for the tooltip.
   const chartData = useMemo(() => {
     if (!rawTimeline.length) return [];
 
@@ -49,22 +35,9 @@ const AllianceActivityComboChart = ({ onEventClick }) => {
       );
       const avgPlayers = Math.round(sumPlayers / windowEntries.length);
 
-      const row = {
-        event_label: entry.event_label,
-        date: entry.date,
-        action: entry.action,
-        total_players: totalPlayers,
-        avg_players: avgPlayers,
-      };
-
-      // Throw players amount for each КП in object for CustomTooltip
-      allCPNames.forEach((cp) => {
-        row[cp] = Number(entry[cp]) || 0;
-      });
-
-      return row;
+      return { ...entry, total_players: totalPlayers, avg_players: avgPlayers };
     });
-  }, [rawTimeline, allCPNames]);
+  }, [rawTimeline]);
 
   if (!rawTimeline.length) return null;
 
@@ -97,8 +70,8 @@ const AllianceActivityComboChart = ({ onEventClick }) => {
             data={chartData}
             margin={{ top: 20, right: 20, left: 0, bottom: 20 }}
             onClick={(state) => {
-              if (state && state.activeLabel) {
-                if (onEventClick) onEventClick(state.activeLabel);
+              if (state?.activeTooltipIndex != null) {
+                onEventClick(Number(state.activeTooltipIndex));
               }
             }}
           >

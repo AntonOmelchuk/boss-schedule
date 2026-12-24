@@ -40,6 +40,31 @@ supplies Active and Seasonal names for profiles. Manual entry and existing profi
 **Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
 The shortcut and the route share the same access check. Each role sees its permitted tabs.
 
+**Admin → System Status** shows API latency, build adoption and mobile launch modes
+for the current site over 24 hours or seven days. Select a metric to filter the member
+list. Totals include participating guest profiles. Each browser profile can contribute
+one record per account and a separate anonymous guest record. Counts are approximate,
+not a census of unique people or installed apps.
+
+Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
+Both can change language and check the app version, including in PWA mode.
+The diagnostics release digest highlights this header control on desktop and mobile.
+
+**Settings → Share app diagnostics** is off by default. Enable it once per browser
+profile and account on each stable site. It stays on across visits and app updates
+until disabled or site data is cleared. The earlier dev prompt mentioning seven days
+does not grant ongoing permission. Update checks work with sharing off.
+
+The visible page reports on startup and roughly every 15 minutes while sharing is on.
+Turning sharing off stops reports and requests deletion. After seven days without a
+report, the profile drops out of the dashboard. The next visit can refresh it using
+the same saved preference. The shared API counts requests and 5xx responses in memory
+per server process since its last restart, separately from the activity filters.
+These counters receive no browser reports and store no user identifiers.
+Deploy the system status API and the build metadata update first. Old releases without the
+reporter cannot be counted. Only ADMIN can read the report. The server verifies membership.
+Keep the Firebase node `client_activity_v1` closed to direct client access.
+
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
 Use **Alliance roster → Add CP to roster** to create an active or seasonal party. Only the name
@@ -160,7 +185,7 @@ npm run dev
 ### Stable dev site (live data)
 
 Use https://iron-gates-git-dev-tobe-l2.vercel.app for the latest successful dev build.
-In Vercel, set the dev branch Preview values for VITE_API_URL, VITE_DISCORD_CLIENT_ID,
+In Vercel, set the dev branch Preview values for VITE_DISCORD_CLIENT_ID,
 VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_DATABASE_URL and
 VITE_VAPID_PUBLIC_KEY to match Production. Redeploy after changing variables.
 Keep the Discord client secret on Render only.
@@ -181,10 +206,18 @@ list after login and compare it with production without saving.
 - Set Build Settings:
   - Build Command: npm run build
   - Publish Directory: dist
-  - Add VITE_API_URL (pointing to Render) and VITE_VAPID_PUBLIC_KEY to environment variables.
+  - Set VITE_VAPID_PUBLIC_KEY and the Firebase and Discord variables above.
+
+Production and the stable dev alias call `/api/*` on their own origin. The host-specific
+rewrites in `vercel.json` forward these requests to Render before the SPA fallback.
+These two hosts ignore VITE_API_URL. Local development, Netlify and other previews
+keep the configured API origin (default `http://localhost:8000`) and existing CORS rules.
+To check a deployment, open `/api/ping` on the stable host and verify the JSON status
+is `ok`. When changing hosts, update both `vercel.json` and `src/constants/deployment.js`.
 
 ### 📡 API Endpoints Overview
 
+- GET /api/alliance-stats — Returns DKP totals, the attendance timeline and summary cards together.
 - GET /api/cp-stats — Calculates CP statistics and Pareto analysis.
 - GET /api/timeline — Returns clan timeline events and summary cards from the same sheet read.
 - GET /api/epics — Processes epic boss drop history, warehouse loot, and CP distribution.
@@ -214,10 +247,41 @@ Local assets also avoid cross-origin image downloads when exporting a Schedule s
 points and the AllyActivities timeline for attendance. Each party counts an event only when at least
 one player attended. Both rankings include parties that first appear later in the timeline.
 
+The attendance filter defaults to 30 calendar days, including today in UTC. You can also
+select 7 days, 90 days or all history. Cards, attendance rankings, event details and timeline
+charts use the same events. MVP is the party with the highest sum of player counts. Turnout
+uses the sheet's total players per event. Only parties with attendance appear in rankings.
+The DKP balance, priority queue and performance by balance always use the full overview.
+
+Filtering runs locally using the API's parallel `event_dates` array. Undated rows appear only
+in All Time. Older cached responses without dates stay in All Time until the next refresh.
+
 - **Full Party** ranks by events with 9 or more players, then by their percentage of attended events.
 - **CP Average Online Capacity** averages players across attended events. Parties with at least 10
   attended events come first. Each group sorts by average, then by events attended.
 - **Consistency** measures attendance against all recorded events, including those a party missed.
+
+### Loading and refreshing statistics
+
+DKP Points and Epic Stats each keep their latest public snapshot in browser storage for
+quick return visits. Visible tabs check for updates after five minutes. **Refresh** requests
+a server update, subject to a 30-second server cooldown. The displayed time is the last
+successful fetch in local time. If an update fails, a warning identifies cached data.
+Snapshots expire after 24 hours. Browsers that block storage still support live updates.
+
+Deploy the analytics API before the frontend. Clients fall back to the existing DKP endpoints
+if the new combined endpoint returns 404. Castles and Clan Halls still use live data.
+
+Every production build emits `/version.json` with the app version and a build ID.
+It stays outside the service worker cache. The app checks when opened or resumed,
+when back online, and every 30 minutes while visible. **Update now** activates the new
+worker and reloads only that tab. **Later** dismisses the current notice. Existing
+clients need to load the first release with this check before they can show it.
+
+The PWA downloads large optional modules on demand, including admin tools, Iron Gates,
+tournaments and chart libraries. Opening a feature for the first time needs a connection.
+The service worker caches previously requested modules separately from the app shell.
+Attendance charts start rendering as they approach the viewport.
 
 ### Territory statistics
 
