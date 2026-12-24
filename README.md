@@ -160,7 +160,7 @@ npm run dev
 ### Stable dev site (live data)
 
 Use https://iron-gates-git-dev-tobe-l2.vercel.app for the latest successful dev build.
-In Vercel, set the dev branch Preview values for VITE_API_URL, VITE_DISCORD_CLIENT_ID,
+In Vercel, set the dev branch Preview values for VITE_DISCORD_CLIENT_ID,
 VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_DATABASE_URL and
 VITE_VAPID_PUBLIC_KEY to match Production. Redeploy after changing variables.
 Keep the Discord client secret on Render only.
@@ -181,7 +181,14 @@ list after login and compare it with production without saving.
 - Set Build Settings:
   - Build Command: npm run build
   - Publish Directory: dist
-  - Add VITE_API_URL (pointing to Render) and VITE_VAPID_PUBLIC_KEY to environment variables.
+  - Set VITE_VAPID_PUBLIC_KEY and the Firebase and Discord variables above.
+
+Production and the stable dev alias call `/api/*` on their own origin. The host-specific
+rewrites in `vercel.json` forward these requests to Render before the SPA fallback.
+These two hosts ignore VITE_API_URL. Local development, Netlify and other previews
+keep the configured API origin (default `http://localhost:8000`) and existing CORS rules.
+To check a deployment, open `/api/ping` on the stable host and verify the JSON status
+is `ok`. When changing hosts, update both `vercel.json` and `src/constants/deployment.js`.
 
 ### 📡 API Endpoints Overview
 

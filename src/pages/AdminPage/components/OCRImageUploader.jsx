@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import Cropper from "react-cropper";
 
+import { BASE_URL } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
 import { cn } from "../../../utils/general";
 import UploadImageInput from "./UploadImageInput";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const OCRImageUploader = ({
   onParsedResults,
@@ -35,7 +34,7 @@ const OCRImageUploader = ({
       formData.append("file", blob, "cropped_respawn.png");
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/ocr/parse-respawn`, {
+        const response = await fetch(`${BASE_URL}/api/ocr/parse-respawn`, {
           method: "POST",
           body: formData,
         });
