@@ -32,22 +32,10 @@ const CP_COLORS = [
   "#facc15",
 ];
 
-const CPProgressLineChart = () => {
+const CPProgressLineChart = ({ rawTimeline, allCPNames }) => {
   const { t } = useTranslation();
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
-
   const selectedCPs = useAppStore((state) => state.selectedCPs);
   const setSelectedCPs = useAppStore((state) => state.setSelectedCPs);
-
-  // List of all CP (Turn off system fields)
-  const allCPNames = useMemo(() => {
-    if (!rawTimeline.length) return [];
-    const firstRow = rawTimeline[0];
-    const systemKeys = ["date", "action", "event_label", "total_players"];
-    return Object.keys(firstRow).filter((key) => !systemKeys.includes(key));
-  }, [rawTimeline]);
 
   // Init checkbox (Default top-5 CP)
   useEffect(() => {
@@ -58,7 +46,7 @@ const CPProgressLineChart = () => {
       });
       setSelectedCPs(initialSelection);
     }
-  }, [allCPNames]);
+  }, [allCPNames, selectedCPs, setSelectedCPs]);
 
   // Cumulative Sum
   const cumulativeData = useMemo(() => {
@@ -93,7 +81,7 @@ const CPProgressLineChart = () => {
   };
 
   const selectAll = (status) => {
-    const updated = {};
+    const updated = { ...selectedCPs };
     allCPNames.forEach((cp) => (updated[cp] = status));
     setSelectedCPs(updated);
   };

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fetchAllianceStats } from "../src/services/allianceStats.js";
-import { buildPartyRankings } from "../src/utils/partyAttendance.js";
+import { attendancePeriod, buildPartyRankings } from "../src/utils/partyAttendance.js";
 
 const names = (list) => list.map((row) => row.cpName);
 
@@ -43,13 +43,50 @@ test("full parties rank by total count first, then the share of events attended"
 });
 
 test("empty history and zero attendance never yield NaN or phantom participation", () => {
-  assert.deepEqual(buildPartyRankings([]), { fullParty: [], averageOnline: [], consistency: [] });
-  const { fullParty } = buildPartyRankings([0, -1, "", null, "n/a", Infinity].map((Empty) => ({ Empty })));
-  assert.equal(fullParty.length, 1);
-  assert.equal(fullParty[0].attendedEvents, 0);
-  assert.equal(fullParty[0].avgOnline, 0);
-  assert.equal(fullParty[0].fullPartyRate, 0);
-  assert.equal(fullParty[0].attendanceRate, 0);
+  for (const events of [[], [0, -1, "", null, "n/a", Infinity].map((Empty) => ({ Empty }))]) {
+    const result = buildPartyRankings(events);
+    assert.deepEqual(result.fullParty, []);
+    assert.deepEqual(result.averageOnline, []);
+    assert.deepEqual(result.consistency, []);
+    assert.equal(result.summary.mvp, undefined);
+  }
+});
+
+test("7 UTC dates include the cutoff, repeated days and new parties, with no 0/0 entries", () => {
+  const history = {
+    timeline: [
+      { Old: 99, total_players: 99 },
+      { A: 9, Old: 0, total_players: 11, event_label: "QA" },
+      { A: 4, BrB1: 9, total_players: 13, event_label: "Core" },
+      { A: 0, BrB1: 9, total_players: 9 },
+      { Future: 4 }, { Unknown: 10 },
+    ],
+    event_dates: ["2026-12-28", "2026-12-29", "2027-01-04", "2027-01-04", "2027-01-05", null],
+  };
+  const now = Date.parse("2027-01-04T23:59:59Z");
+  const week = attendancePeriod(history, 7, now);
+  assert.equal(week.start, "2026-12-29");
+  assert.deepEqual(week.partyNames, ["A", "BrB1"]);
+  assert.deepEqual(week.summary, {
+    totalEvents: 3, avgTurnout: 11, peak: { label: "Core", players: 13 }, mvp: "BrB1",
+  });
+  assert.equal(week.fullParty[0].fullPartyCount, 2);
+  assert.equal(week.consistency[0].attendanceRate, 67);
+  assert.equal(week.averageOnline[1].avgOnline, 6.5);
+  assert.equal(attendancePeriod(history, 0, now).events.length, 6);
+});
+
+test("30 and 90 days have distinct cutoffs, empty windows do not reuse old rankings", () => {
+  const history = { timeline: [{ A: 3 }, { B: 5 }], event_dates: ["2026-01-01", "2026-03-02"] };
+  const now = Date.parse("2026-03-31T00:00:00Z");
+  assert.deepEqual(attendancePeriod(history, 7, now).partyNames, []);
+  assert.deepEqual(attendancePeriod(history, 30, now).partyNames, ["B"]);
+  assert.deepEqual(attendancePeriod(history, 90, now).partyNames, ["A", "B"]);
+  for (const dates of [undefined, [], [null, null], ["2026-01-01"]]) {
+    const fallback = attendancePeriod({ ...history, event_dates: dates }, 7, now);
+    assert.equal(fallback.period, 0);
+    assert.equal(fallback.events.length, 2);
+  }
 });
 
 for (const bundled of [true, false]) {

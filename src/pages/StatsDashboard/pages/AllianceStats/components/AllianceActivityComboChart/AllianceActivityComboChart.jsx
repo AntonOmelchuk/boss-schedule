@@ -12,17 +12,12 @@ import {
 } from "recharts";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import CustomTooltip from "./CustomTooltip";
 
 const MOVING_AVERAGE_WINDOW = 5;
 
-const AllianceActivityComboChart = ({ onEventClick }) => {
+const AllianceActivityComboChart = ({ rawTimeline, onEventClick }) => {
   const { t } = useTranslation();
-
-  const rawTimeline = useAppStore(
-    (state) => state.timelineData?.timeline || [],
-  );
 
   // Keep each original attendance row for the tooltip.
   const chartData = useMemo(() => {
@@ -75,8 +70,8 @@ const AllianceActivityComboChart = ({ onEventClick }) => {
             data={chartData}
             margin={{ top: 20, right: 20, left: 0, bottom: 20 }}
             onClick={(state) => {
-              if (state && state.activeLabel) {
-                if (onEventClick) onEventClick(state.activeLabel);
+              if (state?.activeTooltipIndex != null) {
+                onEventClick(Number(state.activeTooltipIndex));
               }
             }}
           >
