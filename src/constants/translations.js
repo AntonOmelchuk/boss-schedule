@@ -182,6 +182,14 @@ export default {
     navAfkProof: "AFK Чекер",
 
     active: "Активний",
+    statsRefresh: {
+      updated: "Дані оновлено",
+      cached: "Не вдалося оновити. Показано дані за",
+      refresh: "Оновити",
+      updating: "Оновлення…",
+      unavailable: "Статистика тимчасово недоступна",
+      loadingEpics: "Завантаження статистики епіків…",
+    },
     loadingAllianceAnalytics: "Завантаження аналітики альянсу...",
     loadingIGAnalytics: "Завантаження аналітики Iron Gates...",
 
@@ -993,6 +1001,14 @@ export default {
     navAfkProof: "AFK Checker",
 
     active: "Active",
+    statsRefresh: {
+      updated: "Last updated",
+      cached: "Update unavailable. Showing data from",
+      refresh: "Refresh",
+      updating: "Updating…",
+      unavailable: "Statistics temporarily unavailable",
+      loadingEpics: "Loading epic statistics…",
+    },
     loadingAllianceAnalytics: "Loading Alliance Analytics...",
     loadingIGAnalytics: "Loading Iron Gates Analytics...",
 

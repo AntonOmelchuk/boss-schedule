@@ -185,6 +185,7 @@ list after login and compare it with production without saving.
 
 ### 📡 API Endpoints Overview
 
+- GET /api/alliance-stats — Returns DKP totals, the attendance timeline and summary cards together.
 - GET /api/cp-stats — Calculates CP statistics and Pareto analysis.
 - GET /api/timeline — Returns clan timeline events and summary cards from the same sheet read.
 - GET /api/epics — Processes epic boss drop history, warehouse loot, and CP distribution.
@@ -218,6 +219,22 @@ one player attended. Both rankings include parties that first appear later in th
 - **CP Average Online Capacity** averages players across attended events. Parties with at least 10
   attended events come first. Each group sorts by average, then by events attended.
 - **Consistency** measures attendance against all recorded events, including those a party missed.
+
+### Loading and refreshing statistics
+
+DKP Points and Epic Stats each keep their latest public snapshot in browser storage for
+quick return visits. Visible tabs check for updates after five minutes. **Refresh** requests
+a server update, subject to a 30-second server cooldown. The displayed time is the last
+successful fetch in local time. If an update fails, a warning identifies cached data.
+Snapshots expire after 24 hours. Browsers that block storage still support live updates.
+
+Deploy the analytics API before the frontend. Clients fall back to the existing DKP endpoints
+if the new combined endpoint returns 404. Castles and Clan Halls still use live data.
+
+The PWA downloads large optional modules on demand, including admin tools, Iron Gates,
+tournaments and chart libraries. Opening a feature for the first time needs a connection.
+The service worker caches previously requested modules separately from the app shell.
+Attendance charts start rendering as they approach the viewport.
 
 ### Territory statistics
 

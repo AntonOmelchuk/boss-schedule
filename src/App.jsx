@@ -2,10 +2,10 @@ import "@xyflow/react/dist/style.css";
 
 import { Analytics } from "@vercel/analytics/react";
 import { onValue, ref } from "firebase/database";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { lazy, useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
-import Loader from "./components/UI/Loader";
+import LoadBoundary from "./components/UI/LoadBoundary";
 import { CATEGORIES, EVENT_TYPES } from "./constants/general";
 import { MARKETPLACE_ROUTE } from "./constants/routes";
 import AdminRouteGuard from "./guards/AdminRouteGuard";
@@ -13,19 +13,10 @@ import DesktopOnlyGuard from "./guards/DesktopOnlyGuard";
 import MaintenanceGuard from "./guards/MaintenanceGuard";
 import { useAuthSync } from "./hooks/useAuthSync";
 import MainLayout from "./layouts/MainLayout.jsx/MainLayout";
-import AdminPage from "./pages/AdminPage/AdminPage";
-import AfkProofPage from "./pages/AfkProofPage/AfkProofPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
-import CpManagementPage from "./pages/CpManagement/CpManagementPage";
-import IronGatesPage from "./pages/IronGates/IronGatesPage";
-import LootRandomizerPage from "./pages/LootRandomizer/LootRandomizerPage";
 import MainPage from "./pages/MainPage/MainPage";
-import MediaPage from "./pages/Media/MediaPage";
 import NotFound from "./pages/NotFound/NotFound";
 import OnboardingPage from "./pages/OnboardingPage/OnboardingPage";
-import ScheduleBuilder from "./pages/ScheduleBuilder/ScheduleBuilder";
-import StatsDashboard from "./pages/StatsDashboard/StatsDashboard";
-import TournamentPage from "./pages/TournamentPage/TournamentPage";
 import { db } from "./services/firebase";
 import useAppStore from "./store/useAppStore";
 import { hallLocation, isClanHall } from "./utils/clanHall";
@@ -35,7 +26,21 @@ import {
   getNextWeeklyEvent,
 } from "./utils/general";
 
+const AdminPage = lazy(() => import("./pages/AdminPage/AdminPage"));
+const AfkProofPage = lazy(() => import("./pages/AfkProofPage/AfkProofPage"));
+const CpManagementPage = lazy(() => import("./pages/CpManagement/CpManagementPage"));
+const IronGatesPage = lazy(() => import("./pages/IronGates/IronGatesPage"));
+const LootRandomizerPage = lazy(() => import("./pages/LootRandomizer/LootRandomizerPage"));
+const MediaPage = lazy(() => import("./pages/Media/MediaPage"));
+const ScheduleBuilder = lazy(() => import("./pages/ScheduleBuilder/ScheduleBuilder"));
+const StatsDashboard = lazy(() => import("./pages/StatsDashboard/StatsDashboard"));
+const TournamentPage = lazy(() => import("./pages/TournamentPage/TournamentPage"));
 const MarketplacePage = lazy(() => import("./pages/Marketplace/MarketplacePage"));
+
+function PageContent({ children }) {
+  const { pathname } = useLocation();
+  return <LoadBoundary key={pathname}>{children}</LoadBoundary>;
+}
 
 function App() {
   useAuthSync();
@@ -141,7 +146,7 @@ function App() {
       {/* Global Maintenance Guard Overlay (handles full or route-specific locking) */}
       <MaintenanceGuard maintenanceStatus={maintenanceStatus}>
         <MainLayout>
-          <>
+          <PageContent>
             <Routes>
               <Route path="/" element={<MainPage />} />
               {/* 🔒 Protected route: redirected to "/" if opened on mobile */}
@@ -171,14 +176,7 @@ function App() {
                 }
               />
               <Route path="/media" element={<MediaPage />} />
-              <Route
-                path={MARKETPLACE_ROUTE}
-                element={
-                  <Suspense fallback={<Loader />}>
-                    <MarketplacePage />
-                  </Suspense>
-                }
-              />
+              <Route path={MARKETPLACE_ROUTE} element={<MarketplacePage />} />
               <Route path="/alliance/proof" element={<AfkProofPage />} />
               <Route path="/alliance/loot" element={<LootRandomizerPage />} />
               <Route
@@ -202,8 +200,8 @@ function App() {
               <Route path="/404" element={<NotFound />} />
               <Route path="*" element={<Navigate to="/404" replace />} />
             </Routes>
-            <Analytics />
-          </>
+          </PageContent>
+          <Analytics />
         </MainLayout>
       </MaintenanceGuard>
     </BrowserRouter>

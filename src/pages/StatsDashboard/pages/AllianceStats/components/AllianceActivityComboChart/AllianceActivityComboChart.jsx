@@ -24,16 +24,7 @@ const AllianceActivityComboChart = ({ onEventClick }) => {
     (state) => state.timelineData?.timeline || [],
   );
 
-  // 1. Get all CPs
-  const allCPNames = useMemo(() => {
-    if (!rawTimeline.length) return [];
-    const systemKeys = ["date", "action", "event_label", "total_players"];
-    return Object.keys(rawTimeline[0]).filter(
-      (key) => !systemKeys.includes(key),
-    );
-  }, [rawTimeline]);
-
-  // 2. Prepare data
+  // Keep each original attendance row for the tooltip.
   const chartData = useMemo(() => {
     if (!rawTimeline.length) return [];
 
@@ -49,22 +40,9 @@ const AllianceActivityComboChart = ({ onEventClick }) => {
       );
       const avgPlayers = Math.round(sumPlayers / windowEntries.length);
 
-      const row = {
-        event_label: entry.event_label,
-        date: entry.date,
-        action: entry.action,
-        total_players: totalPlayers,
-        avg_players: avgPlayers,
-      };
-
-      // Throw players amount for each КП in object for CustomTooltip
-      allCPNames.forEach((cp) => {
-        row[cp] = Number(entry[cp]) || 0;
-      });
-
-      return row;
+      return { ...entry, total_players: totalPlayers, avg_players: avgPlayers };
     });
-  }, [rawTimeline, allCPNames]);
+  }, [rawTimeline]);
 
   if (!rawTimeline.length) return null;
 

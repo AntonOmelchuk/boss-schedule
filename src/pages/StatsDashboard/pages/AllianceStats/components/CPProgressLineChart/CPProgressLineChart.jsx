@@ -64,8 +64,9 @@ const CPProgressLineChart = () => {
   const cumulativeData = useMemo(() => {
     if (!rawTimeline.length) return [];
 
+    const visible = allCPNames.filter((cp) => selectedCPs[cp]);
     const runningTotals = {};
-    allCPNames.forEach((cp) => (runningTotals[cp] = 0));
+    visible.forEach((cp) => (runningTotals[cp] = 0));
 
     return rawTimeline.map((entry) => {
       const row = {
@@ -73,7 +74,7 @@ const CPProgressLineChart = () => {
         date: entry.date,
       };
 
-      allCPNames.forEach((cp) => {
+      visible.forEach((cp) => {
         const eventPoints = Number(entry[cp]) || 0;
         runningTotals[cp] += eventPoints;
         row[cp] = runningTotals[cp];
@@ -81,7 +82,7 @@ const CPProgressLineChart = () => {
 
       return row;
     });
-  }, [rawTimeline, allCPNames]);
+  }, [rawTimeline, allCPNames, selectedCPs]);
 
   // Checkbox handlers
   const toggleCP = (cpName) => {

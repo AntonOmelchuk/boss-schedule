@@ -1,6 +1,20 @@
+import { ExpirationPlugin } from "workbox-expiration";
 import { precacheAndRoute } from "workbox-precaching";
+import { registerRoute } from "workbox-routing";
+import { CacheFirst } from "workbox-strategies";
 
 precacheAndRoute(self.__WB_MANIFEST || []);
+
+// The precache route wins for the app shell. Cache other hashed JS chunks
+// only after the user actually opens that feature.
+registerRoute(
+  ({ sameOrigin, request, url }) =>
+    sameOrigin && request.destination === "script" && /^\/assets\/.+-[\w-]+\.js$/.test(url.pathname),
+  new CacheFirst({
+    cacheName: "optional-pages-v1",
+    plugins: [new ExpirationPlugin({ maxEntries: 40, maxAgeSeconds: 30 * 24 * 60 * 60 })],
+  }),
+);
 
 // Listening for background push events from the browser Push API
 self.addEventListener("push", function (event) {
@@ -22,6 +36,9 @@ self.addEventListener("push", function (event) {
       const data = event.data.json();
 
       title = data.title || title;
+      if (data.eventId === "clan-pvp") {
+        title = title.replace(/ \(\d{1,2}:\d{2}\)$/, "");
+      }
       options.body = data.body || options.body;
       options.tag = data.eventId || options.tag;
       options.data.eventId = data.eventId;
