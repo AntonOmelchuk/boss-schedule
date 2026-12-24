@@ -5,6 +5,7 @@ import { isSharedDev } from "../constants/deployment";
 import { BASE_URL } from "../constants/general";
 import { getPWADisplayMode } from "../hooks/useIsPWA";
 import { clientDetails } from "./activity";
+import { getInstallation } from "./diagnosticPreference";
 import { getDiscordSession } from "./discordSession";
 
 const build = import.meta.env.VITE_BUILD_ID;
@@ -20,9 +21,10 @@ async function authorization(uid) {
   return { Authorization: "Bearer " + session.token };
 }
 
-async function post(uid, body, path) {
+async function post(uid, body, remove) {
   const headers = await authorization(uid);
-  const response = await fetch(BASE_URL + "/api/system/activity" + path, {
+  if (!remove && getInstallation(uid) !== body.installation) return;
+  const response = await fetch(BASE_URL + "/api/system/activity" + (remove ? "/remove" : ""), {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -34,9 +36,10 @@ async function post(uid, body, path) {
 // Queue removal after any in-flight report so disabling the setting wins.
 let pending = Promise.resolve();
 export function reportActivity(uid, installation, remove = false) {
-  const details = clientDetails(navigator, getPWADisplayMode());
-  const body = remove ? { installation } : { installation, build, version, ...details };
-  pending = pending.catch(() => {}).then(() => post(uid, body, remove ? "/remove" : ""));
+  const body = remove ? { installation } : {
+    installation, build, version, ...clientDetails(navigator, getPWADisplayMode()),
+  };
+  pending = pending.catch(() => {}).then(() => post(uid, body, remove));
   return pending;
 }
 

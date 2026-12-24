@@ -134,6 +134,19 @@ export default function SystemStatusModule() {
             {release && <span className="font-mono">v{release.version} · {release.build.slice(0, 7)}</span>}
             {checked && <span>{copy.checked} {new Date(checked).toLocaleTimeString(locale)}</span>}
           </div>
+          {data?.api && (
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
+              <span>{copy.sharedApi} {new Date(data.api.since * 1000).toLocaleString(locale, {
+                month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+              })}</span>
+              <span>{copy.requests} · <b className="text-slate-200">
+                {data.api.requests.toLocaleString(locale)}
+              </b></span>
+              <span>{copy.serverErrors} · <b className={data.api.serverErrors ? "text-rose-300" : "text-emerald-400"}>
+                {data.api.serverErrors.toLocaleString(locale)}
+              </b></span>
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-xl bg-slate-950 p-1">
