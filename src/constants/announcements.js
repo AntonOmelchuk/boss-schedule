@@ -16,15 +16,16 @@ const currentAnnouncement = {
       icon: Settings,
       [LANGUAGES.UA]: {
         title: "Налаштування та діагностика",
-        description: "Налаштування тепер доступні всім, навіть без входу. Тут можна змінити мову "
-          + "та перевірити версію застосунку. Просимо увімкнути «Ділитися діагностикою», "
-          + "щоб ми могли бачити, хто ще не оновився. Це добровільно, згоду можна відкликати будь-коли.",
+        description:
+          "Налаштування тепер доступні всім, навіть без входу. Прохання увімкнути «Ділитися діагностикою», " +
+          "щоб я міг бачити, хто ще не оновився.",
       },
       [LANGUAGES.EN]: {
         title: "Settings and diagnostics",
-        description: "Settings are now available to everyone, even without signing in. Change your language "
-          + "or check your app version there. Please enable Share app diagnostics so we can see "
-          + "which participating users are still on older versions. Sharing is optional and can be turned off anytime.",
+        description:
+          "Settings are now available to everyone, even without signing in. " +
+          "Please enable Share app diagnostics so I can see " +
+          "which participating users are still on older versions.",
       },
     },
   ],
@@ -32,7 +33,11 @@ const currentAnnouncement = {
 
 export function getUnseenAnnouncement() {
   try {
-    if (window.localStorage.getItem(`announcement:${currentAnnouncement.id}`) === "seen") return;
+    if (
+      window.localStorage.getItem(`announcement:${currentAnnouncement.id}`) ===
+      "seen"
+    )
+      return;
   } catch {
     // The notice remains dismissible when storage is unavailable.
   }
