@@ -1,8 +1,8 @@
+import { Settings } from "lucide-react";
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import FeatureAnnouncement from "../../components/FeatureAnnouncement/FeatureAnnouncement";
-import LanguageSwitcher from "../../components/SettingsModal/LanguageSwitcher";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
 import Tab from "../../components/UI/Tab";
@@ -32,6 +32,12 @@ const Header = ({ announcement, onDismiss }) => {
   const [hoveredDropdownId, setHoveredDropdownId] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const timeoutRef = useRef(null);
+
+  const settingsAnnouncement = announcement?.settings === true;
+  const openSettings = () => {
+    if (settingsAnnouncement) onDismiss();
+    setIsSettingsOpen(true);
+  };
 
   const showBackButton = pathname.startsWith("/statistics");
 
@@ -150,16 +156,28 @@ const Header = ({ announcement, onDismiss }) => {
           </nav>
 
           {/* 3. SETTINGS BUTTON */}
-          <div className="ml-1 flex shrink-0 items-center justify-end md:ml-0 md:min-w-0 md:flex-1">
+          <div className="ml-1 flex shrink-0 items-center justify-end md:ml-0 md:min-w-0 md:flex-1 relative">
             {isAuthenticated ? (
-              <UserIcon user={user} setIsSettingsOpen={setIsSettingsOpen} />
+              <div className={settingsAnnouncement ? "feature-announcement-highlight" : ""}>
+                <UserIcon user={user} setIsSettingsOpen={openSettings} />
+              </div>
             ) : (
               <div className="flex items-center gap-1.5 md:flex-col md:items-stretch min-[1620px]:flex-row-reverse">
                 <DiscordAuthButton
                   returnToMarketplace={pathname === MARKETPLACE_ROUTE}
                 />
-                <LanguageSwitcher withoutLabel />
+                <button type="button" aria-label={t.settingsTitle} title={t.settingsTitle}
+                  onClick={openSettings}
+                  className={`grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-xl border
+                    border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white
+                    focus-visible:outline-2 focus-visible:outline-sky-300
+                    ${settingsAnnouncement ? "feature-announcement-highlight" : ""}`}>
+                  <Settings size={21} aria-hidden="true" />
+                </button>
               </div>
+            )}
+            {settingsAnnouncement && (
+              <FeatureAnnouncement announcement={announcement} onDismiss={onDismiss} settings />
             )}
           </div>
         </div>
