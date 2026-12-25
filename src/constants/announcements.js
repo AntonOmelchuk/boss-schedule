@@ -18,14 +18,16 @@ const currentAnnouncement = {
         title: "Налаштування та діагностика",
         description:
           "Налаштування тепер доступні всім, навіть без входу. Прохання увімкнути «Ділитися діагностикою», " +
-          "щоб я міг бачити, хто ще не оновився.",
+          "щоб я міг бачити, хто ще не оновився. " +
+          "Покращено швидкість завантаження та додано кешування, щоб прискорити відображення статистики.",
       },
       [LANGUAGES.EN]: {
         title: "Settings and diagnostics",
         description:
           "Settings are now available to everyone, even without signing in. " +
           "Please enable Share app diagnostics so I can see " +
-          "which participating users are still on older versions.",
+          "which participating users are still on older versions. " +
+          "Improved loading speed and added caching to make the website faster especially when viewing statistics",
       },
     },
   ],

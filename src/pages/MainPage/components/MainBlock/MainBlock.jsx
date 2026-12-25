@@ -1,7 +1,6 @@
-import { MapPin } from "lucide-react";
-
 import BadgeOwner from "../../../../components/BadgeOwner/BadgeOwner";
 import EventIcon from "../../../../components/EventIcon/EventIcon";
+import LocationTitle from "../../../../components/LocationTitle/LocationTitle";
 import OutPrime from "../../../../components/OutPrime/OutPrime";
 import { EPIC_COLORS } from "../../../../constants/general";
 import useFilterEvents from "../../../../hooks/useFilterEvents";
@@ -71,14 +70,8 @@ const MainBlock = () => {
                 <BadgeOwner owner={owner} badgeIcon={badgeIcon} withoutBorder />
               )}
             </div>
-            {nearestEvent?.location && (
-              <p className="mt-2 flex gap-1.5 text-sm text-slate-200">
-                <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
-                <span className="whitespace-pre-line wrap-anywhere">
-                  <span className="font-semibold text-emerald-300">{t.admin.holdings.location}</span>
-                  {" · "}{nearestEvent.location}
-                </span>
-              </p>
+            {typeof nearestEvent?.location === "string" && (
+              <LocationTitle location={nearestEvent.location} />
             )}
           </div>
         </div>

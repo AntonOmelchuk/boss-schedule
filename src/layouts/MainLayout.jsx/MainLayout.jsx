@@ -32,10 +32,20 @@ const MainLayout = ({ children }) => {
   const onAnnouncedPage = announcement?.updates.some(
     ({ path }) => path === pathname || path === pathname + hash,
   );
-  const showAnnouncement = announcement && !onAnnouncedPage
-    && !["/iron-gates", "/admin", "/onboarding", "/auth/callback", "/404"].includes(pathname)
-    && (announcement.settings || isDesktop || (shouldShowTabs && pathname !== "/statistics"))
-    && (shownAt === null || shownAt === key);
+  const showAnnouncement =
+    announcement &&
+    !onAnnouncedPage &&
+    ![
+      "/iron-gates",
+      "/admin",
+      "/onboarding",
+      "/auth/callback",
+      "/404",
+    ].includes(pathname) &&
+    (announcement.settings ||
+      isDesktop ||
+      (shouldShowTabs && pathname !== "/statistics")) &&
+    (shownAt === null || shownAt === key);
 
   useEffect(() => {
     if (!showAnnouncement) return;
@@ -51,7 +61,8 @@ const MainLayout = ({ children }) => {
   }
 
   if (shownAt === null && showAnnouncement) setShownAt(key);
-  if (announcement && shownAt !== null && shownAt !== key) dismissAnnouncement();
+  if (announcement && shownAt !== null && shownAt !== key)
+    dismissAnnouncement();
 
   if (pathname.includes("iron-gates")) {
     return (
@@ -69,7 +80,14 @@ const MainLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-black flex flex-col text-slate-200 font-sans">
       {/* 1. Header inside min-h-screen container */}
-      <Header announcement={showAnnouncement && (isDesktop || announcement.settings) ? announcement : null} onDismiss={dismissAnnouncement} />
+      <Header
+        announcement={
+          showAnnouncement && (isDesktop || announcement.settings)
+            ? announcement
+            : null
+        }
+        onDismiss={dismissAnnouncement}
+      />
 
       {/* 2. Main content takes all available free space */}
       <Toaster />
@@ -78,8 +96,17 @@ const MainLayout = ({ children }) => {
       <main className="flex-1 w-full mx-auto p-2.5 md:p-8">{children}</main>
 
       {/* 3. Footer automatically snaps to the bottom if space allows */}
-      {isDesktop ? <Footer /> : shouldShowTabs && (
-        <MobileTabs announcement={showAnnouncement && !announcement.settings ? announcement : null} onDismiss={dismissAnnouncement} />
+      {isDesktop ? (
+        <Footer />
+      ) : (
+        shouldShowTabs && (
+          <MobileTabs
+            announcement={
+              showAnnouncement && !announcement.settings ? announcement : null
+            }
+            onDismiss={dismissAnnouncement}
+          />
+        )
       )}
     </div>
   );

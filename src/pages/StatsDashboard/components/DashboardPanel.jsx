@@ -2,7 +2,7 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Error from "../../../components/Error/Error";
-import Loader from "../../../components/UI/Loader";
+import LoaderWithLogo from "../../../components/UI/LoaderWithLogo";
 import { BASE_URL, LANGUAGES } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
 import { createDashboard } from "../../../services/dashboard";
@@ -28,13 +28,18 @@ const DashboardPanel = ({ kind, children }) => {
     const display = (next) => {
       if (next) {
         const { statsData, timelineData, summaryData, epicData } = next.data;
-        useAppStore.setState(kind === "epic" ? { epicData } : { statsData, timelineData, summaryData });
+        useAppStore.setState(
+          kind === "epic"
+            ? { epicData }
+            : { statsData, timelineData, summaryData },
+        );
       }
       setSnapshot(next);
     };
 
     const update = async (force = false) => {
-      if (loading || (!force && (document.hidden || !dashboard.needsUpdate()))) return;
+      if (loading || (!force && (document.hidden || !dashboard.needsUpdate())))
+        return;
       loading = true;
       setBusy(true);
       const next = await dashboard.refresh(force);
@@ -59,8 +64,16 @@ const DashboardPanel = ({ kind, children }) => {
   }, [kind, refreshId]);
 
   const refresh = () => setRefreshId((id) => id + 1);
+
   if (!snapshot) {
-    if (busy) return <Loader title={kind === "epic" ? labels.loadingEpics : t.loadingAllianceAnalytics} />;
+    if (busy)
+      return (
+        <LoaderWithLogo
+          label={
+            kind === "epic" ? labels.loadingEpics : t.loadingAllianceAnalytics
+          }
+        />
+      );
     return <Error title={labels.unavailable} onClickHandler={refresh} />;
   }
 
@@ -74,9 +87,15 @@ const DashboardPanel = ({ kind, children }) => {
         <span role="status" className={snapshot.stale ? "text-amber-300" : ""}>
           {snapshot.stale ? labels.cached : labels.updated}{" "}
           <time dateTime={updated.toISOString()}>
-            {updated.toLocaleString(language === LANGUAGES.UA ? "uk-UA" : "en-GB", {
-              day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-            })}
+            {updated.toLocaleString(
+              language === LANGUAGES.UA ? "uk-UA" : "en-GB",
+              {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              },
+            )}
           </time>
         </span>
         <button
@@ -87,7 +106,11 @@ const DashboardPanel = ({ kind, children }) => {
             px-3 py-2 font-semibold text-slate-200 cursor-pointer hover:border-sky-400 hover:text-sky-300
             disabled:opacity-60 disabled:cursor-wait"
         >
-          <RefreshCw size={14} aria-hidden="true" className={busy ? "motion-safe:animate-spin" : ""} />
+          <RefreshCw
+            size={14}
+            aria-hidden="true"
+            className={busy ? "motion-safe:animate-spin" : ""}
+          />
           {busy ? labels.updating : labels.refresh}
         </button>
       </div>

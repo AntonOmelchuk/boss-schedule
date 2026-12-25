@@ -50,9 +50,10 @@ const CpManagementPage = () => {
 
   const canEdit = canEditMembers && !allianceParties;
   const { cpList, clansMap, cpMetaMap } = useMemo(
-    () => allianceParties
-      ? resolveRoster(allianceParties, savedClans, savedMeta)
-      : { cpList: legacyList, clansMap: savedClans, cpMetaMap: savedMeta },
+    () =>
+      allianceParties
+        ? resolveRoster(allianceParties, savedClans, savedMeta)
+        : { cpList: legacyList, clansMap: savedClans, cpMetaMap: savedMeta },
     [allianceParties, savedClans, savedMeta, legacyList],
   );
 
@@ -176,18 +177,26 @@ const CpManagementPage = () => {
     if (confirm(t.cps.deleteClanConfirm)) deleteClan(clanId);
   };
 
+  // TODO: change to Skeleton
   if (isLoading) {
     return <Loader />;
   }
 
-  if (error) return <p role="alert" className="py-6 text-amber-300">{t.cpDirectory.loadError}</p>;
+  if (error)
+    return (
+      <p role="alert" className="py-6 text-amber-300">
+        {t.cpDirectory.loadError}
+      </p>
+    );
 
   return (
     <div className="space-y-5 py-4">
       <PageBadgeTitle
         badgeText={t.cps.badge}
         title={t.cps.pageTitle}
-        subTitle={allianceParties ? t.cps.sheetDescription : t.cps.fallbackDescription}
+        subTitle={
+          allianceParties ? t.cps.sheetDescription : t.cps.fallbackDescription
+        }
         bgColor="bg-red-600"
       />
       {/* Top Bar: Stats & Controls */}
@@ -237,7 +246,11 @@ const CpManagementPage = () => {
                     <ClanCrest allyCrest={allyCrest} crest={crest} />
                   ) : (
                     <span className="text-sm shrink-0">
-                      {isUnassigned ? <Package size="1em" /> : <Castle size="1em" />}
+                      {isUnassigned ? (
+                        <Package size="1em" />
+                      ) : (
+                        <Castle size="1em" />
+                      )}
                     </span>
                   )}
                   <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
@@ -262,7 +275,9 @@ const CpManagementPage = () => {
                 </div>
               </div>
 
-              {!isUnassigned && <ClanDetails clan={clansMap[id]} events={events} />}
+              {!isUnassigned && (
+                <ClanDetails clan={clansMap[id]} events={events} />
+              )}
 
               {/* Column Party Types Breakdown Bar */}
               {cps.length > 0 && (

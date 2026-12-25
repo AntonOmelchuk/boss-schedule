@@ -10,11 +10,14 @@ const DeferredChart = ({ children }) => {
       setReady(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      setReady(true);
-    }, { rootMargin: "400px 0px" });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setReady(true);
+      },
+      { rootMargin: "400px 0px" },
+    );
     observer.observe(anchor.current);
     return () => observer.disconnect();
   }, []);
@@ -22,7 +25,11 @@ const DeferredChart = ({ children }) => {
   const placeholder = <div className="min-h-96" aria-hidden="true" />;
   return (
     <div ref={anchor} className="min-w-0">
-      {ready ? <LoadBoundary placeholder={placeholder}>{children}</LoadBoundary> : placeholder}
+      {ready ? (
+        <LoadBoundary placeholder={placeholder}>{children}</LoadBoundary>
+      ) : (
+        placeholder
+      )}
     </div>
   );
 };
