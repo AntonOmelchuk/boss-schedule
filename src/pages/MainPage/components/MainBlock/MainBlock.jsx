@@ -70,7 +70,7 @@ const MainBlock = () => {
                 <BadgeOwner owner={owner} badgeIcon={badgeIcon} withoutBorder />
               )}
             </div>
-            {typeof nearestEvent?.location === "string" && (
+            {nearestEvent?.location && (
               <LocationTitle location={nearestEvent.location} />
             )}
           </div>
