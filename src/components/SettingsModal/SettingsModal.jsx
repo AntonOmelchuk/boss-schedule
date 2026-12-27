@@ -137,7 +137,9 @@ const SettingsModal = ({ isOpen, onClose }) => {
                 <div className="space-y-2">
                   <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-left text-xs">
                     <dt className="text-slate-400">{t.cpNameLabel}</dt>
-                    <dd className="text-right font-semibold break-words">{user.cp_name || "—"}</dd>
+                    <dd className="text-right font-semibold break-words">
+                      {user.cp_name?.trim() || t.profileIdentity.noCp}
+                    </dd>
                     <dt className="text-slate-400">{t.profileIdentity.nickname}</dt>
                     <dd className="text-right font-semibold break-words">{user.char_name || "—"}</dd>
                   </dl>

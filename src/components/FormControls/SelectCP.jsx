@@ -4,14 +4,16 @@ import useTranslation from "../../hooks/useTranslation";
 import IdentityField from "./IdentityField";
 import ManualSelectionToggle from "./ManualSelectionToggle";
 
-const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, manual, onToggle, maxLength }) => {
+const SelectCP = ({
+  selectedCp, handleCpChange, loadingCps, cpList, disabled, manual, onToggle, maxLength, optional = false,
+}) => {
   const { t } = useTranslation();
   const id = useId();
   return (
     <div className="space-y-1.5 text-left">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <label htmlFor={id} className="text-xs font-bold text-slate-300">
-          {t.onboarding?.step1Label}
+          {optional ? t.profileIdentity.cpOptional : t.onboarding?.step1Label}
         </label>
         {onToggle && <ManualSelectionToggle manual={manual} onClick={onToggle} disabled={disabled} />}
       </div>
@@ -21,10 +23,10 @@ const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, ma
           type="text"
           value={selectedCp}
           maxLength={maxLength}
-          placeholder={t.profileIdentity.cpPlaceholder}
+          placeholder={optional ? t.profileIdentity.noCp : t.profileIdentity.cpPlaceholder}
           onChange={handleCpChange}
           disabled={disabled}
-          required
+          required={!optional}
         />
       ) : (
         <IdentityField
@@ -32,9 +34,9 @@ const SelectCP = ({ selectedCp, handleCpChange, loadingCps, cpList, disabled, ma
           value={selectedCp}
           onChange={handleCpChange}
           disabled={loadingCps || disabled}
-          required
+          required={!optional}
         >
-          <option value="">{t.onboarding?.selectCpPlaceholder}</option>
+          <option value="">{optional ? t.profileIdentity.noCp : t.onboarding?.selectCpPlaceholder}</option>
           {cpList.map((cp) => {
             const cpName = typeof cp === "string" ? cp : cp.name || cp.id;
             return (

@@ -3,9 +3,10 @@ import { onValue, ref, runTransaction, serverTimestamp, update } from "firebase/
 
 import { BASE_URL } from "../constants/general";
 import { manualDetails, nameKey, updatedCpRecord } from "../utils/allianceDirectory";
+import { CP_NAME_LIMIT, profileIdentityPatch } from "../utils/profileIdentity";
 import { db } from "./firebase";
 
-export const CP_NAME_LIMIT = 128;
+export { CP_NAME_LIMIT };
 export const SHEET_URL_LIMIT = 2048;
 const directoryPath = "cp_list";
 
@@ -113,7 +114,7 @@ export async function fetchCpRoster(cp, signal) {
 
 export async function saveProfileIdentity(discordId, cp, name) {
   const user = await getProfileAuth(discordId);
-  const profile = { cp_name: cp.trim(), char_name: name.trim(), is_setup_complete: true };
+  const profile = profileIdentityPatch(cp, name);
   await update(ref(db, `users/${user.uid}`), { ...profile, updated_at: serverTimestamp() });
   return profile;
 }
