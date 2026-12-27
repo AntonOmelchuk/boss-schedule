@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Gem, History } from "lucide-react";
 import { useState } from "react";
 
 import useTranslation from "../../../../hooks/useTranslation";
-import { FULL_PARTY_SIZE } from "../../../../utils/partyAttendance";
+import { FULL_PARTY_SIZE, PERIODS } from "../../../../utils/partyAttendance";
 import { matchParty } from "../../../../utils/partyDetails";
 import { partyLoot } from "../../../../utils/partyLoot";
 import useDashboardSnapshot from "../../useDashboardSnapshot";
@@ -68,28 +68,37 @@ export function EventHistory({ events }) {
   );
 }
 
-export function LootHistory({ name, rankings, refreshId }) {
+export function LootHistory({ name, refreshId }) {
   const { t: app, language } = useTranslation();
   const t = labels(language);
   const { snapshot, busy, refresh } = useDashboardSnapshot("epic", refreshId);
+  const [period, setPeriod] = useState(0);
+  const now = Date.now();
+  const end = new Date(now).toISOString().slice(0, 10);
+  const start = period ? new Date(now - (period - 1) * 86400000).toISOString().slice(0, 10) : null;
   const parties = snapshot?.data.epicData.cp_distribution || [];
   const key = matchParty(parties.map((row) => row.cp_name), name);
-  const { items, total, undated } = partyLoot(snapshot?.data.epicData.all_farmed_epics || [], key, rankings);
+  const { items, total, undated } = partyLoot(snapshot?.data.epicData.all_farmed_epics || [], key, { start, end });
   return (
     <section className="cp-panel">
       <h3>
         <Gem />{t.loot}
-        <span className="ml-auto text-xs text-slate-400">
-          {rankings.period ? `${rankings.period} ${app.attendancePeriod.days}` : app.attendancePeriod.all}
-        </span>
       </h3>
+      <div role="group" aria-label={t.loot} className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+        {PERIODS.map((days) => (
+          <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}
+            className="min-h-10 cursor-pointer rounded-lg px-1 text-xs font-semibold text-slate-400 hover:text-sky-300 aria-pressed:bg-sky-400/15 aria-pressed:text-sky-300">
+            {days ? `${days} ${app.attendancePeriod.days}` : app.attendancePeriod.all}
+          </button>
+        ))}
+      </div>
       {snapshot?.stale && <p className="text-xs text-amber-300">{t.stale}</p>}
       {!snapshot && (busy ? <p>{app.loading}</p> : (
         <button className="cp-page" onClick={refresh}>
           {t.offline} · {t.retry}
         </button>
       ))}
-      {rankings.period > 0 && undated > 0 && (
+      {period > 0 && undated > 0 && (
         <p className="mt-3 text-xs text-slate-400">{t.undated} · {undated}</p>
       )}
       {snapshot && !items.length && <p className="mt-4 text-sm text-slate-400">{t.noLoot}</p>}
@@ -98,7 +107,7 @@ export function LootHistory({ name, rankings, refreshId }) {
           <div className="mt-4 flex items-center justify-between text-sm font-bold text-amber-300">
             <span>{items.length} {t.items}</span><span>{total} GB</span>
           </div>
-          <Entries key={rankings.period} rows={items} render={({ date, epic_name, price_gb }) => (
+          <Entries key={period} rows={items} render={({ date, epic_name, price_gb }) => (
             <>
               <span className="w-16 shrink-0 text-slate-400 sm:w-24">
                 {date ? dateLabel(date, language, { day: "numeric", month: "short", year: "2-digit" }) : t.unknown}
