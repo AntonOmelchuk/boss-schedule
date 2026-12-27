@@ -13,12 +13,11 @@ import { partyLink } from "../../utils/partyLink";
 import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
 import DeveloperCredits from "./DeveloperCredits";
-import { DiagnosticsSetting } from "./Diagnostics";
 import LanguageSwitcher from "./LanguageSwitcher";
 import RoleBadge from "./RoleBadge";
 
 const SettingsModal = ({ isOpen, onClose }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const isPWA = useIsPWA();
   const onAdminPage = useMatch("/admin");
   const { user, isAuthenticated, logout } = useAuthStore();
@@ -165,13 +164,19 @@ const SettingsModal = ({ isOpen, onClose }) => {
 
         {/* Section 2: Language Switcher */}
         <LanguageSwitcher />
-        <DiagnosticsSetting />
 
         {/* Section 3: Default Push Notification Lead Time Slider */}
         {isPWA && <AlertsSlider />}
 
         {/* Section 4: App & Developer Credits */}
         <DeveloperCredits />
+        <p className="text-xs leading-relaxed text-slate-400">
+          {language === "ua"
+            ? "Застосунок рахує запуски. Після входу в System Status до 7 днів видно ваш нік, " +
+              "версію, тип пристрою та режим запуску (браузер або PWA)."
+            : "The app counts launches. When you sign in, System Status shows your nickname, version, " +
+              "device type and launch mode (browser or PWA) for up to 7 days."}
+        </p>
         {/* Footer Close Button */}
         <div className="pt-1">
           <button

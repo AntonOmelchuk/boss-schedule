@@ -4,8 +4,7 @@ import { version } from "../../package.json";
 import { isSharedDev } from "../constants/deployment";
 import { BASE_URL } from "../constants/general";
 import { getPWADisplayMode } from "../hooks/useIsPWA";
-import { clientDetails } from "./activity";
-import { getInstallation } from "./diagnosticPreference";
+import { launchDetails } from "./activity";
 import { getDiscordSession } from "./discordSession";
 
 const build = import.meta.env.VITE_BUILD_ID;
@@ -21,26 +20,25 @@ async function authorization(uid) {
   return { Authorization: "Bearer " + session.token };
 }
 
-async function post(uid, body, remove) {
-  const headers = await authorization(uid);
-  if (!remove && getInstallation(uid) !== body.installation) return;
-  const response = await fetch(BASE_URL + "/api/system/activity" + (remove ? "/remove" : ""), {
+export function reportLaunch() {
+  return sendVersion("launch", {});
+}
+
+export async function reportMemberVersion(uid) {
+  if (!uid) return;
+  return sendVersion("member-version", await authorization(uid));
+}
+
+async function sendVersion(endpoint, headers) {
+  const body = { build, version, ...launchDetails(navigator, getPWADisplayMode()) };
+  await fetch(BASE_URL + "/api/system/" + endpoint, {
     method: "POST",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout?.(12000),
   });
-  if (!response.ok) throw new Error("Report unavailable");
-}
-
-// Queue removal after any in-flight report so disabling the setting wins.
-let pending = Promise.resolve();
-export function reportActivity(uid, installation, remove = false) {
-  const body = remove ? { installation } : {
-    installation, build, version, ...clientDetails(navigator, getPWADisplayMode()),
-  };
-  pending = pending.catch(() => {}).then(() => post(uid, body, remove));
-  return pending;
 }
 
 async function read(url, signal, headers) {
@@ -51,9 +49,10 @@ async function read(url, signal, headers) {
 
 export async function loadActivity(uid, period, signal) {
   if (!uid) throw new Error("Sign in required");
-  const url = BASE_URL + "/api/system/status?environment=" + environment + "&period=" + period;
+  const query = new URLSearchParams({ scope: "launches", environment, period });
+  const url = BASE_URL + "/api/system/status?" + query;
   const result = await read(url, signal, await authorization(uid));
-  if (!Array.isArray(result.members) || !Array.isArray(result.guests)) throw new Error("Invalid status");
+  if (!Array.isArray(result.launches) || !Array.isArray(result.members)) throw new Error("Invalid status");
   return result;
 }
 
