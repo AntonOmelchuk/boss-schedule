@@ -6,6 +6,7 @@ import { FULL_PARTY_SIZE } from "../../../../utils/partyAttendance";
 import { matchParty } from "../../../../utils/partyDetails";
 import { partyLoot } from "../../../../utils/partyLoot";
 import useDashboardSnapshot from "../../useDashboardSnapshot";
+import EventBadge from "./EventBadge";
 import { dateLabel, labels } from "./labels";
 
 const PAGE_SIZE = 10;
@@ -21,7 +22,7 @@ function Entries({ rows, render }) {
     <>
       <ul className="mt-3 divide-y divide-slate-800">
         {rows.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE).map((item, i) => (
-          <li key={i} className="flex min-h-11 items-center gap-2 py-2 text-xs sm:text-sm">{render(item)}</li>
+          <li key={i} className="flex min-h-11 items-center gap-1 py-2 sm:gap-3 text-xs sm:text-sm">{render(item)}</li>
         ))}
       </ul>
       {pages > 1 && (
@@ -53,14 +54,14 @@ export function EventHistory({ events }) {
       </select>
       <Entries key={mode} rows={rows} render={({ date, action, count }) => (
         <>
-          <span className="min-w-20 text-slate-400">
+          <span className="w-16 shrink-0 text-slate-400 sm:w-24">
             {dateLabel(date, language, { day: "numeric", month: "short", year: "2-digit" })}
           </span>
-          <span className="wrap-anywhere font-semibold">{action}</span>
-          <span className={`ml-auto text-right font-semibold ${count ? "text-sky-300" : "text-rose-300"}`}>
+          <EventBadge name={action} />
+          <span className={`ml-auto text-right font-semibold
+            ${count >= FULL_PARTY_SIZE ? "text-emerald-400" : count ? "text-sky-300" : "text-rose-300"}`}>
             {count ? `${count} ${t.players}` : t.absent}
           </span>
-          {count >= FULL_PARTY_SIZE && <span className="text-xs text-emerald-300">9+</span>}
         </>
       )} />
     </section>
@@ -99,11 +100,11 @@ export function LootHistory({ name, rankings, refreshId }) {
           </div>
           <Entries key={rankings.period} rows={items} render={({ date, epic_name, price_gb }) => (
             <>
-              <span className="min-w-20 text-slate-400">
+              <span className="w-16 shrink-0 text-slate-400 sm:w-24">
                 {date ? dateLabel(date, language, { day: "numeric", month: "short", year: "2-digit" }) : t.unknown}
               </span>
-              <span className="font-semibold">{epic_name}</span>
-              <span className="ml-auto text-amber-300">{price_gb ?? "—"} GB</span>
+              <EventBadge name={epic_name} />
+              <span className="ml-auto shrink-0 text-amber-300">{price_gb ?? "—"} GB</span>
             </>
           )} />
         </>

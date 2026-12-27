@@ -33,7 +33,7 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-const IGMemberActivityChart = ({ membersAnalytics }) => {
+const IGMemberActivityChart = ({ membersAnalytics, renderChart }) => {
   const { t } = useTranslation();
 
   const [roster, setRoster] = useState(null);
@@ -69,14 +69,16 @@ const IGMemberActivityChart = ({ membersAnalytics }) => {
 
   return (
     <section>
-      {processedData.length > 0 ? (
+      {processedData.length > 0 && renderChart && renderChart(processedData)}
+      {processedData.length > 0 && !renderChart && (
         <BaseBarChart
           data={processedData}
           title={labels.activityChartTitle}
           customTooltip={<CustomTooltip />}
           yAxisDomain={[0, "dataMax + 2"]}
         />
-      ) : (
+      )}
+      {!processedData.length && (
         <h2 className="mb-2 text-lg font-bold text-amber-400">{labels.activityChartTitle}</h2>
       )}
       {!roster.length && <p className="text-sm text-slate-400">{labels.activityRosterEmpty}</p>}
