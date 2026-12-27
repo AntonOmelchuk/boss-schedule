@@ -40,29 +40,27 @@ supplies Active and Seasonal names for profiles. Manual entry and existing profi
 **Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
 The shortcut and the route share the same access check. Each role sees its permitted tabs.
 
-**Admin → System Status** shows API latency, build adoption and mobile launch modes
-for the current site over 24 hours or seven days. Select a metric to filter the member
-list. Totals include participating guest profiles. Each browser profile can contribute
-one record per account and a separate anonymous guest record. Counts are approximate,
-not a census of unique people or installed apps.
+**Admin → System Status** shows API latency and launch counts for today or the last seven
+calendar days (UTC). Select a metric to filter by build or mobile launch mode. The current
+build is based on `version.json`. A different build can also be a rollback.
+
+Each visible online page load on stable dev and production automatically
+reports the build, version, mobile flag and PWA/browser mode to `POST /api/system/launch`.
+No account, cookies, installation ID or periodic heartbeat is sent by the launch reporter.
+Reloads count again. A running PWA, an older cached client or an offline visit may not
+report. Use these totals to compare launches, not to identify people or count installations.
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
 Both can change language and check the app version, including in PWA mode.
 
-**Settings → Share app diagnostics** is off by default. Enable it once per browser
-profile and account on each stable site. It stays on across visits and app updates
-until disabled or site data is cleared. The earlier dev prompt mentioning seven days
-does not grant ongoing permission. Update checks work with sharing off.
-
-The visible page reports on startup and roughly every 15 minutes while sharing is on.
-Turning sharing off stops reports and requests deletion. After seven days without a
-report, the profile drops out of the dashboard. The next visit can refresh it using
-the same saved preference. The shared API counts requests and 5xx responses in memory
-per server process since its last restart, separately from the activity filters.
-These counters receive no browser reports and store no user identifiers.
-Deploy the system status API and the build metadata update first. Old releases without the
-reporter cannot be counted. Only ADMIN can read the report. The server verifies membership.
-Keep the Firebase node `client_activity_v1` closed to direct client access.
+After sign-in, a separate authenticated request to `/api/system/member-version` updates
+one latest build and launch mode per account for mobile and desktop separately. The server
+uses the verified profile nickname. The member table supports name and build filters.
+Snapshots expire after seven calendar days (UTC). There is no per-user launch history.
+Earlier opt-in snapshots remain separate and age out after seven days of inactivity.
+The API also counts requests and 5xx errors per server process since its last restart.
+Deploy the system status API first. Only ADMIN can read these counters. Keep the Firebase
+node `client_activity_v1` closed to direct client access.
 
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
