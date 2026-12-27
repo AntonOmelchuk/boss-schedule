@@ -1,0 +1,46 @@
+# Respawn — Frontend work status
+
+## Shared checkpoint — 2026-12-27 (GitHub snapshot before these docs)
+
+| Repo / branch | Head at audit | State |
+| --- | --- | --- |
+| Frontend main | [0cf1a079](https://github.com/AntonOmelchuk/boss-schedule/commit/0cf1a079b07f0502525ab2890769a3caff40b098) | #192 merged Dec 24 |
+| Frontend dev | [7587ed88](https://github.com/AntonOmelchuk/boss-schedule/commit/7587ed8819fda723f8137707ea19f5e4a39a63e5) | #197 merged Dec 27; package version 1.12.0 |
+| Backend main | [592fae54](https://github.com/AntonOmelchuk/alliance-analytics/commit/592fae546101f46a8baf5c3b6f27f93869ac34a7) | #21 merged Dec 23 |
+| Backend dev | [3581ef7a](https://github.com/AntonOmelchuk/alliance-analytics/commit/3581ef7ac2a5125ebd923b334d235fcf35a73712) | #30 merged Dec 27 |
+| Bot master | [f3305b7c](https://github.com/AntonOmelchuk/IronGatesManager/commit/f3305b7ce752757b3f2040f93c1656adbd2b52b2) | #16 merged Dec 27 |
+
+GitHub compare (main...dev): frontend diverged, 16 ahead / 5 behind; backend diverged, 16 ahead / 10 behind. These are commit ancestry counts, not proof of missing features; review actual diffs and merge conflicts before a release. Do not reset or force-push either branch.
+
+Open functional PRs at audit: [backend #31](https://github.com/AntonOmelchuk/alliance-analytics/pull/31) and [frontend #198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), both target dev. No standalone open GitHub issues or bot PRs were returned. This does not mean there is no backlog; see below. Documentation PRs created after this snapshot are intentionally excluded.
+
+## Resume sequence
+
+1. Recheck the latest commits, open PRs, review comments and checks; the snapshot may be stale.
+2. CP Comparison #197 is merged to dev, not pending implementation. Smoke test the shared dev UI against compatible API, including CP Details and member statistics; avoid production mutations.
+3. System Status is separate from CP Comparison. Review backend #31 first, then frontend #198 rebased/merged with current dev if necessary. Prior owner requirements: aggregate launches, latest signed-in version and launch mode, nickname search, no visit history, guest aggregates only, and short Settings disclosure without mentioning the admin. The current feature-branch Settings copy was checked and omits that mention. Preserve private status authorization. Review transparency, data minimization, retention and abuse controls; do not expand telemetry without a new decision.
+4. Verify the public Firebase read/admin-write rules for Clan PVP disabled dates, private telemetry paths and bot test requests in the actual deployed rules; repository code alone does not confirm them. Verify workers and API deployments before enabling the cancellation control. The stable dev rewrites currently point to the same Render API as production.
+5. When authorized, coordinate release: compatible backend deployed first, matching bot deployed for alerts, then frontend. Verify exact hosts, /api/ping, version.json, API contracts, PWA update, Discord routing and UTC cancellations. Do not assume deployment just because a PR merged.
+
+## Audit limits
+
+Read GitHub repository metadata, branch lists, commit history, recent PRs, open issues, source trees, manifests, READMEs and selected source/feature-branch files; recovered prior owner decisions from earlier conversation context. This is not a line-by-line security audit. Runtime deployments, CI outcomes, Firebase Console rules and actual Discord/Google Sheets operations were not checked. Test counts below are quoted from existing PR reports, not re-run here. No app files, data, deployments or rules were changed by the documentation work.
+
+## Frontend-specific state
+
+Merged into dev:
+- [#193](https://github.com/AntonOmelchuk/boss-schedule/pull/193): DKP rankings, loaders and Clan PVP cancellations, version 1.10.0.
+- [#194](https://github.com/AntonOmelchuk/boss-schedule/pull/194): shareable CP Details, trends and epic history.
+- [#195](https://github.com/AntonOmelchuk/boss-schedule/pull/195): full-width CP Details, epic artwork, member rankings (backend #30 prerequisite).
+- [#196](https://github.com/AntonOmelchuk/boss-schedule/pull/196): independent epic filter and mobile compact details.
+- [#197](https://github.com/AntonOmelchuk/boss-schedule/pull/197): CP Comparison and mobile details, bilingual announcement, 1.12.0. Reported 76 Node tests, changed-file ESLint, PWA build, diff check, Chromium at 320/360/390/1440px and share/reload. No new backend dependency for comparison itself.
+- Marketplace GB default and 24h bump verified in dev source (marketplace.js, ListingCard.jsx); bot and database behavior still requires runtime verification.
+
+Open: [#198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), feat/system-launches-and-versions @ 4e8bfc03 -> dev.
+Replaces opt-in installation heartbeat with one count per visible online page load; reload counts, route changes do not. Separate verified signed-in report, two device classes, search/filter by build/mode and nickname, seven-day retention. No guest names, no persistent installation ID for new launches. Settings wording already omits admin mention. Reported 69 tests on branch, 72 combined with #197, changed-file lint/build and local Chromium checks; re-run after integrating current dev. Backend #31 first.
+
+## Backlog / verification, not confirmed open defects
+- Confirm #197 works on stable dev with API #30, correct links, member rankings, independent loot filters, mobile safe-area and no overflow. Confirm mobile Marketplace final-card contacts, currency and bump rules; older reports may have been addressed.
+- Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
+- Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
+- AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
