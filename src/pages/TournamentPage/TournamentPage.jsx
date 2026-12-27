@@ -3,8 +3,8 @@ import { Swords } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
-import Loader from "../../components/UI/Loader";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
+import { PagePending } from "../../components/UI/PageLoading";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
 import { db } from "../../services/firebase";
@@ -125,7 +125,7 @@ const TournamentPage = () => {
   };
 
   if (loadError) return <p role="alert" className="py-8 text-rose-300">{t.roster.loadError}</p>;
-  if (tournament === undefined) return <Loader />;
+  if (tournament === undefined) return <PagePending />;
 
   return (
     <div className="py-4 space-y-6">

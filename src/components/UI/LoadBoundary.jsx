@@ -1,7 +1,7 @@
 import { Component, Suspense } from "react";
 
 import Error from "../Error/Error";
-import LoaderWithLogo from "./LoaderWithLogo";
+import { PagePending } from "./PageLoading";
 
 // A tab left open across deployments can request a chunk that no longer exists.
 // Keep navigation usable and only reload the page on an explicit retry.
@@ -16,7 +16,7 @@ export default class LoadBoundary extends Component {
     if (this.state.failed)
       return <Error onClickHandler={() => window.location.reload()} />;
     return (
-      <Suspense fallback={this.props.placeholder ?? <LoaderWithLogo />}>
+      <Suspense fallback={this.props.placeholder ?? <PagePending />}>
         {this.props.children}
       </Suspense>
     );

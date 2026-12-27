@@ -13,7 +13,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
 
   const isStatsRoute = pathname === "/statistics";
 
-  const territory = isStatsRoute && ["", "#castles", "#clan-halls"].includes(hash);
+  const territory = isStatsRoute && ["#castles", "#clan-halls"].includes(hash);
   const currentFullLocation = `${pathname}${hash}`;
 
   const containerRef = useRef(null);
@@ -39,7 +39,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
     if (isStatsRoute) {
       return (
         currentFullLocation === item.path ||
-        (item.id === NAV_ITEMS.STATISTICS_CASTLES && !hash)
+        (item.id === NAV_ITEMS.STATISTICS_POINTS && !hash)
       );
     }
 

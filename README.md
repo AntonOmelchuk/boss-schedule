@@ -251,12 +251,18 @@ The attendance filter defaults to 30 calendar days, including today in UTC. You 
 select 7 days, 90 days or all history. Cards, attendance rankings, event details and timeline
 charts use the same events. MVP is the party with the highest sum of player counts. Turnout
 uses the sheet's total players per event. Only parties with attendance appear in rankings.
-The DKP balance, priority queue and performance by balance always use the full overview.
+Performance sums player counts per CP across the selected events, without DKP bonuses.
+The balance and priority queue always use the full overview.
+
+Search across the three rankings without changing positions or tiers. Signed-in members
+with a CP in their profile see their rows highlighted and can use **My CP** for an exact match.
 
 Filtering runs locally using the API's parallel `event_dates` array. Undated rows appear only
 in All Time. Older cached responses without dates stay in All Time until the next refresh.
 
 - **Full Party** ranks by events with 9 or more players, then by their percentage of attended events.
+  **Efficiency** ranks by the unrounded percentage, then by attendance count. CPs with at
+  least 10 attended events in the period appear before smaller samples.
 - **CP Average Online Capacity** averages players across attended events. Parties with at least 10
   attended events come first. Each group sorts by average, then by events attended.
 - **Consistency** measures attendance against all recorded events, including those a party missed.
@@ -305,8 +311,8 @@ under `clans` and stay out of the alliance directory. The editor never changes s
 
 ### Siege participants
 
-Mobile Statistics opens Castles first, followed by Clan Halls, DKP and Epic Stats.
-On desktop, Statistics still opens DKP. Direct links to each tab work on both layouts.
+Mobile Statistics opens DKP Points first, followed by Epic Stats, Castles and Clan Halls.
+Desktop also opens DKP Points. Direct links to each tab work on both layouts.
 
 In **Admin → Holdings**, select a castle or clan hall and paste participating clans
 on each side, separated by commas or line breaks. Save to publish or clear a list.
@@ -316,7 +322,7 @@ side has entries. These lists do not change territory control or the siege sched
 
 ### Clan PVP
 
-Monday through Saturday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
+Monday through Friday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
 The upcoming regroup appears in the independent Clan Events category, including Schedule Builder, and supports
 personal PWA reminders through the `clan-pvp` push key.
 
@@ -324,6 +330,13 @@ In **Admin → Respawn → Clan PVP**, choose a UTC date and click **Skip** befo
 This sets `regroups/clanPvp/skips/YYYY-MM-DD` to boolean `true`. **Restore** removes only that date.
 The Discord bot checks this flag around 18:30 UTC. It does not cancel an already posted message,
 other alerts, the live timer, or personal Web Push reminders.
+
+**Disable** sets `regroups/clanPvp/disabled/YYYY-MM-DD` to boolean `true`. This removes the
+UTC occurrence from Respawn, Calendar, Schedule Builder, Discord and personal PWA reminders.
+The next enabled weekday is calculated automatically. Restore removes only the selected flag.
+An independently set Skip stays in effect. Already sent messages are unchanged.
+Deploy both notification workers before enabling cancellations on the website.
+Apply the same Firebase public read and admin-only write access as for `skips`.
 
 ### Previewing Clan PVP and checking registration freshness
 

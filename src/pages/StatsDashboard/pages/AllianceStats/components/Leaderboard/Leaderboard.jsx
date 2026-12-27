@@ -7,7 +7,7 @@ import useAppStore from "../../../../../../store/useAppStore";
 import CPList from "./CPList";
 import InfoBlock from "./InfoBlock";
 
-const Leaderboard = () => {
+const Leaderboard = ({ filter }) => {
   const { t } = useTranslation();
   const [viewMode, setViewMode] = useState(SORT.POINTS); // "points" | "priority"
 
@@ -52,7 +52,7 @@ const Leaderboard = () => {
         />
       </div>
 
-      <CPList data={sortedData} viewMode={viewMode} />
+      <CPList filter={filter} data={sortedData} viewMode={viewMode} />
     </div>
   );
 };

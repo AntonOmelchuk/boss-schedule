@@ -2,7 +2,7 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Error from "../../../components/Error/Error";
-import LoaderWithLogo from "../../../components/UI/LoaderWithLogo";
+import { PagePending } from "../../../components/UI/PageLoading";
 import { BASE_URL, LANGUAGES } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
 import { createDashboard } from "../../../services/dashboard";
@@ -66,14 +66,7 @@ const DashboardPanel = ({ kind, children }) => {
   const refresh = () => setRefreshId((id) => id + 1);
 
   if (!snapshot) {
-    if (busy)
-      return (
-        <LoaderWithLogo
-          label={
-            kind === "epic" ? labels.loadingEpics : t.loadingAllianceAnalytics
-          }
-        />
-      );
+    if (busy) return <PagePending />;
     return <Error title={labels.unavailable} onClickHandler={refresh} />;
   }
 

@@ -1,9 +1,11 @@
 import { SORT } from "../../../../../../constants/general";
 import useTranslation from "../../../../../../hooks/useTranslation";
+import { rankedMatches } from "../../../../../../utils/partyAttendance";
 import CPNameItem from "../CPNameItem/CPNameItem";
 
-const CPList = ({ data, viewMode }) => {
+const CPList = ({ data, viewMode, filter }) => {
   const { t } = useTranslation();
+  const matches = rankedMatches(data, filter);
   const getTier = (index, total) => {
     if (total === 0)
       return { label: "B", color: "text-slate-400 bg-slate-800" };
@@ -25,17 +27,20 @@ const CPList = ({ data, viewMode }) => {
   };
 
   return (
-    <div className="h-175 overflow-y-auto pr-2 space-y-2 custom-scrollbar">
-      {data.map(
-        ({ cp_name, points, contribution_pct, gb_pts_ratio }, index) => {
+    <div className="max-h-175 overflow-y-auto pr-2 space-y-2 custom-scrollbar">
+      {!matches.length && <p className="py-4 text-center text-sm text-slate-400">{t.attendancePeriod.noMatch}</p>}
+      {matches.map(
+        ({ cp_name, points, contribution_pct, gb_pts_ratio, index, own }) => {
           const tier = getTier(index, data.length);
           return (
             <div
-              key={index}
+              key={cp_name}
+              data-mine={own}
               className="flex justify-between items-center p-1 md:p-3 bg-slate-900/30 rounded-lg border
-              border-slate-700/40 hover:bg-slate-800 transition"
+              border-slate-700/40 hover:bg-slate-800 transition data-[mine=true]:border-sky-400/70
+              data-[mine=true]:bg-sky-400/10"
             >
-              <div className="flex flexitems-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <CPNameItem
                   cpName={cp_name}
                   index={index}

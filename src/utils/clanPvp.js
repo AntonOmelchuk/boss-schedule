@@ -1,20 +1,21 @@
 const HOUR = 3600000;
-export const PVP_SKIP_PATH = "regroups/clanPvp/skips";
+export const CLAN_PVP_PATH = "regroups/clanPvp";
+export const utcDay = (date) => new Date(date).toISOString().slice(0, 10);
 
 const isWeekday = (date) => {
   const dow = date.getUTCDay();
   return dow >= 1 && dow <= 5; // 1 = Monday, ..., 5 = Friday
 };
 
-export function clanPvpWindow(now) {
+export function clanPvpWindow(now, disabled) {
+  const scheduled = (date) => isWeekday(date) && disabled?.[utcDay(date)] !== true;
   const day = new Date(now);
   const start = day.setUTCHours(19, 0, 0, 0);
   const elapsed = now - start;
-  const active = isWeekday(day) && elapsed >= 0 && elapsed < HOUR;
+  const active = elapsed >= 0 && elapsed < HOUR && scheduled(day);
 
   if (now >= start) day.setUTCDate(day.getUTCDate() + 1);
-  // If it is a weekday - go to the next day
-  while (!isWeekday(day)) {
+  while (!scheduled(day)) {
     day.setUTCDate(day.getUTCDate() + 1);
   }
 

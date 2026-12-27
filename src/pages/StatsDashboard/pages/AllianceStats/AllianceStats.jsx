@@ -4,12 +4,14 @@ import { BREAKPOINTS } from "../../../../constants/general";
 import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import useAppStore from "../../../../store/useAppStore";
+import useAuthStore from "../../../../store/useAuthStore";
 import { attendancePeriod } from "../../../../utils/partyAttendance";
 import DeferredChart from "../../components/DeferredChart";
 import AttendanceFilter from "./components/AttendanceFilter";
 import CPAvgOnlineMatrix from "./components/CPAvgOnlineMatrix/CPAvgOnlineMatrix";
 import FullPartyLeaderboard from "./components/FullPartyLeaderboard/FullPartyLeaderboard";
 import Leaderboard from "./components/Leaderboard/Leaderboard";
+import PartySearch from "./components/PartySearch";
 import SummaryCards from "./components/SummaryCards/SummaryCards";
 
 const ActivityChart = lazy(
@@ -31,6 +33,14 @@ const PerformanceChart = lazy(
 
 const AllianceStats = () => {
   const { t } = useTranslation();
+  const mine = useAuthStore((s) => s.isAuthenticated ? String(s.user?.cp_name ?? "").trim() : "");
+  const [query, setQuery] = useState("");
+  const [onlyMine, setOnlyMine] = useState(false);
+  const filter = { query, mine, onlyMine: Boolean(mine && onlyMine) };
+  const changeSearch = (value, own) => {
+    setQuery(value);
+    setOnlyMine(own);
+  };
   const [days, setDays] = useState(30);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
@@ -61,14 +71,15 @@ const AllianceStats = () => {
         </p>
       )}
 
+      <PartySearch filter={filter} onChange={changeSearch} />
       <div className="grid grid-cols-1 min-[1240px]:grid-cols-2 min-[1700px]:grid-cols-3 gap-8 items-stretch w-full">
-        <Leaderboard />
-        <FullPartyLeaderboard rows={rankings.fullParty} />
-        <CPAvgOnlineMatrix rows={rankings.averageOnline} />
+        <Leaderboard filter={filter} />
+        <FullPartyLeaderboard filter={filter} rows={rankings.fullParty} />
+        <CPAvgOnlineMatrix filter={filter} rows={rankings.averageOnline} />
       </div>
-      {isDesktop && (
+      {isDesktop && events.length > 0 && (
         <DeferredChart>
-          <PerformanceChart />
+          <PerformanceChart rows={rankings.performance} mine={mine} />
         </DeferredChart>
       )}
       {events.length > 0 && (
@@ -76,7 +87,7 @@ const AllianceStats = () => {
           {isDesktop && (
             <>
               <DeferredChart>
-                <CPConsistencyMatrix matrixData={rankings.consistency} />
+                <CPConsistencyMatrix mine={mine} matrixData={rankings.consistency} />
               </DeferredChart>
               <DeferredChart>
                 <ActivityChart

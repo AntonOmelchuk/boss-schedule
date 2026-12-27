@@ -13,8 +13,8 @@ import {
 import Tab from "../../../../../../components/UI/Tab";
 import { SORT } from "../../../../../../constants/general";
 import useTranslation from "../../../../../../hooks/useTranslation";
-import useAppStore from "../../../../../../store/useAppStore";
 import { shuffleArray } from "../../../../../../utils/general";
+import { isMyParty } from "../../../../../../utils/partyAttendance";
 
 const COLORS = [
   "#8884d8",
@@ -25,25 +25,23 @@ const COLORS = [
   "#00C49F",
 ];
 
-const PerfomanceChart = () => {
+const PerfomanceChart = ({ rows, mine }) => {
   const { t } = useTranslation();
-  const pareto = useAppStore((state) => state.statsData?.pareto);
 
   const [viewMode, setViewMode] = useState(SORT.SORTED);
 
   const data = useMemo(() => {
-    if (!pareto || pareto.length === 0) return [];
-
     if (viewMode === SORT.RANDOM) {
-      return shuffleArray([...pareto]);
+      return shuffleArray([...rows]);
     }
 
-    return [...pareto].sort((a, b) => (a.points || 0) - (b.points || 0));
-  }, [pareto, viewMode]);
+    return [...rows].sort((a, b) => a.players - b.players);
+  }, [rows, viewMode]);
 
   return (
-    <div className="h-150 mt-8 bg-slate-900/30 p-6 rounded-xl border border-slate-700">
-      <h3 className="text-xl mb-6">{t.performanceChart.title}</h3>
+    <div className="mt-8 bg-slate-900/30 p-6 rounded-xl border border-slate-700">
+      <h3 className="text-xl">{t.performanceChart.title}</h3>
+      <p className="mt-1 text-xs text-slate-400">{t.performanceChart.description}</p>
       <div className="flex justify-end items-center p-1 rounded-xl">
         <Tab
           title={t.performanceChart.tabSorted}
@@ -58,11 +56,11 @@ const PerfomanceChart = () => {
           className="px-2 py-1"
         />
       </div>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height={500}>
         <BarChart data={data} margin={{ top: 20, bottom: 80 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
           <XAxis
-            dataKey="cp_name"
+            dataKey="cpName"
             angle={-45}
             textAnchor="end"
             height={80}
@@ -77,9 +75,9 @@ const PerfomanceChart = () => {
             labelStyle={{ color: "#ffffff", fontWeight: "bold" }}
             itemStyle={{ color: "#ffffff" }}
           />
-          <Bar dataKey="points" radius={[4, 4, 0, 0]}>
-            {data?.map((_, i) => (
-              <Cell key={i} fill={COLORS[i % COLORS.length]} />
+          <Bar dataKey="players" name={t.performanceChart.players} radius={[4, 4, 0, 0]}>
+            {data.map(({ cpName }, i) => (
+              <Cell key={cpName} fill={isMyParty(cpName, mine) ? "#fbbf24" : COLORS[i % COLORS.length]} />
             ))}
           </Bar>
         </BarChart>

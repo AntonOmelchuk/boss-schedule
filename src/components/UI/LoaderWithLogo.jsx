@@ -9,7 +9,7 @@ const LoaderWithLogo = ({ label }) => {
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07090f]/95 backdrop-blur-md
         transition-opacity duration-500`}
       aria-live="polite"
-      aria-busy={t.loading}
+      aria-busy="true"
     >
       <div className="relative flex h-44 w-44 items-center justify-center">
         <div
