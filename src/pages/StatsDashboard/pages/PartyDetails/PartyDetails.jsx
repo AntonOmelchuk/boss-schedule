@@ -86,7 +86,7 @@ function Details({ name, refreshId }) {
           <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px]
             font-black uppercase tracking-widest text-amber-400">{t.details}</span>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <PartyHeading party={party} />
           <CopyParty name={party.name} period={period} />
         </div>
@@ -102,7 +102,7 @@ function Details({ name, refreshId }) {
       {activity && <MemberActivity activity={activity} name={party.name} period={period} />}
       <div className={breakdown ? "grid items-start gap-4 lg:grid-cols-2" : ""}>
         {breakdown && <EventHistory key={period} events={breakdown.events} />}
-        <LootHistory name={party.name} rankings={rankings} refreshId={refreshId} />
+        <LootHistory name={party.name} refreshId={refreshId} />
       </div>
     </div>
   );
