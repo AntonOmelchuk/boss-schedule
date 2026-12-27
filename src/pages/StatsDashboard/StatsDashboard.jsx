@@ -9,6 +9,7 @@ import useMediaQuery from "../../hooks/useMediaQuery";
 import DashboardPanel from "./components/DashboardPanel";
 import HoldingStats from "./pages/HoldingStats/HoldingStats";
 
+const PartyComparison = lazy(() => import("./pages/PartyComparison/PartyComparison"));
 const AllianceStats = lazy(() => import("./pages/AllianceStats/AllianceStats"));
 const EpicStats = lazy(() => import("./pages/EpicStats/EpicStats"));
 
@@ -38,9 +39,12 @@ const StatsDashboard = () => {
       {/* Dynamic Content */}
       <main className="w-full">
         <DashboardPanel key={kind} kind={kind}>
-          <LoadBoundary>
-            {kind === "epic" ? <EpicStats /> : <AllianceStats />}
-          </LoadBoundary>
+          {(refreshId) => (
+            <LoadBoundary>
+              {hash === "#compare" ? <PartyComparison refreshId={refreshId} />
+                : kind === "epic" ? <EpicStats /> : <AllianceStats />}
+            </LoadBoundary>
+          )}
         </DashboardPanel>
       </main>
     </div>

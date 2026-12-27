@@ -1,12 +1,13 @@
 import "./partyDetails.css";
 
-import { ChevronLeft, Crown, Shield, Swords, Users } from "lucide-react";
+import { ChartNoAxesCombined, ChevronLeft, Crown, Shield, Swords, Users } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import useAllianceParties from "../../../../hooks/useAllianceParties";
 import useTranslation from "../../../../hooks/useTranslation";
 import useAppStore from "../../../../store/useAppStore";
+import { comparisonLink } from "../../../../utils/partyComparison";
 import { matchParty, partyBreakdown, partyIdentity, partySummary } from "../../../../utils/partyDetails";
 import DashboardPanel from "../../components/DashboardPanel";
 import AttendanceFilter from "../AllianceStats/components/AttendanceFilter";
@@ -90,16 +91,21 @@ function Details({ name, refreshId }) {
           <PartyHeading party={party} />
           <CopyParty name={party.name} period={period} />
         </div>
+        {party.column && (
+          <Link to={comparisonLink([party.column], period)}
+            className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold
+              text-violet-300 hover:text-violet-200">
+            <ChartNoAxesCombined size={17} />{app.navCpComparison}
+          </Link>
+        )}
         <Roster roster={roster} entry={entry} activity={activity} />
       </section>
       <AttendanceFilter data={rankings} onChange={change} note={t.explanation} />
       {party.column ? (
-        <>
-          <PartySummary summary={summary} period={period} />
-          {breakdown && <PartyActivity breakdown={breakdown} name={party.name} />}
-        </>
+        <PartySummary summary={summary} period={period} />
       ) : <p className="cp-panel">{party.rank ? app.attendancePeriod.empty : t.missing}</p>}
       {activity && <MemberActivity activity={activity} name={party.name} period={period} />}
+      {breakdown && <PartyActivity breakdown={breakdown} name={party.name} />}
       <div className={breakdown ? "grid items-start gap-4 lg:grid-cols-2" : ""}>
         {breakdown && <EventHistory key={period} events={breakdown.events} />}
         <LootHistory name={party.name} refreshId={refreshId} />
@@ -112,7 +118,7 @@ export default function PartyDetails() {
   const { party } = useParams();
   useEffect(() => { window.scrollTo(0, 0); }, [party]);
   return (
-    <div className="w-full space-y-3 text-slate-100">
+    <div className="w-full space-y-3 text-slate-100 max-md:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <DashboardPanel kind="points">
         {(refreshId) => <Details key={party} name={party} refreshId={refreshId} />}
       </DashboardPanel>

@@ -13,7 +13,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
 
   const isStatsRoute = pathname === "/statistics";
 
-  const territory = isStatsRoute && ["#castles", "#clan-halls"].includes(hash);
+  const opaqueTabs = isStatsRoute;
   const currentFullLocation = `${pathname}${hash}`;
 
   const containerRef = useRef(null);
@@ -71,7 +71,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
     <nav
       ref={containerRef}
       className={`sticky bottom-0 z-50 w-full border-t border-slate-800
-        ${territory ? "bg-slate-950/95" : "bg-black/40"}
+        ${opaqueTabs ? "bg-slate-950/95" : "bg-black/40"}
         pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around
         shadow-2xl backdrop-blur-md`}
     >
@@ -108,7 +108,7 @@ const MobileTabs = ({ announcement, onDismiss }) => {
                 if (highlighted) onDismiss();
                 navigate(mobilePath || path);
               }}
-              className={`flex-1 flex flex-col items-center justify-center min-h-11 pt-1 cursor-pointer
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center min-h-11 pt-1 cursor-pointer
                 transition-transform duration-200 active:scale-110
                 ${highlighted ? "feature-announcement-highlight" : ""}`}
             >
@@ -116,14 +116,15 @@ const MobileTabs = ({ announcement, onDismiss }) => {
                 className={`transition-all duration-200 ${
                   isActive
                     ? `scale-110 ${mobileActiveClass}`
-                    : territory ? "text-slate-400" : "text-slate-500 opacity-50"
+                    : opaqueTabs ? "text-slate-400" : "text-slate-500 opacity-50"
                 }`}
               >
                 {IconComponent && <IconComponent size={20} />}
               </span>
               <span
-                className={`text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors duration-200
-                  ${isActive ? mobileActiveClass : territory ? "text-slate-300" : "text-slate-700"}`}
+                className={`text-[11px] max-[375px]:text-[10px] font-bold tracking-tight whitespace-nowrap
+                transition-colors duration-200
+                  ${isActive ? mobileActiveClass : opaqueTabs ? "text-slate-300" : "text-slate-700"}`}
               >
                 {t[titleKey] || title}
               </span>

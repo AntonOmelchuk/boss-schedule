@@ -4,6 +4,8 @@ import {
   Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
+import { BREAKPOINTS } from "../../../../constants/general";
+import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import EventBadge, { eventColor } from "./EventBadge";
 import { dateLabel, labels } from "./labels";
@@ -14,7 +16,7 @@ function DailyChart({ rows, name }) {
   const t = labels(language);
   const label = (day) => dateLabel(day, language);
   return (
-    <section className="cp-panel hidden md:block">
+    <section className="cp-panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3><Activity />{t.daily}</h3>
         <div className="flex flex-wrap gap-4 text-sm font-semibold">
@@ -50,12 +52,13 @@ function DailyChart({ rows, name }) {
 }
 
 export default function PartyActivity({ breakdown, name }) {
+  const desktop = useMediaQuery(BREAKPOINTS.MIN_MD);
   const { language } = useTranslation();
   const t = labels(language);
   const { types, daily, weekdays } = breakdown;
   return (
     <>
-      <DailyChart rows={daily} name={name} />
+      {desktop && <DailyChart rows={daily} name={name} />}
       <div className="grid gap-4 xl:grid-cols-[2fr_3fr]">
         <section className="cp-panel">
           <h3><CalendarDays />{t.weekdays}</h3>
@@ -68,7 +71,9 @@ export default function PartyActivity({ breakdown, name }) {
                 </div>
                 <div className="my-2 grid h-20 place-items-center rounded-lg border border-white/10
                   text-[10px] font-bold tabular-nums text-white sm:text-sm"
-                style={{ backgroundColor: rate == null ? "#151e31" : `hsl(${Math.max(0, Math.min(100, rate)) * 1.4} 65% 29%)` }}>
+                style={{
+                  backgroundColor: rate == null ? "#151e31" : `hsl(${Math.max(0, Math.min(100, rate)) * 1.4} 65% 29%)`,
+                }}>
                   {rate == null ? "—" : `${rate}%`}
                 </div>
                 <span className="text-[10px] tabular-nums text-slate-300 sm:text-xs">
