@@ -22,7 +22,7 @@ export function PageLoading({ children }) {
   }, [busy, visible]);
 
   let label = t.loading;
-  if (pathname === "/statistics") {
+  if (pathname === "/statistics" || pathname.startsWith("/statistics/cp/")) {
     if (hash === "#epic") label = t.statsRefresh.loadingEpics;
     if (!hash || hash === "#points") label = t.loadingAllianceAnalytics;
   }

@@ -2,7 +2,7 @@ import { Medal } from "lucide-react";
 
 import { SORT, WINNER_ICONS } from "../../../../../../constants/general";
 
-const CPNameItem = ({ cpName, index, viewMode }) => {
+const CPNameItem = ({ cpName, index, viewMode, onOpen }) => {
   const icon = WINNER_ICONS[index];
 
   const numberWidth = index > 8 ? "w-8" : "w-5";
@@ -41,7 +41,11 @@ const CPNameItem = ({ cpName, index, viewMode }) => {
         {icon && viewMode !== SORT.PRIORITY
           ? <Medal aria-label={`#${index + 1}`} size={18} className={icon} /> : `#${index + 1}`}
       </span>
-      <span className={`wrap-anywhere transition ${font} ${color}`}>{cpName}</span>
+      <button type="button" aria-haspopup="dialog" onClick={() => onOpen(cpName)}
+        className={`min-h-7 cursor-pointer text-left underline decoration-dotted decoration-slate-600
+          underline-offset-4 transition hover:decoration-sky-300 wrap-anywhere ${font} ${color}`}>
+        {cpName}
+      </button>
     </div>
   );
 };

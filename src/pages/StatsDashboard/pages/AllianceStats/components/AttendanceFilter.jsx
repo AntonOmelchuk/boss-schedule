@@ -4,7 +4,7 @@ import { LANGUAGES } from "../../../../../constants/general";
 import useTranslation from "../../../../../hooks/useTranslation";
 import { PERIODS } from "../../../../../utils/partyAttendance";
 
-const AttendanceFilter = ({ data, onChange }) => {
+const AttendanceFilter = ({ data, onChange, note }) => {
   const { t, language } = useTranslation();
   const labels = t.attendancePeriod;
   const { available, period, start, end } = data;
@@ -24,7 +24,7 @@ const AttendanceFilter = ({ data, onChange }) => {
             </span>
           )}
         </h2>
-        <p className="mt-1 text-xs text-slate-400">{available ? labels.note : labels.unavailable}</p>
+        <p className="mt-1 text-xs text-slate-400">{available ? note || labels.note : labels.unavailable}</p>
       </div>
       <div role="group" aria-label={labels.title}
         className="grid w-full grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1 sm:w-auto">

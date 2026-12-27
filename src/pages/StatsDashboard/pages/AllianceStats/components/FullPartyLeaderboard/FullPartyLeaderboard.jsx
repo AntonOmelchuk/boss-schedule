@@ -78,7 +78,7 @@ const FullPartyLeaderboard = ({ rows, filter }) => {
                 data-[mine=true]:ring-sky-400/70">
                 <div className="flex justify-between items-center text-xs">
                   {/* Left: Rank & Name */}
-                  <CPNameItem cpName={cpName} index={index} />
+                  <CPNameItem onOpen={filter.openParty} cpName={cpName} index={index} />
 
                   {/* Right: Stats */}
                   <div className="flex shrink-0 items-center gap-3">

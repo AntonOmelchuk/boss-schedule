@@ -1,12 +1,12 @@
-import { lazy, useMemo, useState } from "react";
+import { lazy, useState } from "react";
 
 import { BREAKPOINTS } from "../../../../constants/general";
 import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
-import useAppStore from "../../../../store/useAppStore";
 import useAuthStore from "../../../../store/useAuthStore";
-import { attendancePeriod } from "../../../../utils/partyAttendance";
 import DeferredChart from "../../components/DeferredChart";
+import PartyDialog from "../PartyDetails/PartyDialog";
+import usePartyPeriod from "../PartyDetails/usePartyPeriod";
 import AttendanceFilter from "./components/AttendanceFilter";
 import CPAvgOnlineMatrix from "./components/CPAvgOnlineMatrix/CPAvgOnlineMatrix";
 import FullPartyLeaderboard from "./components/FullPartyLeaderboard/FullPartyLeaderboard";
@@ -36,24 +36,18 @@ const AllianceStats = () => {
   const mine = useAuthStore((s) => s.isAuthenticated ? String(s.user?.cp_name ?? "").trim() : "");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
-  const filter = { query, mine, onlyMine: Boolean(mine && onlyMine) };
+  const [party, openParty] = useState(null);
+  const filter = { query, mine, onlyMine: Boolean(mine && onlyMine), openParty };
   const changeSearch = (value, own) => {
     setQuery(value);
     setOnlyMine(own);
   };
-  const [days, setDays] = useState(30);
+  const { history, rankings, change } = usePartyPeriod();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
-  const history = useAppStore((state) => state.timelineData);
-
-  const rankings = useMemo(
-    () => attendancePeriod(history, days),
-    [history, days],
-  );
-
   const { events, summary, period } = rankings;
   const changePeriod = (next) => {
-    setDays(next);
+    change(next);
     setSelectedEvent(null);
   };
 
@@ -71,6 +65,9 @@ const AllianceStats = () => {
         </p>
       )}
 
+      {party && (
+        <PartyDialog name={party} rankings={rankings} history={history} close={() => openParty(null)} />
+      )}
       <PartySearch filter={filter} onChange={changeSearch} />
       <div className="grid grid-cols-1 min-[1240px]:grid-cols-2 min-[1700px]:grid-cols-3 gap-8 items-stretch w-full">
         <Leaderboard filter={filter} />

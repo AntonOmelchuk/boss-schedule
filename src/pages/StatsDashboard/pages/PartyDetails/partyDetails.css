@@ -1,0 +1,34 @@
+.cp-panel {
+  min-width: 0;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border-radius: 1rem;
+  border: 1px solid #1e293b;
+  background-color: #090f1ded;
+}
+
+.cp-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.cp-panel h3 > svg {
+  width: 1.125rem;
+  color: #7dd3fc;
+}
+
+.cp-panel .cp-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: #7dd3fc;
+}
+
+.cp-panel .cp-page:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
