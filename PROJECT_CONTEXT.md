@@ -1,5 +1,5 @@
 # Respawn — Frontend context
-Last reviewed: 2026-12-27, dev 7587ed88 (1.12.0).
+Last reviewed: 2026-12-27, dev c9ee99dc (1.12.0); responsive Settings / comparison update proposed as 1.12.1.
 
 ## Shared project map
 
@@ -45,7 +45,7 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 
 - /statistics#points opens DKP; #epic, #compare, #castles and #clan-halls are other tabs. Mobile navigation keeps DKP first. Shared attendance filter is 7/30/90 UTC calendar days (30 default) or 0 (all time). Undated events appear only in all time; no empty CP ranked. Search/My CP must not re-rank results. Full Party is >=9 players; performance sums player counts without DKP bonuses; current DKP balance/priority remain full overview. Exact sorting and sample rules in README and partyAttendance.js.
 - Dedicated /statistics/cp/:party?days=30: shareable CP page, summary, adjacent-period comparisons only with valid coverage, attendance history, weekday view, member stats and epic distribution history. Member metrics are calculated on that CP's own sheet; no sheet/period is an unavailable state, not zero. Epic loot has its own filter (all time default) based on distribution date. Large daily and member charts are desktop-only; member rankings before daily chart, bottom safe-area spacing.
-- /statistics?days=30&cp=...&cp=...#compare: 2–5 CPs, one shared period, shareable selection, cached alliance/epic snapshots, no per-CP sheet reads. Compare attendance, avg online, Full Party, epic count and GB, daily and event breakdown. Preserve details links and reload state.
+- /statistics?days=30&cp=...&cp=...#compare: 2–5 CPs, one shared period, shareable selection, cached alliance/epic snapshots, no per-CP sheet reads. Compare attendance, avg online, Full Party, epic count and GB, daily and event breakdown. Preserve details links and reload state. The daily comparison chart is desktop/tablet only (>=768px); keep the rest of the mobile comparison.
 - Server dashboard snapshots and browser cache use 5-minute freshness, 30-second forced-refresh cooldown, max 24-hour stale data with visible warning. Version check /version.json is outside service worker cache; user controls update/reload.
 
 ## Other durable UX/business decisions
@@ -53,4 +53,4 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 - Public site with guest settings, Discord login, nickname/CP pickers and manual fallback; auth enables cross-device listing edits. Profile role changes must be verified. CP directory supports manual active/seasonal records alongside sheet roster; removing manual roster must preserve sheet link. Clans board uses active parties; custom loot/tournament entries do not mutate shared roster.
 - Marketplace main navigation after Schedule, mobile search/filter and compact cards, Offers label, GB default, 24h bump, clickable Discord contacts, support multiple items and +0…+16 where eligible. Validate last card contact panel on mobile and sorting cross-currency; previous reports do not prove a current bug.
 - Holdings shows ownership and participant lists, independent of timer/event keys. Keep artwork/crest fallback, shared UTC/local display conventions. Private admin bot tests are simulated, mention-free.
-- System Status on dev is legacy optional installation reporting. Proposed replacement in #198 is separate and not merged; see WORK_STATUS. Do not confuse launch counts with active unique people or telemetry with real-time presence.
+- System Status launch/member-version reporting is merged into dev (#198; backend #31 also merged). Settings uses a full-height mobile screen below 768px and a right-side drawer above that breakpoint in the proposed 1.12.1 update. Do not confuse launch counts with active unique people or telemetry with real-time presence.

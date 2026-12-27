@@ -3,6 +3,8 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { BREAKPOINTS } from "../../../../constants/general";
+import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import { FULL_PARTY_SIZE } from "../../../../utils/partyAttendance";
 import { compareParties } from "../../../../utils/partyComparison";
@@ -44,6 +46,7 @@ const attended = (row) => `${row.attended}/${row.total}`;
 export default function Results({ names, history, rankings, refreshId }) {
   const { language, t: app } = useTranslation();
   const t = labels(language);
+  const desktop = useMediaQuery(BREAKPOINTS.MIN_MD);
   const { snapshot, refresh, busy } = useDashboardSnapshot("epic", refreshId);
   const { parties, daily, types } = useMemo(
     () => compareParties(names, history, rankings, snapshot?.data.epicData), [names, history, rankings, snapshot],
@@ -80,7 +83,7 @@ export default function Results({ names, history, rankings, refreshId }) {
             <button className="cp-page" onClick={refresh}>{t.offline} · {t.retry}</button>}
         </section>
       </div>
-      {daily.length > 0 && (
+      {desktop && daily.length > 0 && (
         <section className="cp-panel">
           <h3><Activity />{t.daily}</h3>
           <div className="my-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">

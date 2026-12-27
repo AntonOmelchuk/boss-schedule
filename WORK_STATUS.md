@@ -1,6 +1,14 @@
 # Respawn — Frontend work status
 
-## Shared checkpoint — 2026-12-27 (GitHub snapshot before these docs)
+## Latest handoff — 2026-12-27
+
+- Frontend dev base [c9ee99dc](https://github.com/AntonOmelchuk/boss-schedule/commit/c9ee99dcdde87ea4c7589b9114bf3c269c4eb177), after documentation #199 and System Status #198 merged. Backend #31 is merged into dev at e41ee313; deployment is not verified.
+- Proposed patch 1.12.1, branch `feat/responsive-settings-comparison` targeting dev: Settings uses a full-screen mobile surface (<768px) and full-height right drawer (>=768px), native modal focus and Escape/backdrop handling; safe-area/header scrolling; CP comparison mounts its daily online chart only >=768px. All Settings content and reporting behavior retained.
+- Validated current source against GitHub blob hashes, 72 Node tests, scoped ESLint, production PWA build, diff check, Chromium with mocked data at 320/390/767/768/1440px (English/Ukrainian, guest and simulated member, PWA controls, resize, scroll and close). No live Firebase, Discord or API writes. Full ESLint has four existing max-len failures in unchanged FeatureAnnouncement, ScheduleBuilder and PartyDetails/History files; changed JSX lint passes. Actual iOS/Android devices and deployed dev still need a smoke check after merge.
+- [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) follow-up: DKP Points summary cards use a compact 2×2 mobile grid with wrapped titles, values and details, matching CP Details. PWA Push Lead Time slider tick labels now use actual range positions and thumb insets; native 5-minute steps preserved. Chromium verified EN/UA cards at 320/390/430/767/768/1440px and exact click alignment plus keyboard steps at 320/390/1440px.
+- Next: review PR #200, merge to dev if approved, verify deployed Settings, comparison, DKP cards and slider (especially iOS Safari); preserve backend-first release dependency.
+
+## Historical shared checkpoint — 2026-12-27 (GitHub snapshot before docs)
 
 | Repo / branch | Head at audit | State |
 | --- | --- | --- |
@@ -18,7 +26,7 @@ Open functional PRs at audit: [backend #31](https://github.com/AntonOmelchuk/all
 
 1. Recheck the latest commits, open PRs, review comments and checks; the snapshot may be stale.
 2. CP Comparison #197 is merged to dev, not pending implementation. Smoke test the shared dev UI against compatible API, including CP Details and member statistics; avoid production mutations.
-3. System Status is separate from CP Comparison. Review backend #31 first, then frontend #198 rebased/merged with current dev if necessary. Prior owner requirements: aggregate launches, latest signed-in version and launch mode, nickname search, no visit history, guest aggregates only, and short Settings disclosure without mentioning the admin. The current feature-branch Settings copy was checked and omits that mention. Preserve private status authorization. Review transparency, data minimization, retention and abuse controls; do not expand telemetry without a new decision.
+3. System Status is separate from CP Comparison. Backend #31 and frontend #198 are now merged into dev; verify compatible runtime deployment. Prior owner requirements: aggregate launches, latest signed-in version and launch mode, nickname search, no visit history, guest aggregates only, and short Settings disclosure without mentioning the admin. The current feature-branch Settings copy was checked and omits that mention. Preserve private status authorization. Review transparency, data minimization, retention and abuse controls; do not expand telemetry without a new decision.
 4. Verify the public Firebase read/admin-write rules for Clan PVP disabled dates, private telemetry paths and bot test requests in the actual deployed rules; repository code alone does not confirm them. Verify workers and API deployments before enabling the cancellation control. The stable dev rewrites currently point to the same Render API as production.
 5. When authorized, coordinate release: compatible backend deployed first, matching bot deployed for alerts, then frontend. Verify exact hosts, /api/ping, version.json, API contracts, PWA update, Discord routing and UTC cancellations. Do not assume deployment just because a PR merged.
 
@@ -36,8 +44,8 @@ Merged into dev:
 - [#197](https://github.com/AntonOmelchuk/boss-schedule/pull/197): CP Comparison and mobile details, bilingual announcement, 1.12.0. Reported 76 Node tests, changed-file ESLint, PWA build, diff check, Chromium at 320/360/390/1440px and share/reload. No new backend dependency for comparison itself.
 - Marketplace GB default and 24h bump verified in dev source (marketplace.js, ListingCard.jsx); bot and database behavior still requires runtime verification.
 
-Open: [#198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), feat/system-launches-and-versions @ 4e8bfc03 -> dev.
-Replaces opt-in installation heartbeat with one count per visible online page load; reload counts, route changes do not. Separate verified signed-in report, two device classes, search/filter by build/mode and nickname, seven-day retention. No guest names, no persistent installation ID for new launches. Settings wording already omits admin mention. Reported 69 tests on branch, 72 combined with #197, changed-file lint/build and local Chromium checks; re-run after integrating current dev. Backend #31 first.
+Merged: [#198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), feat/system-launches-and-versions @ 4e8bfc03 -> dev.
+Replaces opt-in installation heartbeat with one count per visible online page load; reload counts, route changes do not. Separate verified signed-in report, two device classes, search/filter by build/mode and nickname, seven-day retention. No guest names, no persistent installation ID for new launches. Settings wording already omits admin mention. Reported 69 tests on branch, 72 combined with #197, changed-file lint/build and local Chromium checks; 72 tests were re-run on the responsive UI branch based on merged dev. Backend #31 must be deployed first.
 
 ## Backlog / verification, not confirmed open defects
 - Confirm #197 works on stable dev with API #30, correct links, member rankings, independent loot filters, mobile safe-area and no overflow. Confirm mobile Marketplace final-card contacts, currency and bump rules; older reports may have been addressed.
