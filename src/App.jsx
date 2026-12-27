@@ -35,6 +35,7 @@ const IronGatesPage = lazy(() => import("./pages/IronGates/IronGatesPage"));
 const LootRandomizerPage = lazy(() => import("./pages/LootRandomizer/LootRandomizerPage"));
 const MediaPage = lazy(() => import("./pages/Media/MediaPage"));
 const ScheduleBuilder = lazy(() => import("./pages/ScheduleBuilder/ScheduleBuilder"));
+const PartyDetails = lazy(() => import("./pages/StatsDashboard/pages/PartyDetails/PartyDetails"));
 const StatsDashboard = lazy(() => import("./pages/StatsDashboard/StatsDashboard"));
 const TournamentPage = lazy(() => import("./pages/TournamentPage/TournamentPage"));
 const MarketplacePage = lazy(() => import("./pages/Marketplace/MarketplacePage"));
@@ -172,6 +173,7 @@ function App() {
                   </AdminRouteGuard>
                 }
               />
+              <Route path="/statistics/cp/:party" element={<PartyDetails />} />
               <Route path="/statistics" element={<StatsDashboard />} />
               <Route
                 path="/iron-gates"

@@ -64,7 +64,7 @@ const MainLayout = ({ children }) => {
   if (announcement && shownAt !== null && shownAt !== key)
     dismissAnnouncement();
 
-  if (pathname.includes("iron-gates")) {
+  if (pathname === "/iron-gates" || pathname.startsWith("/iron-gates/")) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden flex flex-col">
         <Toaster />

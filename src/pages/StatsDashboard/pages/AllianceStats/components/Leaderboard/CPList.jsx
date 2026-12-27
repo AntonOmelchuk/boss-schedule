@@ -42,6 +42,7 @@ const CPList = ({ data, viewMode, filter }) => {
             >
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <CPNameItem
+                  onOpen={filter.openParty}
                   cpName={cp_name}
                   index={index}
                   viewMode={viewMode}

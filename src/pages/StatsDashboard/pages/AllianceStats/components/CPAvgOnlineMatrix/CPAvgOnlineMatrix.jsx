@@ -44,7 +44,7 @@ const CPAvgOnlineMatrix = ({ rows, filter }) => {
               data-[mine=true]:bg-sky-400/10 data-[mine=true]:ring-1 data-[mine=true]:ring-inset
               data-[mine=true]:ring-sky-400/70">
               <div className="flex justify-between items-center text-xs">
-                <CPNameItem cpName={cpName} index={index} />
+                <CPNameItem onOpen={filter.openParty} cpName={cpName} index={index} />
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs md:text-sm min-[1820px]:text-lg text-slate-500">
                     ({attendedEvents} {getEventsLabel(attendedEvents)})

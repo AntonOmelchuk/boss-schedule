@@ -267,6 +267,23 @@ in All Time. Older cached responses without dates stay in All Time until the nex
   attended events come first. Each group sorts by average, then by events attended.
 - **Consistency** measures attendance against all recorded events, including those a party missed.
 
+### CP details
+
+Select a CP name in the DKP, Full Party or Average Online ranking to preview its statistics.
+**View full statistics** opens [the CP page](https://iron-gates.vercel.app/statistics/cp/IronGates?days=30).
+**Copy link** preserves the selected period in the URL (`days=7`, `30`, `90` or `0` for all history).
+Signed-in users with a CP can also open it from Settings.
+
+- The DKP balance, rank and roster reflect the current snapshot. Members appear where available.
+- Changes compare adjacent UTC periods of equal length. Percentages change in percentage points.
+  There is no comparison for all history, incomplete coverage or no prior attendance.
+- Daily online averages count participating parties per event. The weekday view and event history
+  include missed events. The source has no join dates, so a missing entry counts as a missed event.
+- Epic counts and GB totals use the **distribution date**. The sheet starts in 2026 and lists
+  drops in farm order. For dates without a year, a late-to-early month rollover advances the year.
+  A December drop distributed in January belongs to the new year. Undated distributions appear
+  only in All Time. The sheet must retain its chronological archive for year inference.
+
 ### Loading and refreshing statistics
 
 DKP Points and Epic Stats each keep their latest public snapshot in browser storage for

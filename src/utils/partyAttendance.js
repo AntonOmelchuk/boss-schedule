@@ -1,5 +1,5 @@
-const EVENT_FIELDS = new Set(["date", "action", "event_label", "total_players"]);
-const FULL_PARTY_SIZE = 9;
+export const EVENT_FIELDS = new Set(["date", "action", "event_label", "total_players"]);
+export const FULL_PARTY_SIZE = 9;
 const MIN_EVENTS_FOR_PRIORITY = 10;
 
 export const PERIODS = [7, 30, 90, 0];

@@ -1,5 +1,5 @@
 import { Settings, X } from "lucide-react";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { ChartNoAxesCombined, ChevronRight, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useMatch } from "react-router-dom";
@@ -9,6 +9,7 @@ import { canAccessAdmin } from "../../constants/roles";
 import { useIsPWA } from "../../hooks/useIsPWA";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
+import { partyLink } from "../../utils/partyLink";
 import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
 import DeveloperCredits from "./DeveloperCredits";
@@ -123,6 +124,14 @@ const SettingsModal = ({ isOpen, onClose }) => {
                 >
                   {hasProfileIdentity(user) ? t.profileIdentity.edit : t.profileIdentity.complete}
                 </button>
+                {typeof user.cp_name === "string" && user.cp_name.trim() && (
+                  <Link to={partyLink(user.cp_name)} onClick={closeSettings}
+                    className="flex min-h-11 items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-400/10
+                      px-3 py-2 text-sm font-semibold text-sky-300 hover:bg-sky-400/20">
+                    <ChartNoAxesCombined size={18} /> {t.attendancePeriod.mine} · {t.navStatistics}
+                    <ChevronRight className="ml-auto" size={16} />
+                  </Link>
+                )}
                 {!onAdminPage && canAccessAdmin({ isAuthenticated, user }) && (
                   <Link
                     to="/admin"

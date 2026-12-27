@@ -1,69 +1,15 @@
 import { RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import Error from "../../../components/Error/Error";
 import { PagePending } from "../../../components/UI/PageLoading";
-import { BASE_URL, LANGUAGES } from "../../../constants/general";
+import { LANGUAGES } from "../../../constants/general";
 import useTranslation from "../../../hooks/useTranslation";
-import { createDashboard } from "../../../services/dashboard";
-import useAppStore from "../../../store/useAppStore";
-
-const dashboards = {
-  points: createDashboard(BASE_URL, "points"),
-  epic: createDashboard(BASE_URL, "epic"),
-};
+import useDashboardSnapshot from "../useDashboardSnapshot";
 
 const DashboardPanel = ({ kind, children }) => {
   const { language, t } = useTranslation();
   const labels = t.statsRefresh;
-  const [snapshot, setSnapshot] = useState(null);
-  const [busy, setBusy] = useState(true);
-  const [refreshId, setRefreshId] = useState(0);
-
-  useEffect(() => {
-    const dashboard = dashboards[kind];
-    let active = true;
-    let loading = false;
-
-    const display = (next) => {
-      if (next) {
-        const { statsData, timelineData, summaryData, epicData } = next.data;
-        useAppStore.setState(
-          kind === "epic"
-            ? { epicData }
-            : { statsData, timelineData, summaryData },
-        );
-      }
-      setSnapshot(next);
-    };
-
-    const update = async (force = false) => {
-      if (loading || (!force && (document.hidden || !dashboard.needsUpdate())))
-        return;
-      loading = true;
-      setBusy(true);
-      const next = await dashboard.refresh(force);
-      if (active) {
-        display(next);
-        setBusy(false);
-      }
-      loading = false;
-    };
-
-    display(dashboard.current());
-    setBusy(false);
-    update(refreshId > 0);
-    const check = () => update();
-    const timer = window.setInterval(check, 30000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [kind, refreshId]);
-
-  const refresh = () => setRefreshId((id) => id + 1);
+  const { snapshot, busy, refresh, refreshId } = useDashboardSnapshot(kind);
 
   if (!snapshot) {
     if (busy) return <PagePending />;
@@ -107,7 +53,7 @@ const DashboardPanel = ({ kind, children }) => {
           {busy ? labels.updating : labels.refresh}
         </button>
       </div>
-      {children}
+      {typeof children === "function" ? children(refreshId) : children}
     </>
   );
 };
