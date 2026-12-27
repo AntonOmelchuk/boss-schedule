@@ -1,0 +1,56 @@
+# Respawn — Frontend context
+Last reviewed: 2026-12-27, dev 7587ed88 (1.12.0).
+
+## Shared project map
+
+Respawn is the Lineage II alliance management project (The 3rd Side / Iron Gates), not a single repository.
+
+| Repository | Responsibility | Integration branch / release branch |
+| --- | --- | --- |
+| [boss-schedule](https://github.com/AntonOmelchuk/boss-schedule) | React web app and PWA | dev / main |
+| [alliance-analytics](https://github.com/AntonOmelchuk/alliance-analytics) | FastAPI analytics, OAuth, Web Push and Discord publishing | dev / main |
+| [IronGatesManager](https://github.com/AntonOmelchuk/IronGatesManager) | Node.js Discord bot | topic branch / master |
+
+Production: https://iron-gates.vercel.app/  
+Stable shared development: https://iron-gates-git-dev-tobe-l2.vercel.app/
+
+Both stable websites use the same live Firebase data and forward /api requests to the Render backend. A DEV label does not mean sandbox data. Verify the deployed versions independently of GitHub branch heads. The bot also uses the shared Firebase database. Never run write-oriented smoke tests, Discord broadcasts, real push sends, OAuth changes or sheet writes against live services without an explicitly approved test scope. Use mocks, fixtures and a dedicated test destination.
+
+## Cross-repository contracts
+
+- Time calculations use UTC for schedules and calendar periods; user-facing times may be localized. Clan PVP is Mon–Fri 19:00–20:00 UTC, an independent recurring event. `regroups/clanPvp/skips/YYYY-MM-DD` suppresses only its automatic Discord reminder; `disabled/YYYY-MM-DD` cancels that occurrence on the site, in /event, in automatic Discord alerts and personal Web Push. Restore removes only the selected flag. Already sent messages are not deleted. All three apps must stay aligned.
+- Firebase RTDB supplies live schedules, ownership, profiles/roles, CP directory, Marketplace and bot settings. Google Sheets/CSV supplies DKP, attendance and loot. The backend mediates protected access; clients must not be granted broad database writes. Never expose credentials, private identifiers, member records or live data snapshots in these public repositories.
+- CP roster and attendance are different sources. The active/seasonal directory combines sheet and manual roster data; DKP overview and AllyActivities drive alliance points/attendance; a CP's linked AllyActivity sheet drives individual member statistics. No automatic nickname merging or sheet writes when reading statistics.
+- Marketplace: public viewing, guests and Discord-linked accounts may post; maintain ownership rules and moderation. GB is default; 1 GB = 500,000,000 Adena, 1 KK = 1,000,000 Adena; decimal GB, multiple items, Sell/Buy/Trade and Offers. Bump is normally allowed after 24h (moderator exception in UI). Discord delivery is per subscribed guild; price edits update the existing card, not a new post; refresh does not re-post; deletion removes the linked Discord message. Keep website and embed conversion in sync.
+- Schedule screenshots: website initiates; backend verifies Discord access and publishes to the guild's configured channel; bot manages /schedule set-channel and /schedule disable. Scheduled screenshot messages mention @everyone; Marketplace messages do not. Never use live pings for tests.
+- Preserve existing access roles, identity flows, cache contracts, translations and responsive UX. Review cross-repo changes together, deploy compatible API and notification workers before clients that need them.
+
+## Frontend architecture
+
+React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 4, Recharts; PWA via vite-plugin-pwa and Workbox. npm lockfile; ESLint/Husky and Node tests. Entry: src/main.jsx and src/App.jsx. Navigation in src/constants/routes.js; shared translations and feature dictionaries under src/constants and feature directories. Runtime hosts in src/constants/deployment.js and vercel.json. Local API defaults to port 8000; stable prod/dev use same-origin rewrites to Render. See README for env variable names and setup.
+
+| Area | Code entry points |
+| --- | --- |
+| Respawn/timers/calendar | src/pages/MainPage/, src/utils/respawnHelper.js, clanPvp.js, clanHall.js |
+| Schedule | src/pages/ScheduleBuilder/, src/utils/scheduleBuilder.js |
+| Stats/CP | src/pages/StatsDashboard/, pages/PartyDetails/, pages/PartyComparison/ (within StatsDashboard), src/utils/partyAttendance.js, partyDetails.js, partyComparison.js, src/services/dashboard.js |
+| Marketplace | src/pages/Marketplace/ (marketplace.js, marketplaceService.js, useMarketplace.js, components), firebase/marketplace.rules.json |
+| Roster / loot / tournament | src/pages/CpManagement/, LootRandomizer/, TournamentPage/, src/services/allianceRoster.js, cpDirectory.js |
+| Admin / identity | src/pages/AdminPage/modules/, src/guards/, src/store/useAuthStore.js, src/hooks/useAuthSync.js, src/components/FormControls/ |
+| PWA / release | vite.config.js, public/sw.js, src/services/release.js, src/utils/pushNotifications.js |
+| System Status | src/pages/AdminPage/modules/SystemStatusModule.jsx, src/services/activity.js, systemStatus.js, src/components/SettingsModal/ |
+| Iron Gates / media | src/pages/IronGates/, src/pages/Media/ |
+
+## Statistics behavior (dev)
+
+- /statistics#points opens DKP; #epic, #compare, #castles and #clan-halls are other tabs. Mobile navigation keeps DKP first. Shared attendance filter is 7/30/90 UTC calendar days (30 default) or 0 (all time). Undated events appear only in all time; no empty CP ranked. Search/My CP must not re-rank results. Full Party is >=9 players; performance sums player counts without DKP bonuses; current DKP balance/priority remain full overview. Exact sorting and sample rules in README and partyAttendance.js.
+- Dedicated /statistics/cp/:party?days=30: shareable CP page, summary, adjacent-period comparisons only with valid coverage, attendance history, weekday view, member stats and epic distribution history. Member metrics are calculated on that CP's own sheet; no sheet/period is an unavailable state, not zero. Epic loot has its own filter (all time default) based on distribution date. Large daily and member charts are desktop-only; member rankings before daily chart, bottom safe-area spacing.
+- /statistics?days=30&cp=...&cp=...#compare: 2–5 CPs, one shared period, shareable selection, cached alliance/epic snapshots, no per-CP sheet reads. Compare attendance, avg online, Full Party, epic count and GB, daily and event breakdown. Preserve details links and reload state.
+- Server dashboard snapshots and browser cache use 5-minute freshness, 30-second forced-refresh cooldown, max 24-hour stale data with visible warning. Version check /version.json is outside service worker cache; user controls update/reload.
+
+## Other durable UX/business decisions
+
+- Public site with guest settings, Discord login, nickname/CP pickers and manual fallback; auth enables cross-device listing edits. Profile role changes must be verified. CP directory supports manual active/seasonal records alongside sheet roster; removing manual roster must preserve sheet link. Clans board uses active parties; custom loot/tournament entries do not mutate shared roster.
+- Marketplace main navigation after Schedule, mobile search/filter and compact cards, Offers label, GB default, 24h bump, clickable Discord contacts, support multiple items and +0…+16 where eligible. Validate last card contact panel on mobile and sorting cross-currency; previous reports do not prove a current bug.
+- Holdings shows ownership and participant lists, independent of timer/event keys. Keep artwork/crest fallback, shared UTC/local display conventions. Private admin bot tests are simulated, mention-free.
+- System Status on dev is legacy optional installation reporting. Proposed replacement in #198 is separate and not merged; see WORK_STATUS. Do not confuse launch counts with active unique people or telemetry with real-time presence.
