@@ -1,6 +1,7 @@
 import { ChevronDown, Image, X } from "lucide-react";
 import { useId, useState } from "react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import {
   findCatalogItem,
   ITEM_CATEGORIES,
@@ -151,7 +152,8 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
         : "grid-cols-[minmax(0,1fr)_5.5rem]"}`}>
         <label className={`market-label min-w-0 ${canEnchant ? "col-span-2 sm:col-span-1" : ""}`}>
           {labels.category}
-          <select
+          <NativeSelect
+            wrapperClassName="w-full"
             className={inputStyle}
             aria-label={labels.category}
             value={item.category}
@@ -160,7 +162,7 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
             {Object.values(ITEM_CATEGORIES).map((value) => (
               <option key={value} value={value}>{labels.categories[value]}</option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="market-label">
           {labels.quantity}
@@ -178,7 +180,8 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
         {canEnchant && (
           <label className="market-label min-w-0">
             {labels.enchant}
-            <select
+            <NativeSelect
+              wrapperClassName="w-full"
               className={`${inputStyle} market-enchant-select`}
               aria-label={labels.enchant}
               value={item.enchant}
@@ -188,7 +191,7 @@ export default function ListingItemField({ item, index, canRemove, onChange, onR
               {Array.from({ length: LIMITS.enchant + 1 }, (_, value) => (
                 <option key={value} value={value}>+{value}</option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         )}
       </div>

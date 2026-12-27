@@ -19,6 +19,7 @@
 
 - Target `dev`; `main` is release. Use React JSX, Vite, Zustand, Tailwind and the current project structure. Do not convert to TypeScript or change dependencies as part of unrelated work.
 - Keep pure calculations in `src/utils/`, service/API adapters in `src/services/`, app state in `src/store/`, shared constants in `src/constants/`, and feature UI in `src/pages/`.
+- Use `src/components/UI/NativeSelect.jsx` for native dropdowns: it supplies unique fallback id/name, the Lucide chevron with 12px right inset, and forced-colors support. Preserve semantic labels and explicit IDs where labels use htmlFor.
 - Existing bilingual translations, responsive desktop/mobile navigation, accessibility, and visual style are requirements. Reuse Loader/LoadBoundary and existing components instead of introducing unrelated loaders. Keep release announcements bilingual and increment version for actual user-facing releases per existing convention, not documentation-only changes.
 - Test: `npm ci`, `node --test tests/*.test.mjs`, `npm run lint`, `npm run build`. If full lint has pre-existing failures, document rather than hide them; run scoped lint for changed JS/JSX. Use read-only UI smoke tests on shared dev.
 - Validate PWA behavior, URL state, independent versus shared periods, small mobile viewport and safe area, loading/error/empty/stale states, guest and authenticated roles when relevant.

@@ -3,13 +3,16 @@ import { X } from "lucide-react";
 import { memo } from "react";
 
 import Input from "../../../../components/UI/Input";
+import NativeSelect from "../../../../components/UI/NativeSelect";
 import { GVG_ROLES } from "../../../../constants/members";
+import useTranslation from "../../../../hooks/useTranslation";
 import useGvGStore from "../../../../store/useGvGStore";
 import { cn } from "../../../../utils/general";
 
 const DEFAULT_MEMBER_IMAGE = "https://pub-198cc158f5564f2b939d81cfb73add34.r2.dev/IronGates.png";
 
 const MemberCardNode = ({ data, id }) => {
+  const { t } = useTranslation();
   const { updateNodeData, removeNode } = useGvGStore();
 
   const handleClassChange = (e) => {
@@ -90,7 +93,8 @@ const MemberCardNode = ({ data, id }) => {
 
         {/* Class selector */}
         <div>
-          <select
+          <NativeSelect
+            aria-label={`${data.name} — ${t.gvgPage.classLabel}`}
             value={currentClass}
             onChange={handleClassChange}
             className={cn(
@@ -106,7 +110,7 @@ const MemberCardNode = ({ data, id }) => {
                 {value}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 

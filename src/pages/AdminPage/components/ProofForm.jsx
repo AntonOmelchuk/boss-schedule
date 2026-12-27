@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 import { cn } from "../../../utils/general";
 
@@ -50,7 +51,8 @@ const ProofForm = ({
         <label className="text-xs font-bold text-slate-400 uppercase">
           {t.afkCheck.eventNameLabel}
         </label>
-        <select
+        <NativeSelect
+          wrapperClassName="w-full" aria-label={t.afkCheck.eventNameLabel}
           value={selectedEvent}
           onChange={(e) => setSelectedEvent(e.target.value)}
           disabled={Boolean(activeCheck)}
@@ -63,7 +65,7 @@ const ProofForm = ({
             </option>
           ))}
           <option value={CUSTOM_EVENT_KEY}>{CUSTOM_EVENT_KEY}</option>
-        </select>
+        </NativeSelect>
 
         {selectedEvent === CUSTOM_EVENT_KEY && (
           <input

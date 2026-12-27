@@ -14,7 +14,7 @@ export function PartyHeading({ party }) {
     <div className="flex min-w-0 items-center gap-3">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-sky-400/30
         bg-sky-400/10 text-sky-300"><UsersRound /></span>
-      <div className="min-w-0">
+      <div className="min-w-0 text-left">
         <h2 id="party-title" className="wrap-anywhere text-2xl font-black text-white sm:text-3xl">{party.name}</h2>
         {party.rank && (
           <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm font-semibold">

@@ -266,6 +266,7 @@ const UsersModule = () => {
                       {/* CP Select */}
                       <td className="py-3 px-4">
                         <SelectFilter
+                          label={`${t.admin.users.colCp} — ${u.char_name || u.discord_id}`}
                           value={u.cp_name || ""}
                           onChange={(e) =>
                             handleUpdateUserField(
@@ -284,6 +285,7 @@ const UsersModule = () => {
                       {/* Role Select */}
                       <td className="py-3 px-4">
                         <SelectFilter
+                          label={`${t.admin.users.colRole} — ${u.char_name || u.discord_id}`}
                           value={u.role || "MEMBER"}
                           onChange={(e) =>
                             handleUpdateUserField(

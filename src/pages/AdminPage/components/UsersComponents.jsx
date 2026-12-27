@@ -1,3 +1,4 @@
+import NativeSelect from "../../../components/UI/NativeSelect";
 export const SearchInput = ({ value, onChange, onClear, placeholder }) => (
   <div className="relative">
     <input
@@ -24,13 +25,15 @@ export const SelectFilter = ({
   onChange,
   options = [],
   defaultOptionLabel = null,
+  label,
   className = "",
   disabled,
 }) => {
   const safeOptions = Array.isArray(options) ? options : [];
 
   return (
-    <select
+    <NativeSelect
+      aria-label={label ?? defaultOptionLabel}
       value={value}
       onChange={onChange}
       disabled={disabled}
@@ -50,7 +53,7 @@ export const SelectFilter = ({
           </option>
         );
       })}
-    </select>
+    </NativeSelect>
   );
 };
 

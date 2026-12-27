@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import Button from "../../../../components/UI/Button";
 import GlowLine from "../../../../components/UI/GlowLine";
 import Input from "../../../../components/UI/Input";
+import NativeSelect from "../../../../components/UI/NativeSelect";
 import { ROLES } from "../../../../constants/roles";
 import useTranslation from "../../../../hooks/useTranslation";
 import useAuthStore from "../../../../store/useAuthStore";
@@ -69,7 +70,8 @@ const Header = () => {
 
         {/* Setups Dropdown */}
         <div className="flex gap-2">
-          <select
+          <NativeSelect
+            aria-label={gvgPage.setupLabel}
             value={currentSetupName}
             onChange={(e) => {
               loadSetup(e.target.value);
@@ -87,7 +89,7 @@ const Header = () => {
                 </option>
               ))
             )}
-          </select>
+          </NativeSelect>
         </div>
 
         {/* Create a new setup */}
