@@ -8,3 +8,44 @@
     animation: settings-drawer-enter 200ms ease-out;
   }
 }
+
+/* Native range thumbs travel between their half-width insets, not the input edges. */
+.lead-time-slider {
+  --lead-time-thumb-size: 1rem;
+  --lead-time-track-height: 0.5rem;
+}
+
+.lead-time-range::-webkit-slider-runnable-track {
+  height: var(--lead-time-track-height);
+  border-radius: 999px;
+  background: var(--color-slate-800);
+}
+
+.lead-time-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--lead-time-thumb-size);
+  height: var(--lead-time-thumb-size);
+  margin-top: calc((var(--lead-time-track-height) - var(--lead-time-thumb-size)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-amber-500);
+}
+
+.lead-time-range::-moz-range-track {
+  height: var(--lead-time-track-height);
+  border-radius: 999px;
+  background: var(--color-slate-800);
+}
+
+.lead-time-range::-moz-range-thumb {
+  width: var(--lead-time-thumb-size);
+  height: var(--lead-time-thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-amber-500);
+}
+
+.lead-time-ticks {
+  margin-inline: calc(var(--lead-time-thumb-size) / 2);
+}
