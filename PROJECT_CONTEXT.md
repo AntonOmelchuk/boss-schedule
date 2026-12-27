@@ -1,5 +1,5 @@
 # Respawn — Frontend context
-Last reviewed: 2026-12-27, dev c9ee99dc (1.12.0); responsive Settings / comparison update proposed as 1.12.1.
+Last reviewed: 2026-12-27, dev 688f69ef (1.12.1, PR #200 merged); native select and CP heading polish proposed as 1.12.2.
 
 ## Shared project map
 
@@ -53,4 +53,4 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 - Public site with guest settings, Discord login, nickname/CP pickers and manual fallback; auth enables cross-device listing edits. Profile role changes must be verified. CP directory supports manual active/seasonal records alongside sheet roster; removing manual roster must preserve sheet link. Clans board uses active parties; custom loot/tournament entries do not mutate shared roster.
 - Marketplace main navigation after Schedule, mobile search/filter and compact cards, Offers label, GB default, 24h bump, clickable Discord contacts, support multiple items and +0…+16 where eligible. Validate last card contact panel on mobile and sorting cross-currency; previous reports do not prove a current bug.
 - Holdings shows ownership and participant lists, independent of timer/event keys. Keep artwork/crest fallback, shared UTC/local display conventions. Private admin bot tests are simulated, mention-free.
-- System Status launch/member-version reporting is merged into dev (#198; backend #31 also merged). Settings uses a full-height mobile screen below 768px and a right-side drawer above that breakpoint in the proposed 1.12.1 update. Do not confuse launch counts with active unique people or telemetry with real-time presence.
+- System Status launch/member-version reporting is merged into dev (#198; backend #31 also merged). Settings uses a full-height mobile screen below 768px and a right-side drawer above that breakpoint as of merged PR #200 (1.12.1). Do not confuse launch counts with active unique people or telemetry with real-time presence.

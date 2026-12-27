@@ -2,11 +2,18 @@
 
 ## Latest handoff — 2026-12-27
 
+- [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) merged into dev at [688f69ef](https://github.com/AntonOmelchuk/boss-schedule/commit/688f69ef6f0f2b130e7aed27f0641004fe7ea474); v1.12.1. Deployment not verified.
+- Follow-up branch `fix/consistent-native-selects` targets that dev commit and proposes v1.12.2: all 22 native select call sites use shared NativeSelect with Lucide ChevronDown, 12px right inset, reserved text space, unique fallback id/name, accessible labels and forced-colors native fallback. Event history and Event Deep Dive have semantic names. CP heading is left-aligned beside its icon in the summary dialog and details page. No data, filter, permission or API contract changes.
+- Validation: 73 Node tests (including a regression guard against raw select markup), scoped ESLint, production PWA build, Chromium with mocked data (EN/UA at 320/390/1440px: Event history filter, exact icon position, CP dialog alignment, and a Marketplace component harness with repeated unique IDs; Event Deep Dive selection and forced-colors fallback also passed). Full ESLint still has two pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder and two local generated dev-dist lint errors (not tracked). No live data writes. Actual iOS/Android and deployed dev remain unverified.
+- Next: review the follow-up PR, then verify deployed dev on desktop and mobile, including Safari-native selection. No backend or bot changes required.
+
+## Previous handoff — responsive Settings and statistics
+
 - Frontend dev base [c9ee99dc](https://github.com/AntonOmelchuk/boss-schedule/commit/c9ee99dcdde87ea4c7589b9114bf3c269c4eb177), after documentation #199 and System Status #198 merged. Backend #31 is merged into dev at e41ee313; deployment is not verified.
 - Proposed patch 1.12.1, branch `feat/responsive-settings-comparison` targeting dev: Settings uses a full-screen mobile surface (<768px) and full-height right drawer (>=768px), native modal focus and Escape/backdrop handling; safe-area/header scrolling; CP comparison mounts its daily online chart only >=768px. All Settings content and reporting behavior retained.
 - Validated current source against GitHub blob hashes, 72 Node tests, scoped ESLint, production PWA build, diff check, Chromium with mocked data at 320/390/767/768/1440px (English/Ukrainian, guest and simulated member, PWA controls, resize, scroll and close). No live Firebase, Discord or API writes. Full ESLint has four existing max-len failures in unchanged FeatureAnnouncement, ScheduleBuilder and PartyDetails/History files; changed JSX lint passes. Actual iOS/Android devices and deployed dev still need a smoke check after merge.
 - [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) follow-up: DKP Points summary cards use a compact 2×2 mobile grid with wrapped titles, values and details, matching CP Details. PWA Push Lead Time slider tick labels now use actual range positions and thumb insets; native 5-minute steps preserved. Chromium verified EN/UA cards at 320/390/430/767/768/1440px and exact click alignment plus keyboard steps at 320/390/1440px.
-- Next: review PR #200, merge to dev if approved, verify deployed Settings, comparison, DKP cards and slider (especially iOS Safari); preserve backend-first release dependency.
+- PR #200 is now merged; verify deployed Settings, comparison, DKP cards and slider (especially iOS Safari); preserve backend-first release dependency.
 
 ## Historical shared checkpoint — 2026-12-27 (GitHub snapshot before docs)
 

@@ -2,6 +2,7 @@ import { Camera } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 import takeTournamentScreenshot from "../../../utils/tournamentScreenshot";
 
@@ -83,7 +84,8 @@ const MatchListWithPagination = ({
 
         {/* CP Filter + Screenshot Export */}
         <div className="flex items-center gap-2 self-end md:self-auto">
-          <select
+          <NativeSelect
+            aria-label={t.tournament?.filterAllCps || "Усі КП (За турами)"}
             value={filterCp}
             onChange={(e) => setFilterCp(e.target.value)}
             className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white
@@ -97,7 +99,7 @@ const MatchListWithPagination = ({
                 {cp}
               </option>
             ))}
-          </select>
+          </NativeSelect>
 
           <button
             onClick={handleTakeScreenshot}

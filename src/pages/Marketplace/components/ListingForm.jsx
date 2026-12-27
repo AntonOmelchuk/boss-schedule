@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import {
   createListingDraft,
   CURRENCIES,
@@ -153,7 +154,8 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave, e
                       value={draft.amount}
                       onChange={(event) => change("amount", event.target.value)}
                     />
-                    <select
+                    <NativeSelect
+                      wrapperClassName="w-full"
                       aria-label={labels.currency}
                       className="market-input"
                       value={draft.currency}
@@ -161,7 +163,7 @@ export default function ListingForm({ listing, user, labels, onCancel, onSave, e
                     >
                       <option value={CURRENCIES.ADENA}>{labels.adenaKK}</option>
                       <option value={CURRENCIES.GB}>{CURRENCIES.GB}</option>
-                    </select>
+                    </NativeSelect>
                     {isAdena && (
                       <p id={adenaHintId} className="col-span-2 text-xs text-slate-400">{labels.adenaKKHint}</p>
                     )}

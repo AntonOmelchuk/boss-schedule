@@ -1,9 +1,10 @@
 import "../PartyDetails/partyDetails.css";
 
-import { ChartNoAxesCombined, ChevronDown, X } from "lucide-react";
+import { ChartNoAxesCombined, X } from "lucide-react";
 import { useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import NativeSelect from "../../../../components/UI/NativeSelect";
 import useTranslation from "../../../../hooks/useTranslation";
 import useAuthStore from "../../../../store/useAuthStore";
 import { COLORS, comparisonLink, comparisonOptions, comparisonSelection } from "../../../../utils/partyComparison";
@@ -54,15 +55,15 @@ export default function PartyComparison({ refreshId }) {
           ))}
           {selected.length < COLORS.length && (
             <div className="relative w-full sm:w-56">
-              <select value="" aria-label={add} onChange={(e) => choose([...selected, e.target.value])}
-                className="min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-slate-700
+              <NativeSelect wrapperClassName="w-full" value="" aria-label={add}
+                onChange={(e) => choose([...selected, e.target.value])}
+                className="min-h-11 w-full cursor-pointer rounded-xl border border-slate-700
                   bg-slate-950 pl-4 pr-10 font-semibold text-sky-300 hover:border-sky-400">
                 <option value="" disabled>+ {add} · {selected.length}/{COLORS.length}</option>
                 {names.filter((name) => !selected.includes(name)).map((name) => (
                   <option key={name} value={name}>{name}{name === own ? (ua ? " · Моя КП" : " · My CP") : ""}</option>
                 ))}
-              </select>
-              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-3.5 text-slate-400" />
+              </NativeSelect>
             </div>
           )}
         </div>

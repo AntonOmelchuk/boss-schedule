@@ -1,6 +1,5 @@
-import { ChevronDown } from "lucide-react";
-
 import EventIcon from "../../../components/EventIcon/EventIcon";
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 import { eventGroups } from "../../../utils/allianceDirectory";
 import { isClanHall } from "../../../utils/clanHall";
@@ -24,11 +23,12 @@ export default function EventSelect({ events, selected, onSelect, holdings = fal
             relation={event.relation} bossColor={getBossColor(name, event.relation)} />
         )}
         <div className="relative min-w-0 flex-1">
-          <select
+          <NativeSelect
+            wrapperClassName="w-full"
             value={selected}
             onChange={(event) => onSelect(event.target.value)}
             disabled={!groups.length}
-            className="h-12 w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 pl-4 pr-11 text-sm
+            className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 pl-4 pr-11 text-sm
               font-semibold text-white outline-none focus:border-amber-400 cursor-pointer"
           >
             {!groups.length && <option value="">{t.roster.noEvents}</option>}
@@ -37,8 +37,7 @@ export default function EventSelect({ events, selected, onSelect, holdings = fal
                 {rows.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
               </optgroup>
             ))}
-          </select>
-          <ChevronDown size={18} className="pointer-events-none absolute right-4 top-4 text-slate-400" />
+          </NativeSelect>
         </div>
       </div>
     </label>

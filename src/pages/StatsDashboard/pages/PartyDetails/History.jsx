@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Gem, History } from "lucide-react";
 import { useState } from "react";
 
+import NativeSelect from "../../../../components/UI/NativeSelect";
 import useTranslation from "../../../../hooks/useTranslation";
 import { FULL_PARTY_SIZE, PERIODS } from "../../../../utils/partyAttendance";
 import { matchParty } from "../../../../utils/partyDetails";
@@ -48,10 +49,11 @@ export function EventHistory({ events }) {
   return (
     <section className="cp-panel">
       <h3><History />{t.history}</h3>
-      <select className="mt-3 w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm"
+      <NativeSelect wrapperClassName="mt-3 w-full" name="event-history"
+        className="w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm"
         aria-label={t.history} value={mode} onChange={(event) => setMode(event.target.value)}>
         {["all", "attended", "missed"].map((key) => <option key={key} value={key}>{t[key]}</option>)}
-      </select>
+      </NativeSelect>
       <Entries key={mode} rows={rows} render={({ date, action, count }) => (
         <>
           <span className="w-16 shrink-0 text-slate-400 sm:w-24">
@@ -84,10 +86,12 @@ export function LootHistory({ name, refreshId }) {
       <h3>
         <Gem />{t.loot}
       </h3>
-      <div role="group" aria-label={t.loot} className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+      <div role="group" aria-label={t.loot}
+        className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
         {PERIODS.map((days) => (
           <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}
-            className="min-h-10 cursor-pointer rounded-lg px-1 text-xs font-semibold text-slate-400 hover:text-sky-300 aria-pressed:bg-sky-400/15 aria-pressed:text-sky-300">
+            className="min-h-10 cursor-pointer rounded-lg px-1 text-xs font-semibold text-slate-400
+              hover:text-sky-300 aria-pressed:bg-sky-400/15 aria-pressed:text-sky-300">
             {days ? `${days} ${app.attendancePeriod.days}` : app.attendancePeriod.all}
           </button>
         ))}

@@ -1,6 +1,7 @@
 import { Microscope } from "lucide-react";
 import { lazy, useMemo } from "react";
 
+import NativeSelect from "../../../../../../components/UI/NativeSelect";
 import { BREAKPOINTS } from "../../../../../../constants/general";
 import useMediaQuery from "../../../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../../../hooks/useTranslation";
@@ -52,7 +53,8 @@ const EventDeepDive = ({ rawTimeline, selectedIndex, onSelectEvent }) => {
         />
 
         {/* Dropdown */}
-        <select
+        <NativeSelect
+          aria-label={t.eventDeepDive.title} name="event-deep-dive"
           value={index}
           onChange={(e) => onSelectEvent(Number(e.target.value))}
           className="bg-slate-900/40 border border-slate-700 text-slate-200 text-sm rounded-xl px-4 py-2
@@ -63,7 +65,7 @@ const EventDeepDive = ({ rawTimeline, selectedIndex, onSelectEvent }) => {
               {item.event_label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
 
       {/* Main grid — 12-cells */}
