@@ -2,6 +2,13 @@
 
 ## Latest handoff — 2026-12-27
 
+- [PR #202](https://github.com/AntonOmelchuk/boss-schedule/pull/202) is merged into dev at [0bb07d6b](https://github.com/AntonOmelchuk/boss-schedule/commit/0bb07d6bc60e0765a0c58be25d649b866c1062e9), 1.12.3.
+- Branch `chore/cp-analytics-release-announcement` prepares the consolidated EN/UA production-release digest, replacing the No CP-only notice with five concise entries. The first headline prompts users to click a CP name in DKP Points and select View full statistics; the CP Comparison headline links to Compare. Period filters, optional CP and performance improvements are included. The Statistics navigation item is highlighted, and the fresh digest ID makes it visible to browsers that have already seen previous notices. Version remains 1.12.3 for this content-only follow-up; no business logic or API changes.
+- Validation: 76 Node tests, scoped ESLint, production PWA build, diff check; Chromium with outbound requests blocked, EN/UA at 320/390/1440px: all five entries, first CTA visible without scrolling, no horizontal overflow, reachable final entry, navigation and dismissal persistence. Full lint has the existing two unrelated source max-len errors and two local generated dev-dist errors. No live data writes.
+- Next: review and merge the announcement PR into dev, then the owner can promote dev to production after checking compatible backend deployments and release diffs. No deployment or merge performed here.
+
+## Previous handoff — optional profile CP
+
 - [PR #201](https://github.com/AntonOmelchuk/boss-schedule/pull/201) is merged. Latest dev base [5b07d8a9](https://github.com/AntonOmelchuk/boss-schedule/commit/5b07d8a9a4fc53638715a0530d0b90940bac3a92), 1.12.2.
 - Follow-up branch `feat/optional-profile-cp` proposes 1.12.3. A nickname is required; CP is optional in onboarding and Settings, with No CP stored as an empty string. Clearing CP preserves the nickname and role; existing solo accounts no longer repeat onboarding. Admin Users can clear/filter unassigned players with the same existing edit permissions. AFK proof still requires CP. No CP directory, DKP, history, backend/bot or database rule changes.
 - Backend dev OAuth inspection confirmed auth creates empty cp_name and returns the full profile unchanged, including existing setup flag. Current profile write uses the existing authorized Firebase path; deployed rules were not checked or changed.
