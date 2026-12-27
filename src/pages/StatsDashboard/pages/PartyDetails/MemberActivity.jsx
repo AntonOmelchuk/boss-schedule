@@ -70,9 +70,11 @@ export default function MemberActivity({ activity, name, period }) {
         <IGAttendanceRateMatrix members={members} />
         <IGStreakMatrix members={members} />
       </div>
+      <div className="hidden md:block">
       {isMyParty(name, "Iron Gates")
         ? <IGMemberActivityChart membersAnalytics={members} renderChart={(rows) => <MemberBars members={rows} />} />
         : <MemberBars members={members} />}
+      </div>
     </div>
   );
 }

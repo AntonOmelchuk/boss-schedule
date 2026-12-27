@@ -14,7 +14,7 @@ function DailyChart({ rows, name }) {
   const t = labels(language);
   const label = (day) => dateLabel(day, language);
   return (
-    <section className="cp-panel">
+    <section className="cp-panel hidden md:block">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3><Activity />{t.daily}</h3>
         <div className="flex flex-wrap gap-4 text-sm font-semibold">
@@ -68,7 +68,7 @@ export default function PartyActivity({ breakdown, name }) {
                 </div>
                 <div className="my-2 grid h-20 place-items-center rounded-lg border border-white/10
                   text-[10px] font-bold tabular-nums text-white sm:text-sm"
-                style={{ backgroundColor: rate == null ? "#151e31" : `rgb(5 150 105 / ${0.08 + rate * 0.007})` }}>
+                style={{ backgroundColor: rate == null ? "#151e31" : `hsl(${Math.max(0, Math.min(100, rate)) * 1.4} 65% 29%)` }}>
                   {rate == null ? "—" : `${rate}%`}
                 </div>
                 <span className="text-[10px] tabular-nums text-slate-300 sm:text-xs">

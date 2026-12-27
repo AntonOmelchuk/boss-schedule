@@ -52,10 +52,10 @@ export function CopyParty({ name, period }) {
     <input readOnly aria-label={t.copy} value={url} onFocus={(e) => e.target.select()}
       className="min-w-0 rounded-lg border border-slate-600 bg-slate-950 p-2 text-sm" />
   ) : (
-    <button type="button" onClick={copy} className="inline-flex min-h-10 cursor-pointer items-center
+    <button type="button" onClick={copy} aria-label={copied === url ? t.copied : t.copy} title={t.copy} className="ml-auto inline-flex min-h-10 shrink-0 cursor-pointer items-center
       justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-semibold
       text-slate-200 transition hover:border-sky-400/70 hover:text-sky-300">
-      <Link2 size={16} /> <span aria-live="polite">{copied === url ? t.copied : t.copy}</span>
+      <Link2 size={16} /> <span aria-live="polite" className="sr-only sm:not-sr-only">{copied === url ? t.copied : t.copy}</span>
     </button>
   );
 }
