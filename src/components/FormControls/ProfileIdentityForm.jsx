@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useTranslation from "../../hooks/useTranslation";
 import { CP_NAME_LIMIT, fetchCpRoster, fetchProfileCps, saveProfileIdentity } from "../../services/cpDirectory";
 import useAuthStore from "../../store/useAuthStore";
+import { canSaveProfileIdentity } from "../../utils/profileIdentity";
 import SelectCP from "./SelectCP";
 import SelectNickname from "./SelectNickname";
 
@@ -58,8 +59,8 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
   const playerList = [...new Set([...(activeRoster?.names ?? []), ...(previousChar ? [previousChar] : [])])];
   const cp = selectedCp.trim();
   const nickname = selectedChar.trim();
-  const canSave = !saving && cp && cp.length <= CP_NAME_LIMIT && (useManualCp || cpList.includes(cp)) &&
-    nickname && nickname.length <= CP_NAME_LIMIT && cps?.error !== "signInAgain";
+  const canSave = !saving && canSaveProfileIdentity(cp, nickname, cpList, useManualCp) &&
+    cps?.error !== "signInAgain";
 
   async function submit(event) {
     event.preventDefault();
@@ -80,6 +81,7 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
   return (
     <form className="space-y-4 text-left" onSubmit={submit}>
       <SelectCP
+        optional
         cpList={cpList}
         selectedCp={selectedCp}
         loadingCps={!cps && !cpList.length}
@@ -92,11 +94,12 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
           setRoster(null);
         } : undefined}
         handleCpChange={(event) => {
-          setSelectedCp(event.target.value);
+          const nextCp = event.target.value;
+          setSelectedCp(nextCp);
           if (useManualCp) {
             setManualCp(true);
           } else {
-            setSelectedChar("");
+            setSelectedChar((current) => nextCp ? "" : current || user.char_name || "");
             setRoster(null);
           }
         }}
@@ -116,32 +119,28 @@ export default function ProfileIdentityForm({ user, onSaved, onCancel }) {
       {cps && !cps.error && !cps.names.length && (
         <p role="status" className="text-xs text-slate-400">{labels.emptyDirectory}</p>
       )}
-      {(rosterCp || useManualCp) && (
-        <>
-          {rosterCp && !activeRoster && (
-            <p role="status" className="text-xs text-slate-400">{t.onboarding.loadingPlayers}</p>
-          )}
-          {activeRoster?.error && (
-            <p role="status" className="text-xs text-slate-400">
-              {labels.rosterError}
-              <button
-                type="button"
-                className={retryStyle}
-                onClick={() => { setRoster(null); setRosterRequest((value) => value + 1); }}
-              >{labels.retry}</button>
-            </p>
-          )}
-          <SelectNickname
-            key={rosterCp}
-            playerList={playerList}
-            selectedChar={selectedChar}
-            setSelectedChar={setSelectedChar}
-            isDisabled={saving}
-            maxLength={CP_NAME_LIMIT}
-            manualOnly={useManualCp || Boolean(activeRoster && !activeRoster.names.length)}
-          />
-        </>
+      {rosterCp && !activeRoster && (
+        <p role="status" className="text-xs text-slate-400">{t.onboarding.loadingPlayers}</p>
       )}
+      {activeRoster?.error && (
+        <p role="status" className="text-xs text-slate-400">
+          {labels.rosterError}
+          <button
+            type="button"
+            className={retryStyle}
+            onClick={() => { setRoster(null); setRosterRequest((value) => value + 1); }}
+          >{labels.retry}</button>
+        </p>
+      )}
+      <SelectNickname
+        key={rosterCp}
+        playerList={playerList}
+        selectedChar={selectedChar}
+        setSelectedChar={setSelectedChar}
+        isDisabled={saving}
+        maxLength={CP_NAME_LIMIT}
+        manualOnly={!rosterCp || Boolean(activeRoster && !activeRoster.names.length)}
+      />
       {saveError && <p role="alert" className="text-xs text-rose-300">{labels[saveError]}</p>}
       <div className="flex gap-2">
         {onCancel && (

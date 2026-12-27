@@ -2,6 +2,13 @@
 
 ## Latest handoff — 2026-12-27
 
+- [PR #201](https://github.com/AntonOmelchuk/boss-schedule/pull/201) is merged. Latest dev base [5b07d8a9](https://github.com/AntonOmelchuk/boss-schedule/commit/5b07d8a9a4fc53638715a0530d0b90940bac3a92), 1.12.2.
+- Follow-up branch `feat/optional-profile-cp` proposes 1.12.3. A nickname is required; CP is optional in onboarding and Settings, with No CP stored as an empty string. Clearing CP preserves the nickname and role; existing solo accounts no longer repeat onboarding. Admin Users can clear/filter unassigned players with the same existing edit permissions. AFK proof still requires CP. No CP directory, DKP, history, backend/bot or database rule changes.
+- Backend dev OAuth inspection confirmed auth creates empty cp_name and returns the full profile unchanged, including existing setup flag. Current profile write uses the existing authorized Firebase path; deployed rules were not checked or changed.
+- Validation: 76 Node tests, scoped ESLint, production build, Chromium component smoke tests with mocked Firebase and API at 320/1440px in EN/UA (clear/save/error/reopen/rejoin, solo onboarding, admin row clearing/filtering, read-only permissions). No live data writes. Verify actual devices and deployed Firebase rules/read-back after authorized merge; do not loosen rules just to resolve an error.
+
+## Previous handoff — native selects and CP headings
+
 - [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) merged into dev at [688f69ef](https://github.com/AntonOmelchuk/boss-schedule/commit/688f69ef6f0f2b130e7aed27f0641004fe7ea474); v1.12.1. Deployment not verified.
 - Follow-up branch `fix/consistent-native-selects` targets that dev commit and proposes v1.12.2: all 22 native select call sites use shared NativeSelect with Lucide ChevronDown, 12px right inset, reserved text space, unique fallback id/name, accessible labels and forced-colors native fallback. Event history and Event Deep Dive have semantic names. CP heading is left-aligned beside its icon in the summary dialog and details page. No data, filter, permission or API contract changes.
 - Validation: 73 Node tests (including a regression guard against raw select markup), scoped ESLint, production PWA build, Chromium with mocked data (EN/UA at 320/390/1440px: Event history filter, exact icon position, CP dialog alignment, and a Marketplace component harness with repeated unique IDs; Event Deep Dive selection and forced-colors fallback also passed). Full ESLint still has two pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder and two local generated dev-dist lint errors (not tracked). No live data writes. Actual iOS/Android and deployed dev remain unverified.

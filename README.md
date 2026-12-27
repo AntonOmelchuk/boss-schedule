@@ -32,7 +32,8 @@
 4. **PWA Support:** Full Progressive Web App capability for Android and iOS with native-like push notifications.
 5. **Marketplace (Beta):** Browse listings and buy, sell, or trade items. Publish through Discord or as a guest.
 6. **CP directory and profiles:** Admins and co-admins manage CP names and Google Sheets roster links under **Admin → CP**.
-   Discord users pick their CP during onboarding and can update their CP or character nickname in Settings.
+   Discord users enter their nickname during onboarding and can select a CP or No CP. They can update either
+   field in Settings. Admins can clear a user’s CP and filter unassigned players under Admin → Users.
 
 The [alliance roster](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=1797228183)
 supplies Active and Seasonal names for profiles. Manual entry and existing profile values remain available.

@@ -280,7 +280,7 @@ export default {
     // Onboarding Translations
     onboarding: {
       welcomeTitle: "Вітаємо в Альянсі!",
-      welcomeSubtitle: "Оберіть своє КП та ігровий нікнейм.",
+      welcomeSubtitle: "Вкажіть ігровий нікнейм і КП, якщо маєте.",
       step1Label: "1. Оберіть ваше КП (Party)",
       selectCpPlaceholder: "-- Оберіть КП зі списку --",
       step2Label: "2. Оберіть нікнейм",
@@ -1143,7 +1143,7 @@ export default {
     // Onboarding Translations
     onboarding: {
       welcomeTitle: "Welcome to the Alliance!",
-      welcomeSubtitle: "Select your CP and in-game character name.",
+      welcomeSubtitle: "Enter your in-game nickname and CP, if you have one.",
       step1Label: "1. Select your CP (Party)",
       selectCpPlaceholder: "-- Select CP from list --",
       step2Label: "2. Select your nickname",
