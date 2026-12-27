@@ -52,6 +52,9 @@ report. Use these totals to compare launches, not to identify people or count in
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
 Both can change language and check the app version, including in PWA mode.
+Settings fills the screen below 768px, with a fixed back button and independently scrollable
+content. At 768px and above it opens as a right-hand drawer. Escape or the close button
+dismisses it; clicking the backdrop also closes the desktop drawer.
 
 After sign-in, a separate authenticated request to `/api/system/member-version` updates
 one latest build and launch mode per account for mobile and desktop separately. The server
@@ -292,6 +295,8 @@ The link includes repeated `cp` parameters and `days`, for example
 [IronGates and BrB1](https://iron-gates.vercel.app/statistics?days=30&cp=IronGates&cp=BrB1#compare).
 Select a name in the results to open that CP's details. Daily gaps mean no attendance.
 Comparison uses the cached alliance and epic snapshots without fetching each CP's sheet.
+The Online per attended event chart renders only at 768px and wider. Mobile retains the
+summary bars and attendance by event without mounting the line chart.
 
 ### Member attendance on CP pages
 

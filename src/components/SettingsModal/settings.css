@@ -1,0 +1,10 @@
+@keyframes settings-drawer-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .settings-surface[open] {
+    animation: settings-drawer-enter 200ms ease-out;
+  }
+}
