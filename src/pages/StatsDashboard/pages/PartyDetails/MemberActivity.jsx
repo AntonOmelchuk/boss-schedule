@@ -2,6 +2,8 @@ import { ChartColumn } from "lucide-react";
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { BREAKPOINTS } from "../../../../constants/general";
+import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import { memberAccent } from "../../../../utils/members";
 import { isMyParty } from "../../../../utils/partyAttendance";
@@ -51,6 +53,7 @@ function MemberBars({ members }) {
 }
 
 export default function MemberActivity({ activity, name, period }) {
+  const desktop = useMediaQuery(BREAKPOINTS.MIN_MD);
   const { t, language } = useTranslation();
   const copy = labels(language);
   const members = activity.periods[period];
@@ -70,11 +73,9 @@ export default function MemberActivity({ activity, name, period }) {
         <IGAttendanceRateMatrix members={members} />
         <IGStreakMatrix members={members} />
       </div>
-      <div className="hidden md:block">
-      {isMyParty(name, "Iron Gates")
+      {desktop && (isMyParty(name, "Iron Gates")
         ? <IGMemberActivityChart membersAnalytics={members} renderChart={(rows) => <MemberBars members={rows} />} />
-        : <MemberBars members={members} />}
-      </div>
+        : <MemberBars members={members} />)}
     </div>
   );
 }

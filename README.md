@@ -48,7 +48,6 @@ not a census of unique people or installed apps.
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
 Both can change language and check the app version, including in PWA mode.
-The diagnostics release digest highlights this header control on desktop and mobile.
 
 **Settings → Share app diagnostics** is off by default. Enable it once per browser
 profile and account on each stable site. It stays on across visits and app updates
@@ -283,6 +282,18 @@ Signed-in users with a CP can also open it from Settings.
   drops in farm order. For dates without a year, a late-to-early month rollover advances the year.
   A December drop distributed in January belongs to the new year. Undated distributions appear
   only in All Time. The sheet must retain its chronological archive for year inference.
+
+Epic loot opens on All Time and has an independent date filter on CP details.
+The daily alliance chart and member activity chart are desktop-only.
+
+### CP comparison
+
+Under **Statistics → CP Comparison**, select 2–5 parties from the DKP timeline.
+Attendance, online, Full Party, epic loot and event breakdowns share one UTC period.
+The link includes repeated `cp` parameters and `days`, for example
+[IronGates and BrB1](https://iron-gates.vercel.app/statistics?days=30&cp=IronGates&cp=BrB1#compare).
+Select a name in the results to open that CP's details. Daily gaps mean no attendance.
+Comparison uses the cached alliance and epic snapshots without fetching each CP's sheet.
 
 ### Member attendance on CP pages
 
