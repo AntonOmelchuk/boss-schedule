@@ -1,8 +1,8 @@
 import { Castle, Package, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import Loader from "../../components/UI/Loader";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
+import { PagePending } from "../../components/UI/PageLoading";
 import { PARTY_TYPES_LIST } from "../../constants/partyTypes";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
@@ -179,7 +179,7 @@ const CpManagementPage = () => {
 
   // TODO: change to Skeleton
   if (isLoading) {
-    return <Loader />;
+    return <PagePending />;
   }
 
   if (error)

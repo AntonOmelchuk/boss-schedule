@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fetchAllianceStats } from "../src/services/allianceStats.js";
-import { attendancePeriod, buildPartyRankings } from "../src/utils/partyAttendance.js";
+import { attendancePeriod, buildPartyRankings, byEfficiency, rankedMatches } from "../src/utils/partyAttendance.js";
 
 const names = (list) => list.map((row) => row.cpName);
 
@@ -109,3 +109,33 @@ for (const bundled of [true, false]) {
     assert.deepEqual(calls, bundled ? ["/api/cp-stats", "/api/timeline"] : Object.keys(replies));
   });
 }
+
+test("Performance totals follow filtered events, not balances, rounded averages or excluded CPs", () => {
+  const history = {
+    timeline: [{ Old: 8 }, { A: 7, B: 3 }, { A: 9, B: 0 }],
+    event_dates: ["2026-11-01", "2026-12-01", "2026-12-02"],
+    current_snapshot: [{ cp_name: "A", points: 999 }],
+  };
+  const now = Date.parse("2026-12-02T18:00:00Z");
+  assert.deepEqual(attendancePeriod(history, 7, now).performance, [
+    { cpName: "A", players: 16 }, { cpName: "B", players: 3 },
+  ]);
+  assert.equal(attendancePeriod(history, 0, now).performance.length, 3);
+  assert.deepEqual(attendancePeriod(history, 7, now + 10 * 86400000).performance, []);
+});
+
+test("search preserves positions and distinguishes exact profile matches in both row formats", () => {
+  const rows = [{ cp_name: "Other" }, { cpName: "Iron Gates 2" }, { cp_name: "IronGates" }];
+  const filter = { mine: "Iron Gates", query: "iron G" };
+  assert.deepEqual(rankedMatches(rows, filter).map((row) => [row.index, row.own]), [[1, false], [2, true]]);
+  assert.deepEqual(rankedMatches(rows, { ...filter, onlyMine: true }).map((row) => row.index), [2]);
+  assert.deepEqual(rankedMatches(rows, { query: "none" }), []);
+  assert.equal(rankedMatches(rows, { query: "" }).some((row) => row.own), false);
+});
+
+test("efficiency prioritizes established samples, uses exact ratios and then event count", () => {
+  const row = (cpName, fullPartyCount, attendedEvents) => ({ cpName, fullPartyCount, attendedEvents });
+  const rows = [row("New", 1, 1), row("A", 90, 100), row("B", 91, 101), row("C", 9, 10)];
+  assert.deepEqual(names(byEfficiency(rows)), ["B", "A", "C", "New"]);
+  assert.equal(rows[0].cpName, "New");
+});

@@ -14,8 +14,7 @@ const EpicStats = lazy(() => import("./pages/EpicStats/EpicStats"));
 
 const StatsDashboard = () => {
   const { hash: routeHash } = useLocation();
-  const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
-  const hash = routeHash || (isDesktop ? "#points" : "#castles");
+  const hash = routeHash || "#points";
   const isMobile = useMediaQuery(BREAKPOINTS.IS_MOBILE);
 
   if (hash === "#castles" || hash === "#clan-halls") {

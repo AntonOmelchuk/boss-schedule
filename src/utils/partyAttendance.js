@@ -72,6 +72,7 @@ export const buildPartyRankings = (timeline = []) => {
       avgTurnout: totalEvents ? Math.round((turnout / totalEvents) * 10) / 10 : 0,
     },
     partyNames: [...parties.keys()],
+    performance: Array.from(parties.values(), ({ cpName, players }) => ({ cpName, players })),
     fullParty: [...rows].sort((a, b) => b.fullPartyCount - a.fullPartyCount || b.fullPartyRate - a.fullPartyRate),
     averageOnline: [...rows].sort((a, b) =>
       priority(b) - priority(a) || b.avgOnline - a.avgOnline || b.attendedEvents - a.attendedEvents,
@@ -79,3 +80,30 @@ export const buildPartyRankings = (timeline = []) => {
     consistency: [...rows].sort((a, b) => b.attendanceRate - a.attendanceRate || b.avgOnline - a.avgOnline),
   };
 };
+
+const normalizeParty = (name) => (name ?? "").toLowerCase().replace(/\s+/g, "");
+
+export function isMyParty(name, mine) {
+  const key = normalizeParty(mine);
+  return Boolean(key) && normalizeParty(name) === key;
+}
+
+// Assign ranks before searching so medals, tier labels and positions remain stable.
+export function rankedMatches(rows, { query, mine, onlyMine }) {
+  const search = normalizeParty(query);
+  return rows.flatMap((row, index) => {
+    const name = row.cpName ?? row.cp_name;
+    const own = isMyParty(name, mine);
+    if (onlyMine ? !own : !normalizeParty(name).includes(search)) return [];
+    return [{ ...row, index, own }];
+  });
+}
+
+export function byEfficiency(rows) {
+  const qualified = ({ attendedEvents }) => Number(attendedEvents >= MIN_EVENTS_FOR_PRIORITY);
+  return [...rows].sort((a, b) =>
+    qualified(b) - qualified(a) ||
+    b.fullPartyCount / b.attendedEvents - a.fullPartyCount / a.attendedEvents ||
+    b.attendedEvents - a.attendedEvents,
+  );
+}

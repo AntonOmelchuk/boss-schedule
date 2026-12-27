@@ -10,9 +10,10 @@ import {
 } from "recharts";
 
 import useTranslation from "../../../../../../hooks/useTranslation";
+import { isMyParty } from "../../../../../../utils/partyAttendance";
 import CustomTooltip from "./CustomTooltip";
 
-const CPConsistencyMatrix = ({ matrixData }) => {
+const CPConsistencyMatrix = ({ matrixData, mine }) => {
   const { t } = useTranslation();
   if (!matrixData.length) return null;
 
@@ -91,7 +92,7 @@ const CPConsistencyMatrix = ({ matrixData }) => {
                 else if (entry.attendanceRate >= 50) color = "#38bdf8"; // Blue
 
                 return (
-                  <Cell key={`cell-${index}`} fill={color} opacity={0.8} />
+                  <Cell key={`cell-${index}`} fill={isMyParty(entry.cpName, mine) ? "#fbbf24" : color} opacity={0.8} />
                 );
               })}
             </Bar>

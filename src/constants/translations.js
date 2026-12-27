@@ -473,6 +473,10 @@ export default {
     },
 
     attendancePeriod: {
+      search: "Пошук КП в рейтингах",
+      mine: "Моя КП",
+      clear: "Очистити пошук",
+      noMatch: "КП не знайдено",
       title: "Відвідуваність",
       days: "днів",
       all: "Весь час",
@@ -504,6 +508,9 @@ export default {
     },
 
     fullPartyLeaderboard: {
+      byCount: "Кількість",
+      byRate: "Ефективність",
+      priority: "Першими йдуть КП, які відвідали 10 або більше подій.",
       title: "Лідерборд Фулл Паті (9/9)",
       subtitle: "Кількість подій з 9+ гравцями від КП та їхня частка серед відвіданих подій",
       championLabel: "Найдисциплінованіше КП",
@@ -522,6 +529,8 @@ export default {
     },
 
     performanceChart: {
+      description: "Сумарна кількість гравців від кожної КП на подіях за вибраний період, без бонусів DKP.",
+      players: "Сумарна явка",
       title: "Продуктивність",
       tabSorted: "Відсортовано",
       tabRandom: "Випадково",
@@ -1306,6 +1315,10 @@ export default {
     },
 
     attendancePeriod: {
+      search: "Search CP rankings",
+      mine: "My CP",
+      clear: "Clear search",
+      noMatch: "No matching CP",
       title: "Attendance",
       days: "Days",
       all: "All Time",
@@ -1337,6 +1350,9 @@ export default {
     },
 
     fullPartyLeaderboard: {
+      byCount: "Count",
+      byRate: "Efficiency",
+      priority: "CPs with at least 10 attended events are ranked first.",
       title: "Full Party (9/9) Leaderboard",
       subtitle: "Events with 9+ players from the CP and their share of all events it attended",
       championLabel: "Most Disciplined Squad",
@@ -1355,6 +1371,8 @@ export default {
     },
 
     performanceChart: {
+      description: "Total player attendance per CP over the selected period, excluding DKP bonuses.",
+      players: "Total attendance",
       title: "Performance",
       tabSorted: "Sorted",
       tabRandom: "Random",
