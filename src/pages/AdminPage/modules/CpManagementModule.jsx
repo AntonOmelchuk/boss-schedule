@@ -180,6 +180,7 @@ export default function CpManagementModule() {
               />
             </label>
           </fieldset>
+          <p className="text-xs text-slate-400">{labels.sheetHint}</p>
           {form.manualRoster && (
             <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["clan", "leader", "party_class"].map((field) => (

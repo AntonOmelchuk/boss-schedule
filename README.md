@@ -284,6 +284,17 @@ Signed-in users with a CP can also open it from Settings.
   A December drop distributed in January belongs to the new year. Undated distributions appear
   only in All Time. The sheet must retain its chronological archive for year inference.
 
+### Member attendance on CP pages
+
+In **Admin → CP list**, edit the party and paste a readable Google Sheets link. A standard share
+link works with the **AllyActivity** tab. The existing nickname-only format still works for profiles.
+Members, attendance rankings, longest consecutive event streaks and the activity chart use
+`/api/cp-activity?cp=<name>`. The API returns all four periods in one request. Switching periods
+does not reload the sheet. The chart for Iron Gates uses the current main roster as on its activity page.
+
+The individual rankings use the CP sheet's event count, displayed above the rankings. It may
+differ from the overall alliance timeline. Missing sheets or periods do not generate zero scores.
+
 ### Loading and refreshing statistics
 
 DKP Points and Epic Stats each keep their latest public snapshot in browser storage for

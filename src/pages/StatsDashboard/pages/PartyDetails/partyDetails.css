@@ -3,7 +3,8 @@
   padding: clamp(0.875rem, 2vw, 1.5rem);
   border-radius: 1rem;
   border: 1px solid #1e293b;
-  background-color: #090f1ded;
+  background-color: rgb(15 23 42 / 0.4);
+  backdrop-filter: blur(12px);
 }
 
 .cp-panel h3 {
@@ -16,7 +17,7 @@
 
 .cp-panel h3 > svg {
   width: 1.125rem;
-  color: #7dd3fc;
+  color: #fbbf24;
 }
 
 .cp-panel .cp-page {

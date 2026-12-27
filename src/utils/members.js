@@ -75,3 +75,11 @@ export const getRankStyles = (idx) => {
     }
   );
 };
+
+const memberPalette = ["#38bdf8", "#fbbf24", "#34d399", "#a78bfa", "#fb7185", "#22d3ee", "#fb923c"];
+
+export function memberAccent(name) {
+  let index = 0;
+  for (const char of name) index = (index * 31 + char.charCodeAt(0)) % memberPalette.length;
+  return MEMBER_COLORS[name]?.start || memberPalette[index];
+}
