@@ -21,6 +21,7 @@ const useAppStore = create(
         [CATEGORIES.Siege]: true,
       },
       events: [], // data from Firebase
+      clanPvp: null,
 
       selectedCPs: {},
 
@@ -40,7 +41,7 @@ const useAppStore = create(
       setPrimeTime: (primeTime) => set({ primeTime }),
       setLanguage: (lang) => set({ language: lang }),
       setIsRespawnLoading: (value) => set({ isRespawnLoading: value }),
-      setEvents: (events) => set({ events, isRespawnLoading: false }),
+      setEvents: (events, clanPvp = {}) => set({ events, clanPvp, isRespawnLoading: false }),
       setTimeFilter: (timeFilter) => set({ timeFilter }),
       setSelectedCPs: (selectedCPs) => set({ selectedCPs }),
 

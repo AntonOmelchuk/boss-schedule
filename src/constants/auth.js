@@ -34,6 +34,4 @@ export function consumeDiscordState(state) {
   return state.startsWith(`${MARKETPLACE_CONTEXT}.`) ? MARKETPLACE_CONTEXT : STANDARD_CONTEXT;
 }
 
-export function hasProfileIdentity(user) {
-  return Boolean(user?.char_name?.trim() && user?.cp_name?.trim());
-}
+export { hasProfileIdentity } from "../utils/profileIdentity";

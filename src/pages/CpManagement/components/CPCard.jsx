@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import { PARTY_TYPES, PARTY_TYPES_LIST } from "../../../constants/partyTypes";
 import useTranslation from "../../../hooks/useTranslation";
 
@@ -98,7 +99,8 @@ const CpCard = ({
           <label className="block text-[10px] min-[1800px]:text-xs text-slate-400 uppercase font-semibold mb-0.5">
             {t.cps.partyType}
           </label>
-          <select
+          <NativeSelect
+            wrapperClassName="w-full" aria-label={t.cps.partyType}
             value={partyTypeKey}
             onChange={handleTypeChange}
             disabled={!canEdit}
@@ -111,7 +113,7 @@ const CpCard = ({
                 {pt.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
 
         {/* Members Count Input */}

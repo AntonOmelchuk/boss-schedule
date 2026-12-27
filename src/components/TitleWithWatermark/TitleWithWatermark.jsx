@@ -1,4 +1,4 @@
-import allyLogo from "../../assets/ally-logo.png";
+import allyLogo from "../../assets/ally-logo.webp";
 import Watermark from "../Watermark/Watermark";
 
 const TITLE_SIZES = {

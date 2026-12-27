@@ -1,6 +1,7 @@
 import { Download, ExternalLink, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import { ROLES } from "../../../constants/roles";
 import useAllianceParties from "../../../hooks/useAllianceParties";
 import useTranslation from "../../../hooks/useTranslation";
@@ -180,6 +181,7 @@ export default function CpManagementModule() {
               />
             </label>
           </fieldset>
+          <p className="text-xs text-slate-400">{labels.sheetHint}</p>
           {form.manualRoster && (
             <fieldset disabled={pending} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["clan", "leader", "party_class"].map((field) => (
@@ -198,13 +200,13 @@ export default function CpManagementModule() {
               ))}
               <label className="space-y-1 text-sm text-slate-300">
                 <span>{t.roster.status}</span>
-                <select className={inputStyle} value={form.manualRoster.status}
+                <NativeSelect wrapperClassName="w-full" className={inputStyle} value={form.manualRoster.status}
                   onChange={(e) => setForm({ ...form, manualRoster: {
                     ...form.manualRoster, status: e.target.value,
                   } })}>
                   <option value="active">{t.roster.active}</option>
                   <option value="seasonal">{t.roster.seasonal}</option>
-                </select>
+                </NativeSelect>
               </label>
             </fieldset>
           )}

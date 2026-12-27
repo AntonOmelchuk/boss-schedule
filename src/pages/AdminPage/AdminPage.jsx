@@ -1,6 +1,6 @@
-import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import NativeSelect from "../../components/UI/NativeSelect";
 import { isSharedDev } from "../../constants/deployment";
 import { ROLES } from "../../constants/roles";
 import { ADMIN_TAB_KEYS } from "../../constants/routes";
@@ -185,15 +185,15 @@ const AdminPage = () => {
 
       {/* Navigation Tabs */}
       <div className="relative md:hidden">
-        <select value={currentTab.key} onChange={(event) => setActiveTabKey(event.target.value)}
+        <NativeSelect wrapperClassName="w-full" iconClassName="text-amber-300"
+          value={currentTab.key} onChange={(event) => setActiveTabKey(event.target.value)}
           aria-label={t.admin.title}
-          className="h-12 w-full appearance-none rounded-xl border border-amber-400/40 bg-slate-900 pl-4 pr-10
+          className="h-12 w-full rounded-xl border border-amber-400/40 bg-slate-900 pl-4 pr-10
             font-semibold text-amber-300 focus:outline-amber-400">
           {availableTabs.map((tab) => (
             <option key={tab.key} value={tab.key}>{tab.icon} {labelFor(tab)}</option>
           ))}
-        </select>
-        <ChevronDown size={18} className="pointer-events-none absolute right-4 top-4 text-amber-300" />
+        </NativeSelect>
       </div>
       <div className="hidden md:flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-3">
         {availableTabs.map((tab) => (

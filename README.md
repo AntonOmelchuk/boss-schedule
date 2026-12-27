@@ -32,7 +32,8 @@
 4. **PWA Support:** Full Progressive Web App capability for Android and iOS with native-like push notifications.
 5. **Marketplace (Beta):** Browse listings and buy, sell, or trade items. Publish through Discord or as a guest.
 6. **CP directory and profiles:** Admins and co-admins manage CP names and Google Sheets roster links under **Admin → CP**.
-   Discord users pick their CP during onboarding and can update their CP or character nickname in Settings.
+   Discord users enter their nickname during onboarding and can select a CP or No CP. They can update either
+   field in Settings. Admins can clear a user’s CP and filter unassigned players under Admin → Users.
 
 The [alliance roster](https://docs.google.com/spreadsheets/d/19F-fN-Tz42zVq4KJeAk3kb8uZjk0g9PKHK7xs-4tcJM/edit?gid=1797228183)
 supplies Active and Seasonal names for profiles. Manual entry and existing profile values remain available.
@@ -40,30 +41,30 @@ supplies Active and Seasonal names for profiles. Manual entry and existing profi
 **Profile → Alliance Admin Panel** opens the admin page in the same window, including in the installed PWA.
 The shortcut and the route share the same access check. Each role sees its permitted tabs.
 
-**Admin → System Status** shows API latency, build adoption and mobile launch modes
-for the current site over 24 hours or seven days. Select a metric to filter the member
-list. Totals include participating guest profiles. Each browser profile can contribute
-one record per account and a separate anonymous guest record. Counts are approximate,
-not a census of unique people or installed apps.
+**Admin → System Status** shows API latency and launch counts for today or the last seven
+calendar days (UTC). Select a metric to filter by build or mobile launch mode. The current
+build is based on `version.json`. A different build can also be a rollback.
+
+Each visible online page load on stable dev and production automatically
+reports the build, version, mobile flag and PWA/browser mode to `POST /api/system/launch`.
+No account, cookies, installation ID or periodic heartbeat is sent by the launch reporter.
+Reloads count again. A running PWA, an older cached client or an offline visit may not
+report. Use these totals to compare launches, not to identify people or count installations.
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
 Both can change language and check the app version, including in PWA mode.
-The diagnostics release digest highlights this header control on desktop and mobile.
+Settings fills the screen below 768px, with a fixed back button and independently scrollable
+content. At 768px and above it opens as a right-hand drawer. Escape or the close button
+dismisses it; clicking the backdrop also closes the desktop drawer.
 
-**Settings → Share app diagnostics** is off by default. Enable it once per browser
-profile and account on each stable site. It stays on across visits and app updates
-until disabled or site data is cleared. The earlier dev prompt mentioning seven days
-does not grant ongoing permission. Update checks work with sharing off.
-
-The visible page reports on startup and roughly every 15 minutes while sharing is on.
-Turning sharing off stops reports and requests deletion. After seven days without a
-report, the profile drops out of the dashboard. The next visit can refresh it using
-the same saved preference. The shared API counts requests and 5xx responses in memory
-per server process since its last restart, separately from the activity filters.
-These counters receive no browser reports and store no user identifiers.
-Deploy the system status API and the build metadata update first. Old releases without the
-reporter cannot be counted. Only ADMIN can read the report. The server verifies membership.
-Keep the Firebase node `client_activity_v1` closed to direct client access.
+After sign-in, a separate authenticated request to `/api/system/member-version` updates
+one latest build and launch mode per account for mobile and desktop separately. The server
+uses the verified profile nickname. The member table supports name and build filters.
+Snapshots expire after seven calendar days (UTC). There is no per-user launch history.
+Earlier opt-in snapshots remain separate and age out after seven days of inactivity.
+The API also counts requests and 5xx errors per server process since its last restart.
+Deploy the system status API first. Only ADMIN can read these counters. Keep the Firebase
+node `client_activity_v1` closed to direct client access.
 
 **Admin → CP List** matches current parties to their optional Firebase `cp_list` links. Search by CP or clan,
 filter missing links or add a link directly to a party. The Firebase directory also keeps older records.
@@ -251,15 +252,63 @@ The attendance filter defaults to 30 calendar days, including today in UTC. You 
 select 7 days, 90 days or all history. Cards, attendance rankings, event details and timeline
 charts use the same events. MVP is the party with the highest sum of player counts. Turnout
 uses the sheet's total players per event. Only parties with attendance appear in rankings.
-The DKP balance, priority queue and performance by balance always use the full overview.
+Performance sums player counts per CP across the selected events, without DKP bonuses.
+The balance and priority queue always use the full overview.
+
+Search across the three rankings without changing positions or tiers. Signed-in members
+with a CP in their profile see their rows highlighted and can use **My CP** for an exact match.
 
 Filtering runs locally using the API's parallel `event_dates` array. Undated rows appear only
 in All Time. Older cached responses without dates stay in All Time until the next refresh.
 
 - **Full Party** ranks by events with 9 or more players, then by their percentage of attended events.
+  **Efficiency** ranks by the unrounded percentage, then by attendance count. CPs with at
+  least 10 attended events in the period appear before smaller samples.
 - **CP Average Online Capacity** averages players across attended events. Parties with at least 10
   attended events come first. Each group sorts by average, then by events attended.
 - **Consistency** measures attendance against all recorded events, including those a party missed.
+
+### CP details
+
+Select a CP name in the DKP, Full Party or Average Online ranking to preview its statistics.
+**View full statistics** opens [the CP page](https://iron-gates.vercel.app/statistics/cp/IronGates?days=30).
+**Copy link** preserves the selected period in the URL (`days=7`, `30`, `90` or `0` for all history).
+Signed-in users with a CP can also open it from Settings.
+
+- The DKP balance, rank and roster reflect the current snapshot. Members appear where available.
+- Changes compare adjacent UTC periods of equal length. Percentages change in percentage points.
+  There is no comparison for all history, incomplete coverage or no prior attendance.
+- Daily online averages count participating parties per event. The weekday view and event history
+  include missed events. The source has no join dates, so a missing entry counts as a missed event.
+- Epic counts and GB totals use the **distribution date**. The sheet starts in 2026 and lists
+  drops in farm order. For dates without a year, a late-to-early month rollover advances the year.
+  A December drop distributed in January belongs to the new year. Undated distributions appear
+  only in All Time. The sheet must retain its chronological archive for year inference.
+
+Epic loot opens on All Time and has an independent date filter on CP details.
+The daily alliance chart and member activity chart are desktop-only.
+
+### CP comparison
+
+Under **Statistics → CP Comparison**, select 2–5 parties from the DKP timeline.
+Attendance, online, Full Party, epic loot and event breakdowns share one UTC period.
+The link includes repeated `cp` parameters and `days`, for example
+[IronGates and BrB1](https://iron-gates.vercel.app/statistics?days=30&cp=IronGates&cp=BrB1#compare).
+Select a name in the results to open that CP's details. Daily gaps mean no attendance.
+Comparison uses the cached alliance and epic snapshots without fetching each CP's sheet.
+The Online per attended event chart renders only at 768px and wider. Mobile retains the
+summary bars and attendance by event without mounting the line chart.
+
+### Member attendance on CP pages
+
+In **Admin → CP list**, edit the party and paste a readable Google Sheets link. A standard share
+link works with the **AllyActivity** tab. The existing nickname-only format still works for profiles.
+Members, attendance rankings, longest consecutive event streaks and the activity chart use
+`/api/cp-activity?cp=<name>`. The API returns all four periods in one request. Switching periods
+does not reload the sheet. The chart for Iron Gates uses the current main roster as on its activity page.
+
+The individual rankings use the CP sheet's event count, displayed above the rankings. It may
+differ from the overall alliance timeline. Missing sheets or periods do not generate zero scores.
 
 ### Loading and refreshing statistics
 
@@ -305,8 +354,8 @@ under `clans` and stay out of the alliance directory. The editor never changes s
 
 ### Siege participants
 
-Mobile Statistics opens Castles first, followed by Clan Halls, DKP and Epic Stats.
-On desktop, Statistics still opens DKP. Direct links to each tab work on both layouts.
+Mobile Statistics opens DKP Points first, followed by Epic Stats, Castles and Clan Halls.
+Desktop also opens DKP Points. Direct links to each tab work on both layouts.
 
 In **Admin → Holdings**, select a castle or clan hall and paste participating clans
 on each side, separated by commas or line breaks. Save to publish or clear a list.
@@ -316,7 +365,7 @@ side has entries. These lists do not change territory control or the siege sched
 
 ### Clan PVP
 
-Monday through Saturday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
+Monday through Friday, 19:00–20:00 UTC. Respawn shows a live countdown during the hour.
 The upcoming regroup appears in the independent Clan Events category, including Schedule Builder, and supports
 personal PWA reminders through the `clan-pvp` push key.
 
@@ -324,6 +373,13 @@ In **Admin → Respawn → Clan PVP**, choose a UTC date and click **Skip** befo
 This sets `regroups/clanPvp/skips/YYYY-MM-DD` to boolean `true`. **Restore** removes only that date.
 The Discord bot checks this flag around 18:30 UTC. It does not cancel an already posted message,
 other alerts, the live timer, or personal Web Push reminders.
+
+**Disable** sets `regroups/clanPvp/disabled/YYYY-MM-DD` to boolean `true`. This removes the
+UTC occurrence from Respawn, Calendar, Schedule Builder, Discord and personal PWA reminders.
+The next enabled weekday is calculated automatically. Restore removes only the selected flag.
+An independently set Skip stays in effect. Already sent messages are unchanged.
+Deploy both notification workers before enabling cancellations on the website.
+Apply the same Firebase public read and admin-only write access as for `skips`.
 
 ### Previewing Clan PVP and checking registration freshness
 

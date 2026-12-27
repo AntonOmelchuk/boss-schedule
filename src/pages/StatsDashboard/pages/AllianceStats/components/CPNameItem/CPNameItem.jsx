@@ -2,10 +2,10 @@ import { Medal } from "lucide-react";
 
 import { SORT, WINNER_ICONS } from "../../../../../../constants/general";
 
-const CPNameItem = ({ cpName, index, viewMode }) => {
+const CPNameItem = ({ cpName, index, viewMode, onOpen }) => {
   const icon = WINNER_ICONS[index];
 
-  const numberWidth = index > 8 ? "w-5" : "w-4";
+  const numberWidth = index > 8 ? "w-8" : "w-5";
 
   const getItemStyles = (idx) => {
     const topStyles = [
@@ -34,13 +34,18 @@ const CPNameItem = ({ cpName, index, viewMode }) => {
   const { font, color } = getItemStyles(index);
 
   return (
-    <div className={`flex items-center gap-${index < 9 ? 2 : 4}`}>
+    <div className="flex min-w-0 items-center gap-2">
       <span
-        className={`text-base min-[1820px]:text-lg font-mono font-bold text-slate-500 ${numberWidth}`}
+        className={`shrink-0 text-base min-[1820px]:text-lg font-mono font-bold text-slate-500 ${numberWidth}`}
       >
-        {icon && viewMode !== SORT.PRIORITY ? <Medal size={18} className={icon} /> : `#${index + 1}`}
+        {icon && viewMode !== SORT.PRIORITY
+          ? <Medal aria-label={`#${index + 1}`} size={18} className={icon} /> : `#${index + 1}`}
       </span>
-      <span className={`transition ${font} ${color}`}>{cpName}</span>
+      <button type="button" aria-haspopup="dialog" onClick={() => onOpen(cpName)}
+        className={`min-h-7 cursor-pointer text-left underline decoration-dotted decoration-slate-600
+          underline-offset-4 transition hover:decoration-sky-300 wrap-anywhere ${font} ${color}`}>
+        {cpName}
+      </button>
     </div>
   );
 };

@@ -1,7 +1,8 @@
-import { ChevronDown, Play, Plus, Swords, Users, X } from "lucide-react";
+import { Play, Plus, Swords, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import Button from "../../../components/UI/Button";
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 import useTournamentParties from "../useTournamentParties";
 
@@ -55,16 +56,15 @@ const TournamentSetupForm = ({ starting, handleStartTournament }) => {
         <label className="grid gap-1.5 text-sm font-semibold text-slate-300">
           {t.tournament.typeLabel}
           <span className="relative">
-            <select
+            <NativeSelect
+              wrapperClassName="w-full" iconClassName="text-amber-300"
               value={tournamentType}
               onChange={(event) => setTournamentType(event.target.value)}
-              className={`${fieldClass} cursor-pointer appearance-none pr-10`}
+              className={`${fieldClass} cursor-pointer pr-10`}
             >
               <option value="ROUND_ROBIN">{t.tournament.typeRoundRobin}</option>
               <option value="SINGLE_ELIMINATION">{t.tournament.typeSingleElimination}</option>
-            </select>
-            <ChevronDown size={18} aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-amber-300" />
+            </NativeSelect>
           </span>
         </label>
         <form onSubmit={handleAdd} className="flex items-end gap-2">

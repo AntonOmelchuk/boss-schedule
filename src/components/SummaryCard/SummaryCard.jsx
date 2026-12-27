@@ -9,26 +9,28 @@ const SummaryCard = ({
   return (
     <div
       className="bg-slate-900/40 backdrop-blur-md border border-slate-800
-      rounded-2xl p-5 shadow-xl flex flex-col justify-between"
+      min-w-0 rounded-2xl p-3 text-left shadow-xl flex flex-col md:justify-between md:p-5 md:text-center"
     >
-      <div className="flex justify-between items-start">
-        <span className="text-sm 2xl:text-xl font-semibold text-slate-400 uppercase tracking-wider">
+      <div className="flex items-start justify-between gap-1">
+        <span className="wrap-anywhere text-xs font-semibold text-slate-400 md:text-sm md:uppercase
+          md:tracking-wider 2xl:text-xl">
           {title}
         </span>
-        <span className="text-base">{icon}</span>
+        <span className="hidden shrink-0 text-base md:block">{icon}</span>
       </div>
-      <div className="mt-2">
+      <div className="mt-1 min-w-0 md:mt-2">
         <div
-          className={`text-xl 2xl:text-4xl font-extrabold ${valueColor} truncate`}
+          className={`wrap-anywhere text-2xl font-extrabold tabular-nums ${valueColor}
+            md:truncate md:text-xl md:normal-nums 2xl:text-4xl`}
         >
           {value}{" "}
           {valueUnit && (
-            <span className="text-xl font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-400 md:text-xl">
               {valueUnit}
             </span>
           )}
         </div>
-        <div className="text-xs text-slate-400 mt-1 truncate">{subtext}</div>
+        <div className="mt-1 wrap-anywhere text-xs text-slate-400 md:truncate">{subtext}</div>
       </div>
     </div>
   );

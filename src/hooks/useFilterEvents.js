@@ -16,7 +16,7 @@ import useCurrentTime from "./useCurrentTime";
  * - @property {Object} filters - Current status of active filter criteria.
  */
 const useFilterEvents = () => {
-  const { events, filters, toggleFilter, timeFilter, setTimeFilter } =
+  const { events, clanPvp, filters, toggleFilter, timeFilter, setTimeFilter } =
     useAppStore((state) => state);
 
   // Single ticker interval representing active system clock state
@@ -52,15 +52,16 @@ const useFilterEvents = () => {
     todayEnd.setUTCHours(24, 0, 0, 0);
     const todayEndTs = todayEnd.getTime();
 
-    const { next } = clanPvpWindow(now);
-    return baseMergedEvents.concat({
-      id: "clan-pvp", name: "Clan PVP", type: "clan-pvp", ts: next, category: CATEGORIES.Clan,
-    })
+    const upcoming = clanPvp ? baseMergedEvents.concat({
+      id: "clan-pvp", name: "Clan PVP", type: "clan-pvp",
+      ts: clanPvpWindow(now, clanPvp.disabled).next, category: CATEGORIES.Clan,
+    }) : baseMergedEvents;
+    return upcoming
       .filter(({ category }) => filters[category] !== false)
       .filter((e) => e.ts > now)
       .filter((e) => timeFilter === TIME_FILTERS.AllTime || e.ts <= todayEndTs)
       .sort((a, b) => a.ts - b.ts);
-  }, [baseMergedEvents, filters, now, timeFilter]);
+  }, [baseMergedEvents, clanPvp, filters, now, timeFilter]);
 
   return {
     filteredEvents,

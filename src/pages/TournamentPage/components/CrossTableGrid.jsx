@@ -1,5 +1,6 @@
 import { CalendarDays, X } from "lucide-react";
 
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 
 /**
@@ -109,7 +110,8 @@ const CrossTableGrid = ({
                       }`}
                     >
                       {canManage ? (
-                        <select
+                        <NativeSelect
+                          aria-label={`${rowCp} — ${colCp}`}
                           value={outcome}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -136,7 +138,7 @@ const CrossTableGrid = ({
                           <option value="WIN">W</option>
                           <option value="LOSS">L</option>
                           <option value="DRAW">D</option>
-                        </select>
+                        </NativeSelect>
                       ) : (
                         <span>
                           {outcome === "WIN"

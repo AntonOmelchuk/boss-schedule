@@ -7,7 +7,9 @@ export const sides = ["alliance", "neutral", "enemy"];
 
 export function illustration(name, category) {
   const icon = holdingArtwork(name.replace(/château$/i, "chateau"), category);
-  return icon ? icon.src.replace(/^\/(castles|clan-halls)\//, "/holdings/") : null;
+  return icon
+    ? icon.src.replace(/^\/(castles|clan-halls)\//, "/holdings/")
+    : null;
 }
 
 const CASTLE_ART_ORIGIN = "https://pub-198cc158f5564f2b939d81cfb73add34.r2.dev";
@@ -21,7 +23,11 @@ export function pictureSources(src, category, cdnOrigin = CASTLE_ART_ORIGIN) {
 }
 
 function nextSiege(event, now) {
-  if (event.category === "ch" && /^[0-6]$/.test(event.day) && /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(event.time)) {
+  if (
+    event.category === "ch" &&
+    /^[0-6]$/.test(event.day) &&
+    /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(event.time)
+  ) {
     const [hours, minutes] = event.time.split(":").map(Number);
     const date = new Date(now);
     date.setUTCDate(date.getUTCDate() + Number(event.day) - date.getUTCDay());
@@ -50,19 +56,41 @@ export function getHoldings(events, clans, category, now) {
     const name = eventLabel(key, event).trim();
     const owner = event.owner?.trim() || "NPC";
     const npc = nameKey(owner) === "npc";
+    const location = event?.location || null;
     const clan = npc ? null : profiles.get(nameKey(owner));
-    const side = !npc && sides.includes(event.relation) ? event.relation : "neutral";
+    const side =
+      !npc && sides.includes(event.relation) ? event.relation : "neutral";
     counts[side]++;
     const participants = participantLists(event.siegeParticipants);
     for (const group of participantSides) {
-      participants[group] = participants[group].map((title) => ({ title, clan: profiles.get(nameKey(title)) }));
+      participants[group] = participants[group].map((title) => ({
+        title,
+        clan: profiles.get(nameKey(title)),
+      }));
     }
     const updatedAt = event.siegeParticipants?.updatedAt;
-    participants.updatedAt = Number.isSafeInteger(updatedAt) && updatedAt > 0 && updatedAt <= 8640000000000000
-      ? updatedAt : null;
-    rows.push({ key, category, name, owner, side, clan, participants,
-      ts: nextSiege(event, now), src: illustration(name, category) });
+    participants.updatedAt =
+      Number.isSafeInteger(updatedAt) &&
+      updatedAt > 0 &&
+      updatedAt <= 8640000000000000
+        ? updatedAt
+        : null;
+    rows.push({
+      key,
+      category,
+      name,
+      owner,
+      side,
+      clan,
+      participants,
+      location,
+      ts: nextSiege(event, now),
+      src: illustration(name, category),
+    });
   }
-  rows.sort((a, b) => (a.ts ?? Infinity) - (b.ts ?? Infinity) || a.name.localeCompare(b.name));
+  rows.sort(
+    (a, b) =>
+      (a.ts ?? Infinity) - (b.ts ?? Infinity) || a.name.localeCompare(b.name),
+  );
   return { rows, counts };
 }

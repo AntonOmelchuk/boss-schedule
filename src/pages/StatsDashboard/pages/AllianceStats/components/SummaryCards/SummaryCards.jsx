@@ -8,7 +8,7 @@ const SummaryCards = ({ summary, weekly }) => {
   const { totalEvents, mvp, peak, avgTurnout } = summary;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-8">
+    <div className="mb-5 grid w-full grid-cols-2 gap-2 sm:gap-3 md:mb-8 md:gap-4 lg:grid-cols-4">
       <SummaryCard
         title={t.summaryCards.totalEventsTitle}
         icon={<Gem size="1em" className="inline" />}

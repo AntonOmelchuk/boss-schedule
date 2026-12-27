@@ -71,9 +71,9 @@ const UsersModule = () => {
   const cpOptions = useMemo(() => {
     const names = parties?.length ? parties.map((party) => party.name) : savedCps;
     const assigned = usersList.map((user) => user.cp_name).filter((name) => typeof name === "string" && name);
-    return [...new Set([...names, ...assigned])]
-      .sort((a, b) => a.localeCompare(b));
-  }, [parties, savedCps, usersList]);
+    const options = [...new Set([...names, ...assigned])].sort((a, b) => a.localeCompare(b));
+    return [{ value: "", label: t.profileIdentity.noCp }, ...options];
+  }, [parties, savedCps, usersList, t.profileIdentity.noCp]);
 
   const filteredUsers = useMemo(() => {
     return usersList.filter((u) => {
@@ -86,7 +86,7 @@ const UsersModule = () => {
         (u.discord_id && u.discord_id.toLowerCase().includes(q));
 
       const matchesRole = roleFilter === "ALL" || u.role === roleFilter;
-      const matchesCp = cpFilter === "ALL" || u.cp_name === cpFilter;
+      const matchesCp = cpFilter === "ALL" || (u.cp_name || "") === cpFilter;
 
       let matchesAnomaly = true;
       const ipCount = u.IPlist ? u.IPlist.length : 0;
@@ -266,6 +266,7 @@ const UsersModule = () => {
                       {/* CP Select */}
                       <td className="py-3 px-4">
                         <SelectFilter
+                          label={`${t.admin.users.colCp} — ${u.char_name || u.discord_id}`}
                           value={u.cp_name || ""}
                           onChange={(e) =>
                             handleUpdateUserField(
@@ -275,7 +276,6 @@ const UsersModule = () => {
                             )
                           }
                           options={cpOptions}
-                          defaultOptionLabel=""
                           disabled={!canEditUsers}
                           className="py-1 px-2 text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         />
@@ -284,6 +284,7 @@ const UsersModule = () => {
                       {/* Role Select */}
                       <td className="py-3 px-4">
                         <SelectFilter
+                          label={`${t.admin.users.colRole} — ${u.char_name || u.discord_id}`}
                           value={u.role || "MEMBER"}
                           onChange={(e) =>
                             handleUpdateUserField(

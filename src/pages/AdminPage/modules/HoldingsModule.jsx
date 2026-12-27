@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import Button from "../../../components/UI/Button";
+import NativeSelect from "../../../components/UI/NativeSelect";
 import { holdingLabels } from "../../../constants/holdingStats";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
@@ -135,7 +136,8 @@ const HoldingsModule = () => {
           <label className="text-xs font-bold text-slate-400 uppercase">
             {tHoldings.relationLabel}
           </label>
-          <select
+          <NativeSelect
+            wrapperClassName="w-full" aria-label={tHoldings.relationLabel}
             value={relationInput}
             onChange={(e) => setRelationInput(e.target.value)}
             className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold
@@ -150,7 +152,7 @@ const HoldingsModule = () => {
             <option value={RELATIONS.NEUTRAL}>
               👑 {tHoldings.relationNeutral}
             </option>
-          </select>
+          </NativeSelect>
         </div>
 
         {isClanHall(currentObj) && (

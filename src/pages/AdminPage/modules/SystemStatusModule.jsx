@@ -1,10 +1,10 @@
 import {
-  Activity, ArrowDownCircle, CheckCircle2, Globe, Monitor, RefreshCw, Search, Smartphone, Users, X,
+  Activity, ArrowDownCircle, CheckCircle2, Globe, Monitor, RefreshCw, Smartphone, Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
-import { filterMembers, summarizeActivity } from "../../../services/activity";
+import { matchesLaunch, summarizeActivity } from "../../../services/activity";
 import { environment, loadActivity, pingApi, publishedRelease } from "../../../services/systemStatus";
 import useAuthStore from "../../../store/useAuthStore";
 import { statusTranslations } from "./statusTranslations";
@@ -44,63 +44,60 @@ function useStatus(uid, period, refresh) {
   return status;
 }
 
-function MemberActivity({ data, build, filter, reset, copy, locale }) {
-  const [query, setQuery] = useState("");
-  const rows = filterMembers(data.members, build, filter, query);
-  const format = new Intl.DateTimeFormat(locale, {
-    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
-  });
+function MemberVersions({ data, build, filter, copy }) {
+  const [search, setSearch] = useState("");
+  const rows = data.members.filter((row) =>
+    matchesLaunch(row, build, filter) && row.nickname.toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60">
       <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold text-slate-100">{copy.activity} · {rows.length}</h3>
-          {filter !== "total" && (
-            <button type="button" title={copy.reset} aria-label={copy.reset} onClick={reset}
-              className="flex cursor-pointer items-center gap-1 rounded-lg bg-sky-900/50 px-2 py-1 text-xs
-                text-sky-200">
-              {copy[filter]} <X size={14} />
-            </button>
-          )}
-        </div>
-        <label className="flex w-full items-center gap-2 rounded-xl border border-slate-700 bg-slate-900
-          px-3 text-slate-400 focus-within:border-sky-400 sm:w-64">
-          <Search size={16} />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-            aria-label={copy.search} placeholder={copy.search}
-            className="h-11 min-w-0 flex-1 bg-transparent text-base text-white outline-none sm:text-sm" />
-        </label>
+        <h3 className="font-bold text-white">{copy.versions} · {rows.length}</h3>
+        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+          aria-label={copy.search} placeholder={copy.search}
+          className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3
+            text-base text-white outline-none focus:border-sky-400 sm:w-64 sm:text-sm" />
       </div>
-      <div className="hidden grid-cols-5 gap-3 border-y border-slate-800 bg-slate-900/80 px-4 py-3
-        text-xs font-semibold text-slate-400 md:grid">
-        {["nickname", "version", "platform", "mode", "lastSeen"].map((key) => <span key={key}>{copy[key]}</span>)}
+      <p className="px-4 pb-3 text-xs text-slate-400">{copy.memberNote}</p>
+      <VersionRows rows={rows} build={build} copy={copy} members />
+    </div>
+  );
+}
+
+function LaunchTable({ data, build, filter, copy }) {
+  const rows = data.launches.filter((row) => matchesLaunch(row, build, filter));
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60">
+      <VersionRows rows={rows} build={build} copy={copy} />
+    </div>
+  );
+}
+
+function VersionRows({ rows, build, copy, members = false }) {
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2 bg-slate-900/80 p-4 text-xs font-semibold text-slate-400">
+        {members && <span>{copy.nickname}</span>}
+        <span>{copy.version}</span><span>{copy.mode}</span>
+        {!members && <span className="text-right">{copy.total}</span>}
       </div>
-      {!rows.length && (
-        <p className="px-4 py-8 text-center text-sm text-slate-400">{copy.empty}</p>
-      )}
+      {!rows.length && <p className="px-4 py-8 text-center text-sm text-slate-400">{copy.empty}</p>}
       <ul className="divide-y divide-slate-800">
-        {rows.map((row, index) => (
-          <li key={index} className="grid grid-cols-2 items-center gap-2 px-4 py-3 text-sm text-slate-200
-            hover:bg-slate-900/60 md:grid-cols-5 md:gap-3">
-            <strong className="break-all text-white">{row.nickname}</strong>
-            <div className="text-right md:text-left">
+        {rows.map((row, i) => (
+          <li key={members ? i : [row.version, row.build, row.mobile, row.mode].join(":")}
+            className="grid grid-cols-3 items-center gap-2 px-4 py-3 text-sm text-slate-200">
+            {members && <strong className="wrap-anywhere">{row.nickname}</strong>}
+            <div>
               <span className={!build ? "text-slate-300" : row.build === build ? "text-emerald-400" : "text-amber-300"}>
                 v{row.version}
               </span>
-              <span className="ml-2 inline-block font-mono text-xs text-slate-400">{row.build.slice(0, 7)}</span>
+              <span className="block font-mono text-xs text-slate-400">{row.build.slice(0, 7)}</span>
             </div>
-            <span>{row.platform === "Other" ? copy.other : row.platform}</span>
-            <span className="text-right md:text-left">
-              {row.mode === "pwa" ? "PWA" : row.browser === "Other" ? copy.web : row.browser}
-            </span>
-            <time dateTime={new Date(row.lastSeen * 1000).toISOString()}
-              className="col-span-2 text-xs text-slate-400 md:col-span-1 md:text-sm">
-              <span className="md:hidden">{copy.lastSeen} · </span>{format.format(row.lastSeen * 1000)}
-            </time>
+            <span>{row.mobile ? copy[row.mode] : copy.desktop + " · " + (row.mode === "pwa" ? "PWA" : copy.web)}</span>
+            {!members && <strong className="text-right tabular-nums text-white">{row.count}</strong>}
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
@@ -189,11 +186,11 @@ export default function SystemStatusModule() {
           })}
         </div>
         <p className="text-xs leading-5 text-slate-400">
-          <strong className="text-slate-300">{copy.guests} · {counts.guests}</strong> · {copy.note} {copy.privacy}
+          {copy.note}
         </p>
+        <MemberVersions data={data} build={release?.build} filter={activeFilter} copy={copy} />
         {counts.total > 0 ? (
-          <MemberActivity data={data} build={release?.build} filter={activeFilter}
-            reset={() => setFilter("total")} copy={copy} locale={locale} />
+          <LaunchTable data={data} build={release?.build} filter={activeFilter} copy={copy} />
         ) : <p role="status" className="py-6 text-center text-slate-400">{copy.noData}</p>}
       </>}
     </section>

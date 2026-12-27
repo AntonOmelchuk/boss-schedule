@@ -1,4 +1,4 @@
-import logo from "../../assets/ally-logo.png";
+import logo from "../../assets/ally-logo.webp";
 import { isSharedDev } from "../../constants/deployment";
 
 const BrandLogo = ({ onClick }) => {

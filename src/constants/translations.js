@@ -20,7 +20,8 @@ export default {
       later: "Пізніше",
       update: "Оновити зараз",
       updating: "Оновлення…",
-      failed: "Не вдалося оновити застосунок. Перевірте з’єднання та спробуйте ще раз.",
+      failed:
+        "Не вдалося оновити застосунок. Перевірте з’єднання та спробуйте ще раз.",
     },
     navMarketplace: marketplaceUa.title,
     marketplace: marketplaceUa,
@@ -30,7 +31,11 @@ export default {
     title: "The 3rd Side",
     subtitle: "Оновлюється в реальному часі",
     nearestEvent: "Найближча подія",
-    epicTotals: { farmed: "Здобуто епіків", shared: "Розподілено між КП", treasury: "На складі" },
+    epicTotals: {
+      farmed: "Здобуто епіків",
+      shared: "Розподілено між КП",
+      treasury: "На складі",
+    },
     searching: "Шукаємо...",
     allAlive: "Всі боси живі!",
     allEvents: "Всі події",
@@ -180,6 +185,8 @@ export default {
     navStatistics: "Статистика",
     navDkpPoints: "DKP Очки",
     navEpicStats: "Епік Стата",
+    navCpComparison: "Порівняння КП",
+    navCompare: "Порівняти",
     navCastles: "Замки",
     navClanHalls: "Клан-холи",
     navIronGates: "Iron Gates",
@@ -252,8 +259,7 @@ export default {
     // Auth & Profile Translations
     login: "Логін",
     loginViaDiscord: "Увійти через Discord",
-    loginDescription:
-      "Увійдіть через Discord для доступу до АФК-чеків та налаштування профілю.",
+    loginDescription: "Увійдіть через Discord для налаштування профілю.",
     logout: "Вийти",
     authenticating: "Авторизація через Discord...",
     authErrorTitle: "Помилка авторизації",
@@ -274,7 +280,7 @@ export default {
     // Onboarding Translations
     onboarding: {
       welcomeTitle: "Вітаємо в Альянсі!",
-      welcomeSubtitle: "Оберіть своє КП та ігровий нікнейм.",
+      welcomeSubtitle: "Вкажіть ігровий нікнейм і КП, якщо маєте.",
       step1Label: "1. Оберіть ваше КП (Party)",
       selectCpPlaceholder: "-- Оберіть КП зі списку --",
       step2Label: "2. Оберіть нікнейм",
@@ -328,7 +334,8 @@ export default {
     },
     admin: {
       title: "Адмін-панель Альянсу",
-      sharedDataWarning: "Ця версія використовує робочу базу. Зміни одразу бачать користувачі основного сайту.",
+      sharedDataWarning:
+        "Ця версія використовує робочу базу. Зміни одразу бачать користувачі основного сайту.",
       subtitle:
         "Керування складом, перевірки присутності та налаштування системи",
       tabProof: "Перевірка та аудит підтверджень",
@@ -351,8 +358,10 @@ export default {
         resetTime: "Через 30 хвилин",
         sent: "Перевірте особисті повідомлення в Discord.",
         openMessage: "Відкрити повідомлення в Discord",
-        channelUnavailable: "Перевірте тестовий канал і права бота на перегляд каналу, надсилання повідомлень і вбудовування посилань.",
-        failed: "Не вдалося надіслати тест. Перевірте авторизацію та стан бота.",
+        channelUnavailable:
+          "Перевірте тестовий канал і права бота на перегляд каналу, надсилання повідомлень і вбудовування посилань.",
+        failed:
+          "Не вдалося надіслати тест. Перевірте авторизацію та стан бота.",
         expired: "Бот не підтвердив надсилання. Перевірте Discord і стан бота.",
         cooldown: "Зачекайте 5 секунд перед наступним тестом.",
       },
@@ -418,7 +427,8 @@ export default {
         title: "Керування замками та клан-холами",
         location: "Локація",
         locationHint: "Місто → телепорт → орієнтир",
-        locationHelp: "Маршрут з’явиться в найближчій події та сповіщеннях Discord. Очистіть поле, щоб прибрати його.",
+        locationHelp:
+          "Маршрут з’явиться в найближчій події та сповіщеннях Discord. Очистіть поле, щоб прибрати його.",
         description:
           "Вкажіть поточного власника та дипломатичний статус для кожного об'єкта.",
         ownerLabel: "Власник (Клан):",
@@ -445,8 +455,10 @@ export default {
       addClanPrompt: "Введіть назву нового клану:",
       unassignedClan: "Нерозподілені КП",
       leader: "Лідер",
-      sheetDescription: "Активні КП, лідери й класи з таблиці альянсу. За замовчуванням у КП 9 гравців.",
-      fallbackDescription: "Таблиця альянсу недоступна. Показано резервний розподіл КП.",
+      sheetDescription:
+        "Активні КП, лідери й класи з таблиці альянсу. За замовчуванням у КП 9 гравців.",
+      fallbackDescription:
+        "Таблиця альянсу недоступна. Показано резервний розподіл КП.",
       totalClans: "Всього Кланів",
       totalCps: "Всього КП",
       totalPlayers: "Всього Гравців",
@@ -473,6 +485,10 @@ export default {
     },
 
     attendancePeriod: {
+      search: "Пошук КП в рейтингах",
+      mine: "Моя КП",
+      clear: "Очистити пошук",
+      noMatch: "КП не знайдено",
       title: "Відвідуваність",
       days: "днів",
       all: "Весь час",
@@ -504,8 +520,12 @@ export default {
     },
 
     fullPartyLeaderboard: {
+      byCount: "Кількість",
+      byRate: "Ефективність",
+      priority: "Першими йдуть КП, які відвідали 10 або більше подій.",
       title: "Лідерборд Фулл Паті (9/9)",
-      subtitle: "Кількість подій з 9+ гравцями від КП та їхня частка серед відвіданих подій",
+      subtitle:
+        "Кількість подій з 9+ гравцями від КП та їхня частка серед відвіданих подій",
       championLabel: "Найдисциплінованіше КП",
       fullText: "Фулл Паті",
       ofEventsText: "від своїх івентів",
@@ -514,7 +534,8 @@ export default {
 
     cpAvgOnlineMatrix: {
       title: "Середня Чисельність КП",
-      subtitle: "Середній онлайн на відвіданих подіях. Першими йдуть КП з 10+ подіями.",
+      subtitle:
+        "Середній онлайн на відвіданих подіях. Першими йдуть КП з 10+ подіями.",
       eventOne: "івент",
       eventsFew: "івенти",
       eventsMany: "івентів",
@@ -522,6 +543,9 @@ export default {
     },
 
     performanceChart: {
+      description:
+        "Сумарна кількість гравців від кожної КП на подіях за вибраний період, без бонусів DKP.",
+      players: "Сумарна явка",
       title: "Продуктивність",
       tabSorted: "Відсортовано",
       tabRandom: "Випадково",
@@ -681,8 +705,10 @@ export default {
       selectCpsLabel: "Оберіть КП-учасники",
       customInfo: "Додані вручну КП беруть участь лише в цьому турнірі.",
       duplicate: "КП з такою назвою вже є у списку.",
-      rosterError: "Список КП недоступний. Додайте учасників вручну або повторіть запит.",
-      startError: "Не вдалося розпочати турнір. Перевірте права доступу та спробуйте ще раз.",
+      rosterError:
+        "Список КП недоступний. Додайте учасників вручну або повторіть запит.",
+      startError:
+        "Не вдалося розпочати турнір. Перевірте права доступу та спробуйте ще раз.",
       startBtn: "Розпочати турнір",
       minCpAlert: "Для початку турніру потрібно щонайменше 2 КП!",
       resetBtn: "Скинути турнір",
@@ -782,6 +808,8 @@ export default {
       resetButton: "Скинути",
       newButton: "Новий сетап",
       setupNamePlaceholder: "Назва сетапу...",
+      setupLabel: "Збережений сетап",
+      classLabel: "Клас персонажа",
       savedSuccess: "Збережено успішно!",
       addEnemy: "+ Додати ціль",
       targetDefault: "Таргет",
@@ -872,7 +900,11 @@ export default {
     title: "The 3rd Side",
     subtitle: "Updated in real-time",
     nearestEvent: "Nearest Event",
-    epicTotals: { farmed: "Total Epics Farmed", shared: "Shared to CPs", treasury: "In Treasury" },
+    epicTotals: {
+      farmed: "Total Epics Farmed",
+      shared: "Shared to CPs",
+      treasury: "In Treasury",
+    },
     searching: "Searching...",
     allAlive: "All bosses are alive!",
     allEvents: "All Events",
@@ -1018,6 +1050,8 @@ export default {
     navStatistics: "Statistics",
     navDkpPoints: "DKP Points",
     navEpicStats: "Epic Stats",
+    navCpComparison: "CP Comparison",
+    navCompare: "Compare",
     navCastles: "Castles",
     navClanHalls: "Clan Halls",
     navIronGates: "Iron Gates",
@@ -1088,8 +1122,7 @@ export default {
     // Auth & Profile Translations
     login: "Login",
     loginViaDiscord: "Login via Discord",
-    loginDescription:
-      "Log in with Discord to enable AFK checks and customize your profile.",
+    loginDescription: "Log in with Discord to customize your profile.",
     logout: "Log Out",
     authenticating: "Authenticating via Discord...",
     authErrorTitle: "Authentication Error",
@@ -1110,7 +1143,7 @@ export default {
     // Onboarding Translations
     onboarding: {
       welcomeTitle: "Welcome to the Alliance!",
-      welcomeSubtitle: "Select your CP and in-game character name.",
+      welcomeSubtitle: "Enter your in-game nickname and CP, if you have one.",
       step1Label: "1. Select your CP (Party)",
       selectCpPlaceholder: "-- Select CP from list --",
       step2Label: "2. Select your nickname",
@@ -1163,7 +1196,8 @@ export default {
     },
     admin: {
       title: "Alliance Admin Panel",
-      sharedDataWarning: "This version uses the live database. Changes take effect on the main site immediately.",
+      sharedDataWarning:
+        "This version uses the live database. Changes take effect on the main site immediately.",
       subtitle: "Roster management, presence checks, and system settings",
       tabProof: "Proof Checker & Audit",
       tabUsers: "Players & Accounts",
@@ -1185,9 +1219,11 @@ export default {
         resetTime: "In 30 minutes",
         sent: "Check your Discord DMs.",
         openMessage: "Open message in Discord",
-        channelUnavailable: "Check the test channel and the bot’s View Channel, Send Messages and Embed Links permissions.",
+        channelUnavailable:
+          "Check the test channel and the bot’s View Channel, Send Messages and Embed Links permissions.",
         failed: "Could not send the test. Check your login and the bot status.",
-        expired: "The bot did not confirm delivery. Check Discord and the bot status.",
+        expired:
+          "The bot did not confirm delivery. Check Discord and the bot status.",
         cooldown: "Wait five seconds before the next test.",
       },
       igMembers: "Iron Gates CP",
@@ -1251,7 +1287,8 @@ export default {
         title: "Castle & Clan Hall Management",
         location: "Location",
         locationHint: "Town → teleport → landmark",
-        locationHelp: "Shown in Nearest Event and Discord alerts. Clear the field to remove the directions.",
+        locationHelp:
+          "Shown in Nearest Event and Discord alerts. Clear the field to remove the directions.",
         description:
           "Set current owners and diplomatic status for each property.",
         ownerLabel: "Owner (Clan):",
@@ -1278,8 +1315,10 @@ export default {
       addClanPrompt: "Enter new clan name:",
       unassignedClan: "Unassigned CPs",
       leader: "Leader",
-      sheetDescription: "Active CPs, leaders and classes from the alliance sheet. Member counts default to 9 per CP.",
-      fallbackDescription: "The alliance sheet is unavailable. Showing the backup clan assignments.",
+      sheetDescription:
+        "Active CPs, leaders and classes from the alliance sheet. Member counts default to 9 per CP.",
+      fallbackDescription:
+        "The alliance sheet is unavailable. Showing the backup clan assignments.",
       totalClans: "Total Clans",
       totalCps: "Total CPs",
       totalPlayers: "Total Players",
@@ -1306,6 +1345,10 @@ export default {
     },
 
     attendancePeriod: {
+      search: "Search CP rankings",
+      mine: "My CP",
+      clear: "Clear search",
+      noMatch: "No matching CP",
       title: "Attendance",
       days: "Days",
       all: "All Time",
@@ -1337,8 +1380,12 @@ export default {
     },
 
     fullPartyLeaderboard: {
+      byCount: "Count",
+      byRate: "Efficiency",
+      priority: "CPs with at least 10 attended events are ranked first.",
       title: "Full Party (9/9) Leaderboard",
-      subtitle: "Events with 9+ players from the CP and their share of all events it attended",
+      subtitle:
+        "Events with 9+ players from the CP and their share of all events it attended",
       championLabel: "Most Disciplined Squad",
       fullText: "Full Party",
       ofEventsText: "of their events",
@@ -1347,7 +1394,8 @@ export default {
 
     cpAvgOnlineMatrix: {
       title: "CP Average Online Capacity",
-      subtitle: "Average players per event attended. CPs with 10+ events are listed first.",
+      subtitle:
+        "Average players per event attended. CPs with 10+ events are listed first.",
       eventOne: "event",
       eventsFew: "events",
       eventsMany: "events",
@@ -1355,6 +1403,9 @@ export default {
     },
 
     performanceChart: {
+      description:
+        "Total player attendance per CP over the selected period, excluding DKP bonuses.",
+      players: "Total attendance",
       title: "Performance",
       tabSorted: "Sorted",
       tabRandom: "Random",
@@ -1514,7 +1565,8 @@ export default {
       customInfo: "Manually added CPs take part in this tournament only.",
       duplicate: "This CP is already on the list.",
       rosterError: "The roster is unavailable. Add CPs manually or retry.",
-      startError: "Could not start the tournament. Check your permissions and try again.",
+      startError:
+        "Could not start the tournament. Check your permissions and try again.",
       startBtn: "Start Tournament",
       minCpAlert: "At least 2 CPs are required to start a tournament!",
       resetBtn: "Reset Tournament",
@@ -1615,6 +1667,8 @@ export default {
       resetButton: "Reset",
       newButton: "New setup",
       setupNamePlaceholder: "Setup name...",
+      setupLabel: "Saved setup",
+      classLabel: "Character class",
       savedSuccess: "Saved successfully!",
       addEnemy: "+ Add Target",
       targetDefault: "Target",

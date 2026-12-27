@@ -1,6 +1,6 @@
 const SkyStars = () => {
   return (
-    <div className="absolute inset-0 pointer-events-none z-50">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-50">
       {[...Array(63)].map((_, i) => (
         <div
           key={i}

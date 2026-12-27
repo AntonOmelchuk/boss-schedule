@@ -3,6 +3,7 @@ import {
   Award,
   Calendar,
   Castle,
+  ChartNoAxesCombined,
   Clock,
   Compass,
   // FileText,
@@ -37,6 +38,7 @@ export const NAV_ITEMS = {
   STATISTICS_CLAN_HALLS: "statistics_clan-halls",
   STATISTICS: "statistics",
   STATISTICS_POINTS: "statistics_points",
+  STATISTICS_COMPARE: "statistics_compare",
   STATISTICS_EPIC: "statistics_epic",
   IRON_GATES: "iron_gates",
 };
@@ -146,7 +148,6 @@ export const NAV_CONFIG = [
   // --- Dropdown: STATISTICS ---
   {
     id: NAV_ITEMS.STATISTICS,
-    mobilePath: "/statistics#castles",
     path: "/statistics#points",
     titleKey: "navStatistics",
     icon: Activity,
@@ -170,6 +171,13 @@ export const NAV_CONFIG = [
         icon: Target,
       },
       {
+        id: "compare",
+        path: "/statistics#compare",
+        hash: "#compare",
+        titleKey: "navCpComparison",
+        icon: ChartNoAxesCombined,
+      },
+      {
         id: "castles",
         path: "/statistics#castles",
         hash: "#castles",
@@ -184,24 +192,6 @@ export const NAV_CONFIG = [
         icon: Landmark,
       },
     ],
-  },
-  {
-    id: NAV_ITEMS.STATISTICS_CASTLES,
-    path: "/statistics#castles",
-    titleKey: "navCastles",
-    icon: Castle,
-    mobileActiveClass: "text-sky-400",
-    showOnlyInStatsMobile: true,
-    indicatorGradient: "from-sky-500 via-sky-300 to-sky-500",
-  },
-  {
-    id: NAV_ITEMS.STATISTICS_CLAN_HALLS,
-    path: "/statistics#clan-halls",
-    titleKey: "navClanHalls",
-    icon: Landmark,
-    mobileActiveClass: "text-amber-400",
-    showOnlyInStatsMobile: true,
-    indicatorGradient: "from-amber-500 via-amber-300 to-amber-500",
   },
   {
     id: NAV_ITEMS.STATISTICS_POINTS,
@@ -224,6 +214,33 @@ export const NAV_CONFIG = [
 
     indicatorGradient: "from-emerald-500 via-teal-400 to-green-300",
     indicatorShadow: "shadow-[0_-2px_10px_rgba(16,185,129,0.7)]",
+  },
+  {
+    id: NAV_ITEMS.STATISTICS_COMPARE,
+    path: "/statistics#compare",
+    titleKey: "navCompare",
+    icon: ChartNoAxesCombined,
+    mobileActiveClass: "text-violet-300",
+    showOnlyInStatsMobile: true,
+    indicatorGradient: "from-violet-500 via-violet-300 to-violet-500",
+  },
+  {
+    id: NAV_ITEMS.STATISTICS_CASTLES,
+    path: "/statistics#castles",
+    titleKey: "navCastles",
+    icon: Castle,
+    mobileActiveClass: "text-sky-400",
+    showOnlyInStatsMobile: true,
+    indicatorGradient: "from-sky-500 via-sky-300 to-sky-500",
+  },
+  {
+    id: NAV_ITEMS.STATISTICS_CLAN_HALLS,
+    path: "/statistics#clan-halls",
+    titleKey: "navClanHalls",
+    icon: Landmark,
+    mobileActiveClass: "text-amber-400",
+    showOnlyInStatsMobile: true,
+    indicatorGradient: "from-amber-500 via-amber-300 to-amber-500",
   },
   {
     id: NAV_ITEMS.IRON_GATES,

@@ -1,31 +1,80 @@
-import { Settings } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, MousePointerClick, UserRound, Zap } from "lucide-react";
 
 import { LANGUAGES } from "./general";
+import { NAV_ITEMS } from "./routes";
 
 // Publish one current digest so new visitors never have to dismiss old releases.
 const currentAnnouncement = {
-  id: "public-settings-diagnostics-2026-12",
-  settings: true,
+  id: "cp-analytics-comparison-release-1-12-3",
+  navigationItem: NAV_ITEMS.STATISTICS,
   copy: {
-    [LANGUAGES.UA]: { heading: "Що нового", close: "Закрити" },
-    [LANGUAGES.EN]: { heading: "What’s new", close: "Close" },
+    [LANGUAGES.UA]: { heading: "Аналітика та порівняння КП", close: "Закрити" },
+    [LANGUAGES.EN]: { heading: "CP Analytics & Comparison", close: "Close" },
   },
   updates: [
     {
-      id: "app-diagnostics",
-      icon: Settings,
+      id: "cp-details",
+      path: "/statistics#points",
+      icon: MousePointerClick,
       [LANGUAGES.UA]: {
-        title: "Налаштування та діагностика",
-        description:
-          "Налаштування тепер доступні всім, навіть без входу. Прохання увімкнути «Ділитися діагностикою», " +
-          "щоб я міг бачити, хто ще не оновився.",
+        title: "Натисніть на назву КП!",
+        description: "У DKP Points натисніть на назву будь-якої КП. Оберіть «Повна статистика», " +
+          "щоб переглянути її відвідуваність, онлайн, статистику гравців та отриманий епік.",
       },
       [LANGUAGES.EN]: {
-        title: "Settings and diagnostics",
-        description:
-          "Settings are now available to everyone, even without signing in. " +
-          "Please enable Share app diagnostics so I can see " +
-          "which participating users are still on older versions.",
+        title: "Click any CP name!",
+        description: "In DKP Points, click on a CP name. Choose View full statistics to explore its attendance, " +
+          "average online, member statistics and epic loot.",
+      },
+    },
+    {
+      id: "cp-comparison",
+      path: "/statistics#compare",
+      icon: ChartNoAxesCombined,
+      [LANGUAGES.UA]: {
+        title: "Порівняння КП",
+        description: "Оберіть від 2 до 5 КП і порівнюйте їхні показники між собою.",
+      },
+      [LANGUAGES.EN]: {
+        title: "CP Comparison",
+        description: "Select 2–5 CPs and compare their performance side by side.",
+      },
+    },
+    {
+      id: "period-filters",
+      path: "/statistics#points",
+      icon: CalendarDays,
+      [LANGUAGES.UA]: {
+        title: "Фільтри за періодами",
+        description: "Аналізуйте статистику за 7, 30, 90 днів або за весь час.",
+      },
+      [LANGUAGES.EN]: {
+        title: "Period Filters",
+        description: "Filter statistics by 7 days, 30 days, 90 days or all time.",
+      },
+    },
+    {
+      id: "optional-cp",
+      icon: UserRound,
+      [LANGUAGES.UA]: {
+        title: "Профіль без КП",
+        description: "Ви можете вибрати «Без КП» у налаштуваннях профілю, зберігши нікнейм.",
+      },
+      [LANGUAGES.EN]: {
+        title: "No CP",
+        description: "Choose No CP in profile settings without losing your nickname.",
+      },
+    },
+    {
+      id: "performance",
+      icon: Zap,
+      [LANGUAGES.UA]: {
+        title: "Оптимізація швидкості",
+        description: "Швидше завантаження статистики та покращений інтерфейс на мобільних пристроях.",
+      },
+      [LANGUAGES.EN]: {
+        title: "Performance Improvements",
+        description: "Faster statistics loading and an improved mobile experience.",
       },
     },
   ],

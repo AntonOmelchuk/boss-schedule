@@ -1,3 +1,4 @@
+import NativeSelect from "../../../components/UI/NativeSelect";
 import useTranslation from "../../../hooks/useTranslation";
 
 const CountSelector = ({ limit, setLimit }) => {
@@ -11,7 +12,8 @@ const CountSelector = ({ limit, setLimit }) => {
       <span className="uppercase tracking-wider text-[12px] text-slate-300">
         {t.sbShowLimit}
       </span>
-      <select
+      <NativeSelect
+        aria-label={t.sbShowLimit}
         value={limit}
         onChange={(e) => setLimit(Number(e.target.value))}
         className="bg-transparent text-slate-200 font-black outline-none cursor-pointer"
@@ -21,7 +23,7 @@ const CountSelector = ({ limit, setLimit }) => {
             {num}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import NativeSelect from "../../../components/UI/NativeSelect";
 import { ADENA_PER_GB, ITEM_CATEGORIES, LISTING_SORT, LISTING_TYPES } from "../marketplace";
 
 function FilterButtons({ label, options, value, onChange }) {
@@ -53,7 +54,7 @@ export default function MarketplaceFilters({ labels, locale, filters, onFilterCh
         />
         <label className="market-label market-sort-label">
           <span className="shrink-0">{labels.sort}</span>
-          <select
+          <NativeSelect
             className="market-input market-sort-input min-w-0"
             value={sort}
             onChange={(event) => onSortChange(event.target.value)}
@@ -61,7 +62,7 @@ export default function MarketplaceFilters({ labels, locale, filters, onFilterCh
             {Object.values(LISTING_SORT).map((value) => (
               <option key={value} value={value}>{labels.sortOptions[value]}</option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       {sort !== LISTING_SORT.NEWEST && (

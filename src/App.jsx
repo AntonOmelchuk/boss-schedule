@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 
 import { ActivityReporter } from "./components/SettingsModal/Diagnostics";
 import LoadBoundary from "./components/UI/LoadBoundary";
+import { PageLoading } from "./components/UI/PageLoading";
 import { CATEGORIES, EVENT_TYPES } from "./constants/general";
 import { MARKETPLACE_ROUTE } from "./constants/routes";
 import AdminRouteGuard from "./guards/AdminRouteGuard";
@@ -34,13 +35,18 @@ const IronGatesPage = lazy(() => import("./pages/IronGates/IronGatesPage"));
 const LootRandomizerPage = lazy(() => import("./pages/LootRandomizer/LootRandomizerPage"));
 const MediaPage = lazy(() => import("./pages/Media/MediaPage"));
 const ScheduleBuilder = lazy(() => import("./pages/ScheduleBuilder/ScheduleBuilder"));
+const PartyDetails = lazy(() => import("./pages/StatsDashboard/pages/PartyDetails/PartyDetails"));
 const StatsDashboard = lazy(() => import("./pages/StatsDashboard/StatsDashboard"));
 const TournamentPage = lazy(() => import("./pages/TournamentPage/TournamentPage"));
 const MarketplacePage = lazy(() => import("./pages/Marketplace/MarketplacePage"));
 
 function PageContent({ children }) {
   const { pathname } = useLocation();
-  return <LoadBoundary key={pathname}>{children}</LoadBoundary>;
+  return (
+    <PageLoading>
+      <LoadBoundary key={pathname}>{children}</LoadBoundary>
+    </PageLoading>
+  );
 }
 
 function App() {
@@ -136,7 +142,7 @@ function App() {
         )
         .sort((a, b) => a.ts - b.ts);
 
-      setEvents(parsedEvents);
+      setEvents(parsedEvents, data.clanPvp || {});
     });
 
     return () => unsubscribe();
@@ -167,6 +173,7 @@ function App() {
                   </AdminRouteGuard>
                 }
               />
+              <Route path="/statistics/cp/:party" element={<PartyDetails />} />
               <Route path="/statistics" element={<StatsDashboard />} />
               <Route
                 path="/iron-gates"

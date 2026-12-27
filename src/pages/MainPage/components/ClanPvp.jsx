@@ -3,6 +3,7 @@ import "./clanPvp.css";
 import swords from "../../../assets/clan-pvp.webp";
 import useCurrentTime from "../../../hooks/useCurrentTime";
 import useTranslation from "../../../hooks/useTranslation";
+import useAppStore from "../../../store/useAppStore";
 import { clanPvpProgress, clanPvpWindow } from "../../../utils/clanPvp";
 
 function localPreview() {
@@ -15,9 +16,11 @@ const local = import.meta.env.DEV ? localPreview() : undefined;
 export default function ClanPvp({ preview = local }) {
   const { language } = useTranslation();
   const now = useCurrentTime();
+  const config = useAppStore((state) => state.clanPvp);
+  if (!preview && !config) return null;
   const { active, remaining, percent } = preview
     ? clanPvpProgress(preview.minute * 60000 + Math.max(0, now - preview.since))
-    : clanPvpWindow(now);
+    : clanPvpWindow(now, config.disabled);
   if (!active) return null;
   const clock = new Date(remaining * 1000).toISOString().slice(11, 19);
   return (

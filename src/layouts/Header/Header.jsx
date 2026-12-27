@@ -166,7 +166,7 @@ const Header = ({ announcement, onDismiss }) => {
                 <DiscordAuthButton
                   returnToMarketplace={pathname === MARKETPLACE_ROUTE}
                 />
-                <button type="button" aria-label={t.settingsTitle} title={t.settingsTitle}
+                <button type="button" aria-haspopup="dialog" aria-label={t.settingsTitle} title={t.settingsTitle}
                   onClick={openSettings}
                   className={`grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-xl border
                     border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white
@@ -183,7 +183,7 @@ const Header = ({ announcement, onDismiss }) => {
         </div>
       </header>
 
-      {/* Render Settings Modal */}
+      {/* Settings screen / drawer */}
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
