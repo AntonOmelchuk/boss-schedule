@@ -11,6 +11,7 @@ import BotTestsModule from "./modules/BotTestsModule";
 import ClanRosterModule from "./modules/ClanRosterModule";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
+import LootPolicyModule from "./modules/LootPolicyModule";
 import MarketplaceAdmin from "./modules/MarketplaceAdmin";
 import MembersManagementModule from "./modules/MembersManagementModule";
 import PrimeTimeModule from "./modules/PrimeTimeModule";
@@ -99,6 +100,13 @@ const ADMIN_TABS = [
       ROLES.ALLY_HEAD,
       ROLES.ALLY_GENERAL,
     ],
+  },
+  {
+    key: "LOOT_POLICY",
+    labelKey: "tabLootPolicy",
+    icon: "🎲",
+    component: LootPolicyModule,
+    allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN],
   },
   {
     key: "MARKETPLACE",

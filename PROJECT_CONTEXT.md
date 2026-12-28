@@ -62,6 +62,25 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 current allowed role server-side, validates active roster and round winners, and writes once by UUID
 under `loot_history/v1/draws`. Clients never write the history directly. The roster is snapshotted at draw
 time; one participation and at most one win per saved distribution, independent of number of lots.
-Custom CPs remain session-only; mobile queue shuffle has no winners and is not saved. No change to
-random selection, DKP or eligibility. Weekly weighted proposals remain pending alliance approval;
-the planned weekly cut-off is Tuesday 19:30 UTC, not a rolling seven-day lookup.
+Custom CPs remain session-only; mobile queue shuffle has no winners and is not saved. Classic selection and DKP balances are unchanged; weighted eligibility is described below.
+
+## Weighted loot distribution
+
+The Loot Randomizer defaults to Weighted (60% proportional weekly DKP / 40% equal base chance).
+Weekly points are the sum of raw AllyActivities CP cells for the last completed Tuesday 00:00 UTC
+to Tuesday 00:00 UTC (end date excluded). The eligibility reference is the **highest weekly CP
+total** across active, non-excluded CPs with a sheet column, not the sum of per-event maxima or
+the highest selected participant. The minimum defaults to 25% of that total, inclusive.
+ADMIN/CO_ADMIN can edit the shared 0–100% minimum in Admin → Loot Distribution.
+
+The preview shows the week, leader points, threshold, each CP's raw points and first-lot chance.
+CPs without data or below the threshold cannot enter Weighted. The backend resolves the result
+and recalculates chance among remaining participants until the round resets. A changed snapshot
+requires a fresh preview. On unavailable data, Weighted is blocked; Classic is an explicit option
+and retains its existing behavior, including custom CPs without official history.
+Authorized desktop draws can be saved exactly once; a new roll replaces that user's previous
+unsaved server draft. Mobile generates a queue only and never records wins. Played / Won counts
+include saved classic and weighted distributions; no DKP balances are changed.
+
+Backend contract: GET/PUT /api/loot/policy, GET /api/loot/weighted/preview, POST /api/loot/weighted/roll, /queue and /save. Version 1.12.5 requires compatible backend deployed first.
+

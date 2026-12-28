@@ -400,3 +400,22 @@ origin (0–59 elapsed minutes). The query override is disabled in production bu
 Saving a changed participant list writes siegeParticipants/updatedAt in Firebase server
 milliseconds. Ownership or teleport edits leave it untouched. For manual Firebase imports,
 set that timestamp with the lists. Older lists without a timestamp show an unknown update time.
+
+### Weighted loot distribution
+
+The Loot Randomizer defaults to Weighted (60% proportional weekly DKP / 40% equal base chance).
+Weekly points are the sum of raw AllyActivities CP cells for the last completed Tuesday 00:00 UTC
+to Tuesday 00:00 UTC (end date excluded). The eligibility reference is the **highest weekly CP
+total** across active, non-excluded CPs with a sheet column, not the sum of per-event maxima or
+the highest selected participant. The minimum defaults to 25% of that total, inclusive.
+ADMIN/CO_ADMIN can edit the shared 0–100% minimum in Admin → Loot Distribution.
+
+The preview shows the week, leader points, threshold, each CP's raw points and first-lot chance.
+CPs without data or below the threshold cannot enter Weighted. The backend resolves the result
+and recalculates chance among remaining participants until the round resets. A changed snapshot
+requires a fresh preview. On unavailable data, Weighted is blocked; Classic is an explicit option
+and retains its existing behavior, including custom CPs without official history.
+Authorized desktop draws can be saved exactly once; a new roll replaces that user's previous
+unsaved server draft. Mobile generates a queue only and never records wins. Played / Won counts
+include saved classic and weighted distributions; no DKP balances are changed.
+
