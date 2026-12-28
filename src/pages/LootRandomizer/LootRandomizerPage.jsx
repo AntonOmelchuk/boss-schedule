@@ -1,4 +1,4 @@
-import { Dices } from "lucide-react";
+import { Dices, Target, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -136,15 +136,49 @@ const LootRandomizerPage = () => {
               <button onClick={refreshPreview} disabled={rolling || saving}
                 className="text-xs text-amber-300 cursor-pointer">{t.loot.refreshPoints}</button>
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-300">
-              <span>60% {t.loot.weeklyDkp} / 40% {t.loot.random}</span>
-              <span>{t.loot.leaderPoints}: <strong>{Number(preview.reference_points)}</strong></span>
-              <span>
-                {t.loot.minimumPoints}: <strong>{Number(preview.minimum_points)}</strong>
-                {" "}({preview.policy.minimum_percent}%)
-              </span>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="min-w-0 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+                <div className="flex items-center gap-1.5 text-sm font-medium text-amber-300">
+                  <Trophy size={17} className="shrink-0" aria-hidden="true" /> {t.loot.leaderPoints}
+                </div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                  <strong className="text-2xl font-black tabular-nums text-amber-400">
+                    {Number(preview.reference_points)}
+                  </strong>
+                  <span className="text-xs font-semibold text-slate-400">DKP</span>
+                </div>
+              </div>
+              <div className="min-w-0 rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-3">
+                <div className="flex items-center gap-1.5 text-sm font-medium text-cyan-300">
+                  <Target size={17} className="shrink-0" aria-hidden="true" /> {t.loot.minimumPoints}
+                </div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                  <strong className="text-2xl font-black tabular-nums text-cyan-400">
+                    {Number(preview.minimum_points)}
+                  </strong>
+                  <span className="text-xs font-semibold text-slate-400">DKP</span>
+                  <span className="rounded-md bg-cyan-500/10 px-1.5 py-0.5 text-xs font-bold text-cyan-300">
+                    {preview.policy.minimum_percent}%
+                  </span>
+                </div>
+              </div>
+              <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-800
+                bg-slate-950/50 px-3 py-2 text-slate-400 sm:col-span-1 sm:justify-center">
+                <span className="flex items-baseline gap-1.5">
+                  <strong className="text-lg font-bold tabular-nums text-cyan-300">
+                    {preview.policy.dkp_percent}%
+                  </strong>
+                  {t.loot.weeklyDkp}
+                </span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="flex items-baseline gap-1.5">
+                  <strong className="text-lg font-bold tabular-nums text-amber-300">
+                    {preview.policy.random_percent}%
+                  </strong>
+                  {t.loot.random}
+                </span>
+              </div>
             </div>
-            <p className="text-xs text-slate-400">{t.loot.weeklyHint}</p>
           </div>
         ) : (
           <div role="status" className="flex flex-wrap justify-between gap-2 text-sm text-slate-300">
