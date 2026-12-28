@@ -1,5 +1,11 @@
 # Respawn — Frontend work status
 
+## Latest handoff — 2026-12-28: loot history
+
+- Branch `feat/loot-history` off dev 6301b0cd (PR #203 merged). Adds official desktop draw Save results for the seven approved roles, immutable snapshot/ID and all-time Played / Won on desktop/mobile. Classic roulette, custom CP session behavior and mobile ordering remain unchanged. No automatic weekly save or weighted DKP/threshold changes.
+- Backend companion [PR #33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33), branch `feat/loot-history` at 427e4c5a off dev e41ee313, must deploy first. Verify live RTDB rules deny direct client access to loot_history, including inherited permissions, before enabling. No live reads/writes or deployment performed.
+- Validation: 79 frontend Node tests, scoped ESLint, production build, Chromium mock API at 320/390/1440px EN/UA (counts, save, reload idempotence, no overflow); full lint has existing FeatureAnnouncement/ScheduleBuilder max-len and local generated dev-dist errors.
+
 ## Latest handoff — 2026-12-27
 
 - [PR #202](https://github.com/AntonOmelchuk/boss-schedule/pull/202) is merged into dev at [0bb07d6b](https://github.com/AntonOmelchuk/boss-schedule/commit/0bb07d6bc60e0765a0c58be25d649b866c1062e9), 1.12.3.

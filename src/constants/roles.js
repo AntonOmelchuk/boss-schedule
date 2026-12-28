@@ -25,6 +25,9 @@ const ADMIN_ROLES = [
 export const canAccessAdmin = ({ isAuthenticated, user }) =>
   Boolean(isAuthenticated && ADMIN_ROLES.includes(user?.role));
 
+export const canSaveLoot = ({ isAuthenticated, user }) =>
+  Boolean(isAuthenticated && [...ADMIN_ROLES, ROLES.CP_LEADER].includes(user?.role));
+
 export const ROLE_BADGE_CONFIG = {
   [ROLES.ADMIN]: {
     label: "ADMIN",

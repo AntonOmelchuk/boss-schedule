@@ -1,7 +1,7 @@
 const isCustomId = (id) => typeof id === "string" && id.startsWith("custom:");
 
 // A draw is one result set. Saving individual lots could restore an incomplete draw.
-export function persistedLoot({ lots, parties = [], results = [] }) {
+export function persistedLoot({ lots, parties = [], results = [], draw = null, savedDrawId = null }) {
   const hasCustomRolls = results.some(({ winnerPartyId, rolls }) =>
     isCustomId(winnerPartyId) || Object.keys(rolls ?? {}).some(isCustomId),
   );
@@ -9,5 +9,7 @@ export function persistedLoot({ lots, parties = [], results = [] }) {
     lots,
     parties: parties.filter((party) => !party.custom && !isCustomId(party.id)),
     results: hasCustomRolls ? [] : results,
+    draw: hasCustomRolls ? null : draw,
+    savedDrawId: hasCustomRolls ? null : savedDrawId,
   };
 }

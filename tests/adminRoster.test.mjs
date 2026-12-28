@@ -89,11 +89,11 @@ test("custom participants, winners and losing rolls never persist, including in 
     { winnerPartyId: extra.id, winnerPartyName: extra.name },
   ]) {
     const state = { parties: [official, extra], lots, results: [regular, result], shuffledParties: [extra] };
-    assert.deepEqual(persistedLoot(state), { parties: [official], lots, results: [] });
+    assert.deepEqual(persistedLoot(state), { parties: [official], lots, results: [], draw: null, savedDrawId: null });
     assert.equal(state.parties.length, 2);
   }
   assert.deepEqual(persistedLoot({ parties: [official, extra], lots, results: [regular] }),
-    { parties: [official], lots, results: [regular] });
+    { parties: [official], lots, results: [regular], draw: null, savedDrawId: null });
 });
 
 test("manual membership keeps private directory data and can be removed independently", () => {

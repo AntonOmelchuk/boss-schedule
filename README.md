@@ -94,6 +94,14 @@ them stay in memory only. Completing, leaving or reloading the page clears them.
 official-only results still survive a reload. A roster update during a draw keeps custom CPs and
 promotes matching entries without duplicates.
 
+Authorized Discord users (ADMIN, CO_ADMIN, ASSISTANT, ALLY_HEAD, ALLY_GENERAL, RAID_CALLER and CP_LEADER)
+can explicitly **Save results** after a new desktop distribution with official active CPs. The API records
+the roll-time participants and lot winners with an immutable draw ID. Repeated saves of the same draw
+are idempotent. The party selector shows all-time Played / Won counts, including for guests: each saved
+distribution counts once per participant and once per CP that won at least one lot. Mobile shuffle is
+only an order, not a finalized result; it does not save history. Custom or legacy unsnapshotted results
+cannot be saved. The classic roll algorithm has not changed. Backend deployment is required first.
+
 **What’s new** shows one bilingual digest per browser for each public release. For user-facing changes,
 update `currentAnnouncement` in `src/constants/announcements.js` with a fresh ID and one entry per feature.
 Include English and Ukrainian copy, an icon and its route. Mark desktop-only links with `desktopOnly`

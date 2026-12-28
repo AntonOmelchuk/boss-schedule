@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { fetchAllianceParties } from "../services/allianceRoster";
+import { createLootDraw } from "../utils/lootHistory";
 import { persistedLoot } from "../utils/lootParties";
 import { buildPartyOptions, customParty } from "../utils/partySelection";
 
@@ -29,6 +30,8 @@ export const useLootStore = create(
 
       // Distribution results state
       results: [],
+      draw: null,
+      savedDrawId: null,
       isRolling: false,
 
       // Simple party randomizer state (mobile mode)
@@ -231,7 +234,7 @@ export const useLootStore = create(
             });
           });
 
-          set({ results: calculatedResults, isRolling: false });
+          set({ results: calculatedResults, draw: createLootDraw(activeParties, calculatedResults), isRolling: false });
         }, 2000);
       },
 
@@ -259,12 +262,16 @@ export const useLootStore = create(
         set({ ...persistedLoot(get()), shuffledParties: [], isRolling: false });
       },
 
+      markDrawSaved: (id) => set((state) => state.draw?.id === id ? { savedDrawId: id } : {}),
+
       resetLootSharing: () => {
         clearTimeout(rollTimer);
         set({
           parties: get().parties.filter((party) => !party.custom),
           lots: [{ id: `lot-${Date.now()}`, items: [], customText: "" }],
           results: [],
+          draw: null,
+          savedDrawId: null,
           shuffledParties: [],
           isRolling: false,
         });

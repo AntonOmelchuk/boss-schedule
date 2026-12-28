@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import useTranslation from "../../../hooks/useTranslation";
 import { useLootStore } from "../../../store/useLootStore";
 
-const PartySelector = () => {
+const PartySelector = ({ stats, statsError, refreshStats }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
@@ -157,10 +157,17 @@ const PartySelector = () => {
         ))}
       </div>
 
+      {isOpen && (
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+          <span>{stats ? t.loot.historyLegend : statsError ? t.loot.historyUnavailable : t.loot.historyLoading}</span>
+          {statsError && <button onClick={refreshStats} className="text-amber-300 cursor-pointer">{t.retry}</button>}
+        </div>
+      )}
       {/* DROPDOWN CONTENT */}
       {isOpen && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1 border-t border-slate-800/60">
-          {parties.map(({ id, active, name }) => {
+          {parties.map(({ id, active, name, custom }) => {
+            const counts = stats?.get(name.trim().toLowerCase());
             const activeStyles = active
               ? "bg-amber-500/10 border-amber-500/40 text-amber-300"
               : "bg-slate-950/40 border-slate-800/80 text-slate-500 opacity-60 hover:opacity-100";
@@ -175,10 +182,16 @@ const PartySelector = () => {
                   checked={active}
                   disabled={isRolling}
                   onChange={() => togglePartyActive(id)}
-                  className="w-4 h-4 rounded border-slate-700 text-amber-500 focus:ring-amber-500/20
+                  className="w-4 h-4 shrink-0 rounded border-slate-700 text-amber-500 focus:ring-amber-500/20
                   bg-slate-900 cursor-pointer"
                 />
-                <span className="truncate">{name}</span>
+                <span className="min-w-0 flex-1 truncate" title={name}>{name}</span>
+                {stats && !custom && (
+                  <span className="shrink-0 text-[11px] tabular-nums text-slate-300"
+                    title={t.loot.historyLegend}>
+                    {counts?.played ?? 0}/<span className="text-emerald-400">{counts?.won ?? 0}</span>
+                  </span>
+                )}
               </label>
             );
           })}

@@ -1,14 +1,38 @@
-import { Camera, CircleCheck, Dices, Swords, Trophy } from "lucide-react";
+import { Camera, CircleCheck, Dices, Save, Swords, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
+import { canSaveLoot } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
+import { saveLootDraw } from "../../../services/lootHistory";
+import useAuthStore from "../../../store/useAuthStore";
 import { useLootStore } from "../../../store/useLootStore";
 import takeLootScreenshot from "../../../utils/takeLootScreenshot";
 
-const LootResults = () => {
+const LootResults = ({ saving, setSaving, refreshStats }) => {
   const { t } = useTranslation();
-  const { results, resetLootSharing, isRolling } = useLootStore();
+  const { results, resetLootSharing, isRolling, draw, savedDrawId, markDrawSaved } = useLootStore();
+  const allowed = useAuthStore(canSaveLoot);
+  const uid = useAuthStore((state) => state.user?.discord_id);
+  const saved = draw && draw.id === savedDrawId;
+  const [failedId, setFailedId] = useState(null);
+  const savingRef = useRef(false);
+  const handleSave = async () => {
+    if (!allowed || !draw || saved || savingRef.current || !window.confirm(t.loot.saveConfirm)) return;
+    savingRef.current = true;
+    setSaving(true);
+    setFailedId(null);
+    try {
+      await saveLootDraw(draw, uid);
+      markDrawSaved(draw.id);
+      refreshStats();
+    } catch {
+      setFailedId(draw.id);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
   const tableRef = useRef(null);
 
   const [screenshotStatus, setScreenshotStatus] = useState(
@@ -66,7 +90,7 @@ const LootResults = () => {
         <h3 className="text-lg font-black text-amber-400 tracking-tight flex items-center gap-2">
           <Trophy size="1em" className="inline" /> {t.loot.resultsTitle}
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleTakeScreenshot}
             disabled={screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress}
@@ -76,7 +100,18 @@ const LootResults = () => {
             <Camera size="1em" className="inline" /> {getScreenshotBtnContent()}
           </button>
 
+          {allowed && (
+            <button
+              onClick={handleSave}
+              disabled={saving || saved || !draw}
+              className="px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40
+                font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <Save size="1em" /> {saved ? t.loot.saved : saving ? t.loot.saving : t.loot.saveResults}
+            </button>
+          )}
           <button
+            disabled={saving}
             onClick={handleComplete}
             className="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30
               font-bold text-xs transition-all cursor-pointer"
@@ -85,6 +120,11 @@ const LootResults = () => {
           </button>
         </div>
       </div>
+
+      {allowed && !draw && <p className="text-xs text-slate-400">{t.loot.saveUnavailable}</p>}
+      {allowed && failedId && failedId === draw?.id && (
+        <p role="alert" className="text-sm text-rose-300">{t.loot.saveError}</p>
+      )}
 
       {/* Target DOM element for screenshot generation */}
       <div
