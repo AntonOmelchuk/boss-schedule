@@ -1,5 +1,12 @@
 # Respawn — Frontend work status
 
+## Draft handoff — 2026-12-28: weighted loot policy
+
+- History #205 merged into dev 5bace0e3; backend history #33 remains open. Do not assume deployed state.
+- Branch `feat/loot-weighted-policy` from dev 5bace0e3: Admin → Loot Distribution (EN/UA, ADMIN/CO_ADMIN), shared threshold default 25% (0–100%), fixed ratio 60/40. Pending-data-source notice, no changes to current roll logic, no release version increment yet.
+- Backend companion policy draft targets dev. Blocked on actual DKP formula, maximum earnable, event timestamp and Tuesday boundary data. Do not merge as a completed weighted feature.
+- Validation: 79 frontend Node tests, scoped ESLint, Vite/PWA build; Chromium mock API 320/390/1440px EN/UA with default, invalid value, save error/retry, successful persistence and reload. No live writes.
+
 ## Latest handoff — 2026-12-28: loot history
 
 - Open PR [#205](https://github.com/AntonOmelchuk/boss-schedule/pull/205) (implementation commit 48f73c07); companion [#33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33) (427e4c5a). Both target dev, neither merged.

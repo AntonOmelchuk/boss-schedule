@@ -65,3 +65,11 @@ time; one participation and at most one win per saved distribution, independent 
 Custom CPs remain session-only; mobile queue shuffle has no winners and is not saved. No change to
 random selection, DKP or eligibility. Weekly weighted proposals remain pending alliance approval;
 the planned weekly cut-off is Tuesday 19:30 UTC, not a rolling seven-day lookup.
+
+## Weighted loot policy (draft)
+
+Approved 60% DKP / 40% random; default minimum 25% of maximum available DKP, adjustable 0–100%
+by ADMIN/CO_ADMIN. Admin uses GET/PUT /api/loot/policy with server-side role verification.
+The pure backend engine and settings are ready for integration, but no weighted roll is active.
+Await verified earned DKP formula/bonuses, maximum available and event timestamp/date-boundary rule
+for Tuesday 19:30 UTC. No attendance-as-DKP or current balance substitutions.

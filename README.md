@@ -400,3 +400,10 @@ origin (0–59 elapsed minutes). The query override is disabled in production bu
 Saving a changed participant list writes siegeParticipants/updatedAt in Firebase server
 milliseconds. Ownership or teleport edits leave it untouched. For manual Firebase imports,
 set that timestamp with the lists. Older lists without a timestamp show an unknown update time.
+
+### Weighted loot policy (draft)
+
+Admin → Loot Distribution prepares the shared 0–100% minimum DKP threshold, default 25%.
+ADMIN and CO_ADMIN can update the policy via the verified backend API. The planned ratio is
+60% proportional weekly DKP / 40% equal base chance. The current randomizer remains classic until
+the actual weekly DKP formula, maximum earnable DKP and Tuesday cut-off data are confirmed.
