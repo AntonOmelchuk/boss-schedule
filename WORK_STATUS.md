@@ -1,6 +1,13 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-28: loot administration
+## Current handoff — 2026-12-28: loot confirmation and save feedback
+
+- Branch `feat/loot-confirmation-feedback` targets dev `62adca35a05141e59068206cd96985fddf0dcb43` (merged frontend #208), version 1.12.8. Owner confirms backend #37 resolves the false 500 during save.
+- Loot Randomizer uses shared styled ConfirmDialog for official/test saves and Complete & Clear. Bilingual copy distinguishes scope and unsaved results; cancellation, Escape, close button and backdrop make no changes. Existing react-hot-toast displays confirmation only after the saved draw ID is validated. No distribution, role, persistence or endpoint changes; mobile queue remains unchanged.
+- Validation: 84 Node tests (native confirmation regression guard), changed-file ESLint, production PWA build. Chromium component harness using the real LootResults, service adapter, store and Toaster with mocked Firebase/API at 320/390/768/1440px EN/UA: cancel/close/Escape/backdrop, keyboard focus restoration, official/test save, failed save and retry, duplicate-click guard, scope, clearing and responsive modal. Full lint has two existing max-len errors (FeatureAnnouncement and ScheduleBuilder). No live writes.
+- Next: review frontend PR, verify actual dev UI after merge/deploy, including success toast and unchanged history. No new backend/bot changes.
+
+## Previous handoff — 2026-12-28: loot administration
 
 - [PR #208](https://github.com/AntonOmelchuk/boss-schedule/pull/208) opened against dev; implementation commit `3a6125e5b1eee9dac8ecfe644377cc60b9102f26`. Branch `feat/loot-administration` targets dev base `0f06c024584b0574fe20782a82e251bea95d5063`; frontend #207 and backend #35 are merged in dev. Runtime deployment is not verified.
 - Version 1.12.7. Settings uses bg-black for the full drawer/screen and header; Loot Randomizer uses the existing page logo loader for roster and weighted preview, preserving result animation.
