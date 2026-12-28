@@ -2,7 +2,7 @@
 
 ## Current handoff — 2026-12-28: hide Test Mode from production
 
-- Branch `fix/loot-test-mode-visibility` targets dev `b900e455dab5211755018fa13585bc1d129de5a7` (merged #209). Owner explicitly requested no version bump; package and lockfile remain 1.12.8.
+- [PR #211](https://github.com/AntonOmelchuk/boss-schedule/pull/211), implementation commit `a47c69b22d5756d2bf7e5e85721fd8c8687e12ce`; branch `fix/loot-test-mode-visibility` targets dev `b900e455dab5211755018fa13585bc1d129de5a7` (merged #209). Owner explicitly requested no version bump; package and lockfile remain 1.12.8.
 - Only administrators on stable dev/local development can see or activate the Loot Randomizer Test Mode switch. Stable dev defaults on, local development off. Production and other production builds have no switch and use official mode. Admin test history is unchanged; public Played / Won remains official-only.
 - Validation: 85 Node tests, scoped ESLint, production PWA build. Chromium production-build harness intercepted both stable host origins and all network operations at 390/1440px EN/UA, verifying absence of PROD switch, correct DEV switch/default, role restriction, official versus test mocked roll endpoints. Full ESLint retains two pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder. No live writes.
 - Next: review the frontend PR and validate deployed UI after merge; no backend/bot changes or new deploy performed.
