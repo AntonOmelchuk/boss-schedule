@@ -35,11 +35,16 @@ export function PageLoading({ children }) {
   );
 }
 
-export function PagePending() {
+export function usePagePending(busy) {
   const setCount = useContext(Pending);
   useLayoutEffect(() => {
+    if (!busy || !setCount) return;
     setCount((count) => count + 1);
     return () => setCount((count) => count - 1);
-  }, [setCount]);
+  }, [busy, setCount]);
+}
+
+export function PagePending() {
+  usePagePending(true);
   return <div className="min-h-[60vh]" aria-busy="true" />;
 }

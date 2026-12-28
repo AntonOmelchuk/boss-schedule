@@ -1,14 +1,50 @@
-import { Camera, CircleCheck, Dices, Swords, Trophy } from "lucide-react";
+import { Camera, CircleCheck, Dices, FlaskConical, Save, Swords, TriangleAlert, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
+import ConfirmDialog from "../../../components/UI/ConfirmDialog";
 import { MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
+import { canManageLoot, canSaveLoot } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
+import { saveLootDraw } from "../../../services/lootHistory";
+import useAuthStore from "../../../store/useAuthStore";
 import { useLootStore } from "../../../store/useLootStore";
 import takeLootScreenshot from "../../../utils/takeLootScreenshot";
 
-const LootResults = () => {
+const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
   const { t } = useTranslation();
-  const { results, resetLootSharing, isRolling } = useLootStore();
+  const { results, resetLootSharing, isRolling, draw, drawTest, savedDrawId, markDrawSaved } = useLootStore();
+  const canSave = useAuthStore(canSaveLoot);
+  const canManage = useAuthStore(canManageLoot);
+  const blockedOfficial = testMode && !drawTest;
+  const allowed = drawTest ? canManage : canSave && !blockedOfficial;
+  const uid = useAuthStore((state) => state.user?.discord_id);
+  const saved = draw && draw.id === savedDrawId;
+  const [failedId, setFailedId] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
+  const savingRef = useRef(false);
+  const handleSave = async () => {
+    if (!allowed || !draw || saved || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setFailedId(null);
+    try {
+      await saveLootDraw(draw, uid, drawTest);
+      markDrawSaved(draw.id);
+      toast.success(drawTest ? t.loot.testSaveSuccess : t.loot.saveSuccess, {
+        id: `loot-save-${draw.id}`,
+        duration: 4000,
+        style: { background: "#090f1d", color: "#e2e8f0", border: "1px solid #334155" },
+        iconTheme: { primary: "#34d399", secondary: "#090f1d" },
+      });
+      if (!drawTest) refreshStats();
+    } catch {
+      setFailedId(draw.id);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
   const tableRef = useRef(null);
 
   const [screenshotStatus, setScreenshotStatus] = useState(
@@ -35,8 +71,20 @@ const LootResults = () => {
     takeLootScreenshot(tableRef, setScreenshotStatus);
   };
 
-  const handleComplete = () => {
-    if (window.confirm(t.loot.completeConfirm)) {
+  const openSaveConfirm = () => {
+    if (!allowed || !draw || saved || savingRef.current) return;
+    setConfirmation({ action: "save", drawId: draw.id });
+  };
+
+  const openCompleteConfirm = () => {
+    if (!savingRef.current && !saving) setConfirmation({ action: "complete", results });
+  };
+
+  const confirmAction = () => {
+    setConfirmation(null);
+    if (confirmation?.action === "save" && confirmation.drawId === draw?.id) {
+      handleSave();
+    } else if (confirmation?.action === "complete" && confirmation.results === results && !savingRef.current) {
       resetLootSharing();
     }
   };
@@ -66,7 +114,7 @@ const LootResults = () => {
         <h3 className="text-lg font-black text-amber-400 tracking-tight flex items-center gap-2">
           <Trophy size="1em" className="inline" /> {t.loot.resultsTitle}
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleTakeScreenshot}
             disabled={screenshotStatus === MAKE_SCREENSHOT_STATUS.Progress}
@@ -76,8 +124,22 @@ const LootResults = () => {
             <Camera size="1em" className="inline" /> {getScreenshotBtnContent()}
           </button>
 
+          {allowed && (
+            <button
+              onClick={openSaveConfirm}
+              aria-haspopup="dialog"
+              disabled={saving || saved || !draw}
+              className="px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40
+                font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <Save size="1em" />
+              {saved ? t.loot.saved : saving ? t.loot.saving : drawTest ? t.loot.saveTest : t.loot.saveResults}
+            </button>
+          )}
           <button
-            onClick={handleComplete}
+            disabled={saving}
+            onClick={openCompleteConfirm}
+            aria-haspopup="dialog"
             className="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30
               font-bold text-xs transition-all cursor-pointer"
           >
@@ -85,6 +147,39 @@ const LootResults = () => {
           </button>
         </div>
       </div>
+
+      {blockedOfficial && draw && !saved && (
+        <p className="text-xs text-violet-300">{t.loot.previousOfficial}</p>
+      )}
+      {allowed && !draw && <p className="text-xs text-slate-400">{t.loot.saveUnavailable}</p>}
+      {allowed && failedId && failedId === draw?.id && (
+        <p role="alert" className="text-sm text-rose-300">{t.loot.saveError}</p>
+      )}
+
+      {confirmation?.action === "save" && confirmation.drawId === draw?.id && allowed && !saved && (
+        <ConfirmDialog
+          title={drawTest ? t.loot.saveTestTitle : t.loot.saveTitle}
+          description={drawTest ? t.loot.saveTestConfirm : t.loot.saveConfirm}
+          confirmLabel={drawTest ? t.loot.saveTest : t.loot.saveResults}
+          cancelLabel={t.cancel}
+          icon={drawTest ? FlaskConical : Save}
+          tone={drawTest ? "test" : "success"}
+          onConfirm={confirmAction}
+          onCancel={() => setConfirmation(null)}
+        />
+      )}
+      {confirmation?.action === "complete" && confirmation.results === results && (
+        <ConfirmDialog
+          title={t.loot.completeTitle}
+          description={draw && !saved ? t.loot.completeUnsavedConfirm : t.loot.completeConfirm}
+          confirmLabel={t.loot.completeBtn}
+          cancelLabel={t.cancel}
+          icon={TriangleAlert}
+          tone="danger"
+          onConfirm={confirmAction}
+          onCancel={() => setConfirmation(null)}
+        />
+      )}
 
       {/* Target DOM element for screenshot generation */}
       <div
@@ -100,6 +195,12 @@ const LootResults = () => {
           </span>
         </div>
 
+        {drawTest && <p className="text-sm font-bold text-violet-300">{t.loot.testResult}</p>}
+        {results[0]?.mode === "weighted" && (
+          <p className="text-xs text-cyan-300">
+            {t.loot.weightedMode} · {results[0].weekStart} — {results[0].weekEnd} UTC
+          </p>
+        )}
         {/* Force 4 columns starting from medium screens (md:grid-cols-4) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 w-full">
           {results.map((res) => (
@@ -121,6 +222,11 @@ const LootResults = () => {
                 </span>
               </div>
 
+              {Number.isFinite(res.winChance) && (
+                <div className="text-xs text-cyan-300 tabular-nums">
+                  {t.loot.winChance}: {(res.winChance * 100).toFixed(2)}%
+                </div>
+              )}
               {/* Items List */}
               <div className="flex flex-wrap gap-1.5 my-1">
                 {res.items.map((i) => (

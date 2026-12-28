@@ -1,5 +1,43 @@
 # Respawn — Frontend work status
 
+## Current handoff — 2026-12-28: loot confirmation and save feedback
+
+- [PR #209](https://github.com/AntonOmelchuk/boss-schedule/pull/209), implementation commit `7e0893e27a60ef8044d73500b25dcd9453b3c4cb`; branch `feat/loot-confirmation-feedback` targets dev `62adca35a05141e59068206cd96985fddf0dcb43` (merged frontend #208), version 1.12.8. Owner confirms backend #37 resolves the false 500 during save.
+- Loot Randomizer uses shared styled ConfirmDialog for official/test saves and Complete & Clear. Bilingual copy distinguishes scope and unsaved results; cancellation, Escape, close button and backdrop make no changes. Existing react-hot-toast displays confirmation only after the saved draw ID is validated. No distribution, role, persistence or endpoint changes; mobile queue remains unchanged.
+- Validation: 84 Node tests (native confirmation regression guard), changed-file ESLint, production PWA build. Chromium component harness using the real LootResults, service adapter, store and Toaster with mocked Firebase/API at 320/390/768/1440px EN/UA: cancel/close/Escape/backdrop, keyboard focus restoration, official/test save, failed save and retry, duplicate-click guard, scope, clearing and responsive modal. Full lint has two existing max-len errors (FeatureAnnouncement and ScheduleBuilder). No live writes.
+- Next: review frontend PR, verify actual dev UI after merge/deploy, including success toast and unchanged history. No new backend/bot changes.
+
+## Previous handoff — 2026-12-28: loot administration
+
+- [PR #208](https://github.com/AntonOmelchuk/boss-schedule/pull/208) opened against dev; implementation commit `3a6125e5b1eee9dac8ecfe644377cc60b9102f26`. Branch `feat/loot-administration` targets dev base `0f06c024584b0574fe20782a82e251bea95d5063`; frontend #207 and backend #35 are merged in dev. Runtime deployment is not verified.
+- Version 1.12.7. Settings uses bg-black for the full drawer/screen and header; Loot Randomizer uses the existing page logo loader for roster and weighted preview, preserving result animation.
+- Admin filters by date, CP, type and official/test scope; separate analytics/history, test data removal, void with audit. No changes to 60/40 weights, minimum or DKP balances, no bot changes.
+- Validation: 83 Node tests; scoped ESLint, production PWA build; mocked Chromium EN/UA at 320/390/768/1440px including admin history/analytics, test delete, official void, black Settings and single logo loader, weighted test save after toggle change. Full ESLint retains two unrelated max-len errors (FeatureAnnouncement and ScheduleBuilder). No live Firebase/Sheets writes or rule changes.
+- Companion backend: [PR #36](https://github.com/AntonOmelchuk/alliance-analytics/pull/36), implementation commit 568304de.
+- Next: review companion PRs, verify effective private RTDB rules including test paths and inherited grants, deploy compatible backend first. Smoke test in shared dev with Test Mode on, then remove saved test draws. Do not test official mutations in shared dev.
+
+## Previous handoff — 2026-12-28: loot UI polish
+
+- Branch `fix/loot-weekly-summary` from dev `96b2bbc31fac6259a2e99d49d2004cb34883986e` (merged #206), version 1.12.6. Weekly leader Trophy and minimum Target tiles, larger DKP/first-lot chances/Played-Won counts, removed redundant week hint, compact responsive cards.
+- Owner confirmed whole-point standard rounding (half up): 149 × 25% = 37.25 → 37, inclusive. Backend companion `fix/loot-minimum-rounding` must deploy first so displayed server minimum and eligible flags agree. No change to chance weighting, weekly points, history or bot.
+- Tests: 81 Node tests, scoped lint and PWA build; Chromium mocked roster/stats/preview EN/UA 320/390/768/1440px, no overflow, threshold 37 shown and eligible, 36.99 excluded, enlarged counts. No live writes.
+- Next: review both PRs and verify compatible dev deployment; implement admin history/analytics, isolated Test Mode and test-record removal as separate work.
+
+## Previous handoff — 2026-12-28: weighted loot (merged into dev)
+
+- [Frontend PR #206](https://github.com/AntonOmelchuk/boss-schedule/pull/206), branch `feat/loot-weighted-policy` from dev `5bace0e3`, implements weighted preview/selection/roll/queue/save and Admin threshold in EN/UA; version 1.12.5. Companion [backend #34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) targets dev. Both are merged into dev; runtime verification is separate.
+- Confirmed owner decisions: 60% DKP / 40% equal random; threshold defaults to 25% of highest weekly active CP total, adjustable 0–100%; raw sheet cells only, no bonuses; completed Tuesday 00:00 UTC → next Tuesday 00:00 UTC exclusive, no Window Open column. Missing data blocks Weighted. Classic remains an explicit separate option.
+- History PRs #205 and #33 are merged into dev (frontend `5bace0e3`, backend `e10d733f`); deployed state not assumed.
+- Validation: 81 Node tests, scoped ESLint, Vite/PWA production build, mock Chromium EN/UA 320/390/1440px including eligibility, chances, roll/save and mobile queue. Full lint has pre-existing unrelated issues; no live Firebase or sheet writes.
+- Next: verify effective RTDB rules and actual sheet data read-only; review backend #34 then deploy compatible API to dev; verify live preview and roles before merging/deploying #206. Run official save testing only against isolated data; obtain alliance agreement on policy and Classic availability. Consider a history browser/export and optional repeat-win rules only after owner approval. No bot change required.
+
+## Latest handoff — 2026-12-28: loot history
+
+- Previously merged PR [#205](https://github.com/AntonOmelchuk/boss-schedule/pull/205) (implementation commit 48f73c07); companion [#33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33) (427e4c5a). Both have since merged into dev.
+- Branch `feat/loot-history` off dev 6301b0cd (PR #203 merged). Adds official desktop draw Save results for the seven approved roles, immutable snapshot/ID and all-time Played / Won on desktop/mobile. Classic roulette, custom CP session behavior and mobile ordering remain unchanged. No automatic weekly save or weighted DKP/threshold changes.
+- Backend companion [PR #33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33), branch `feat/loot-history` at 427e4c5a off dev e41ee313, was merged into dev; confirm deployment first. Verify live RTDB rules deny direct client access to loot_history, including inherited permissions, before enabling. No live reads/writes or deployment performed.
+- Validation: 79 frontend Node tests, scoped ESLint, production build, Chromium mock API at 320/390/1440px EN/UA (counts, save, reload idempotence, no overflow); full lint has existing FeatureAnnouncement/ScheduleBuilder max-len and local generated dev-dist errors.
+
 ## Latest handoff — 2026-12-27
 
 - [PR #202](https://github.com/AntonOmelchuk/boss-schedule/pull/202) is merged into dev at [0bb07d6b](https://github.com/AntonOmelchuk/boss-schedule/commit/0bb07d6bc60e0765a0c58be25d649b866c1062e9), 1.12.3.

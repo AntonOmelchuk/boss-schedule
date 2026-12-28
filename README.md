@@ -94,6 +94,14 @@ them stay in memory only. Completing, leaving or reloading the page clears them.
 official-only results still survive a reload. A roster update during a draw keeps custom CPs and
 promotes matching entries without duplicates.
 
+Authorized Discord users (ADMIN, CO_ADMIN, ASSISTANT, ALLY_HEAD, ALLY_GENERAL, RAID_CALLER and CP_LEADER)
+can explicitly **Save results** after a new desktop distribution with official active CPs. The API records
+the roll-time participants and lot winners with an immutable draw ID. Repeated saves of the same draw
+are idempotent. The party selector shows all-time Played / Won counts, including for guests: each saved
+distribution counts once per participant and once per CP that won at least one lot. Mobile shuffle is
+only an order, not a finalized result; it does not save history. Custom or legacy unsnapshotted results
+cannot be saved. The classic roll algorithm has not changed. Backend deployment is required first.
+
 **What’s new** shows one bilingual digest per browser for each public release. For user-facing changes,
 update `currentAnnouncement` in `src/constants/announcements.js` with a fresh ID and one entry per feature.
 Include English and Ukrainian copy, an icon and its route. Mark desktop-only links with `desktopOnly`
@@ -392,3 +400,45 @@ origin (0–59 elapsed minutes). The query override is disabled in production bu
 Saving a changed participant list writes siegeParticipants/updatedAt in Firebase server
 milliseconds. Ownership or teleport edits leave it untouched. For manual Firebase imports,
 set that timestamp with the lists. Older lists without a timestamp show an unknown update time.
+
+### Weighted loot distribution
+
+The Loot Randomizer defaults to Weighted (60% proportional weekly DKP / 40% equal base chance).
+Weekly points are the sum of raw AllyActivities CP cells for the last completed Tuesday 00:00 UTC
+to Tuesday 00:00 UTC (end date excluded). The eligibility reference is the **highest weekly CP
+total** across active, non-excluded CPs with a sheet column, not the sum of per-event maxima or
+the highest selected participant. The minimum defaults to 25% of that total, rounded to the nearest whole point (half up), inclusive.
+ADMIN/CO_ADMIN can edit the shared 0–100% minimum in Admin → Loot Distribution.
+
+The preview shows the week, leader points, threshold, each CP's raw points and first-lot chance.
+CPs without data or below the threshold cannot enter Weighted. The backend resolves the result
+and recalculates chance among remaining participants until the round resets. A changed snapshot
+requires a fresh preview. On unavailable data, Weighted is blocked; Classic is an explicit option
+and retains its existing behavior, including custom CPs without official history.
+Authorized desktop draws can be saved exactly once; a new roll replaces that user's previous
+unsaved server draft. Mobile generates a queue only and never records wins. Played / Won counts
+include saved classic and weighted distributions; no DKP balances are changed.
+
+## Loot administration and isolated Test Mode
+
+ADMIN/CO_ADMIN (including legacy CO-ADMIN on the API) can open the Loot Distribution
+Settings, Analytics and History views. Server-side authorization applies to all
+admin routes. History and participation/win analytics filter by official/test scope,
+UTC save date (inclusive), CP and Classic/Weighted mode. A draw detail retains
+participants, lots, winners and the weighted snapshot with per-lot probabilities
+when available. Analytics count one participation and at most one win per draw;
+voided official draws and removed test draws never count.
+
+Test Mode is enabled by default on the shared dev frontend only for administrators,
+off elsewhere, and captured when a draw starts. Test draws and weighted drafts use
+separate private RTDB paths `loot_history/v1/test_draws` and `loot_history/v1/test_pending`;
+they cannot enter official aggregates. Test removal replaces the results with a
+tombstone to prevent replay. Official history is retained: administrators may void
+an incorrect draw with a required reason, actor and UTC timestamp. This is not a
+hard delete and there is no restore action. Both Classic and Weighted retain their
+existing selection logic, minimum and weekly DKP rules.
+
+Before deployment verify effective RTDB rules deny client reads/writes throughout
+`loot_history`, including inherited grants. Shared dev and production use the same
+API/data, so test mode is not a separate Firebase project. Deploy backend first;
+do not test official mutations against live data.

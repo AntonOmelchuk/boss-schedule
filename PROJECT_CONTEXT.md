@@ -54,3 +54,56 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 - Marketplace main navigation after Schedule, mobile search/filter and compact cards, Offers label, GB default, 24h bump, clickable Discord contacts, support multiple items and +0…+16 where eligible. Validate last card contact panel on mobile and sorting cross-currency; previous reports do not prove a current bug.
 - Holdings shows ownership and participant lists, independent of timer/event keys. Keep artwork/crest fallback, shared UTC/local display conventions. Private admin bot tests are simulated, mention-free.
 - System Status launch/member-version reporting is merged into dev (#198; backend #31 also merged). Settings uses a full-height mobile screen below 768px and a right-side drawer above that breakpoint as of merged PR #200 (1.12.1). Do not confuse launch counts with active unique people or telemetry with real-time presence.
+
+
+## Loot history contract (proposed)
+
+`GET /api/loot/stats` returns only CP name, played, won; `POST /api/loot/draws` verifies Discord token and
+current allowed role server-side, validates active roster and round winners, and writes once by UUID
+under `loot_history/v1/draws`. Clients never write the history directly. The roster is snapshotted at draw
+time; one participation and at most one win per saved distribution, independent of number of lots.
+Custom CPs remain session-only; mobile queue shuffle has no winners and is not saved. Classic selection and DKP balances are unchanged; weighted eligibility is described below.
+
+## Weighted loot distribution
+
+The Loot Randomizer defaults to Weighted (60% proportional weekly DKP / 40% equal base chance).
+Weekly points are the sum of raw AllyActivities CP cells for the last completed Tuesday 00:00 UTC
+to Tuesday 00:00 UTC (end date excluded). The eligibility reference is the **highest weekly CP
+total** across active, non-excluded CPs with a sheet column, not the sum of per-event maxima or
+the highest selected participant. The minimum defaults to 25% of that total, rounded to the nearest whole point (half up), inclusive.
+ADMIN/CO_ADMIN can edit the shared 0–100% minimum in Admin → Loot Distribution.
+
+The preview shows the week, leader points, threshold, each CP's raw points and first-lot chance.
+CPs without data or below the threshold cannot enter Weighted. The backend resolves the result
+and recalculates chance among remaining participants until the round resets. A changed snapshot
+requires a fresh preview. On unavailable data, Weighted is blocked; Classic is an explicit option
+and retains its existing behavior, including custom CPs without official history.
+Authorized desktop draws can be saved exactly once; a new roll replaces that user's previous
+unsaved server draft. Mobile generates a queue only and never records wins. Played / Won counts
+include saved classic and weighted distributions; no DKP balances are changed.
+
+Backend contract: GET/PUT /api/loot/policy, GET /api/loot/weighted/preview, POST /api/loot/weighted/roll, /queue and /save. Version 1.12.5 requires compatible backend deployed first.
+
+## Loot administration and isolated Test Mode
+
+ADMIN/CO_ADMIN (including legacy CO-ADMIN on the API) can open the Loot Distribution
+Settings, Analytics and History views. Server-side authorization applies to all
+admin routes. History and participation/win analytics filter by official/test scope,
+UTC save date (inclusive), CP and Classic/Weighted mode. A draw detail retains
+participants, lots, winners and the weighted snapshot with per-lot probabilities
+when available. Analytics count one participation and at most one win per draw;
+voided official draws and removed test draws never count.
+
+Test Mode is enabled by default on the shared dev frontend only for administrators,
+off elsewhere, and captured when a draw starts. Test draws and weighted drafts use
+separate private RTDB paths `loot_history/v1/test_draws` and `loot_history/v1/test_pending`;
+they cannot enter official aggregates. Test removal replaces the results with a
+tombstone to prevent replay. Official history is retained: administrators may void
+an incorrect draw with a required reason, actor and UTC timestamp. This is not a
+hard delete and there is no restore action. Both Classic and Weighted retain their
+existing selection logic, minimum and weekly DKP rules.
+
+Before deployment verify effective RTDB rules deny client reads/writes throughout
+`loot_history`, including inherited grants. Shared dev and production use the same
+API/data, so test mode is not a separate Firebase project. Deploy backend first;
+do not test official mutations against live data.

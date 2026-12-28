@@ -1,11 +1,13 @@
-import { Hourglass, TriangleAlert, Users } from "lucide-react";
+import { TriangleAlert, Users } from "lucide-react";
 import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import useTranslation from "../../../hooks/useTranslation";
 import { useLootStore } from "../../../store/useLootStore";
+import { initialChances, selectedEligible, weeklyPartyMap } from "../../../utils/lootWeighted";
+import { partyKey } from "../../../utils/partySelection";
 
-const PartySelector = () => {
+const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
@@ -30,18 +32,7 @@ const PartySelector = () => {
     return () => request.abort();
   }, [fetchParties, attempt]);
 
-  if (isLoadingParties) {
-    return (
-      <div className="flex justify-center">
-        <div
-          className="w-100 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-base text-amber-400
-          font-bold animate-pulse"
-        >
-          <Hourglass size="1em" className="inline" /> {t.loadingPartyList}...
-        </div>
-      </div>
-    );
-  }
+  if (isLoadingParties) return null;
 
   if (partiesError) {
     return (
@@ -63,7 +54,9 @@ const PartySelector = () => {
     );
   }
 
-  const activeCount = parties.filter((p) => p.active).length;
+  const weekly = weeklyPartyMap(preview);
+  const chances = initialChances(parties, preview);
+  const activeCount = weighted ? selectedEligible(parties, preview).length : parties.filter((p) => p.active).length;
 
   return (
     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3 transition-all">
@@ -78,7 +71,7 @@ const PartySelector = () => {
         >
           <span aria-hidden="true"><Users size="1em" className="inline" /></span>
           <span>{t.loot.partiesTitle}</span>
-          <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-sm tabular-nums text-slate-200">
+          <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-base tabular-nums text-slate-200 sm:text-lg">
             {activeCount}/{parties.length}
           </span>
           <svg
@@ -119,7 +112,7 @@ const PartySelector = () => {
         </div>
       </div>
 
-      <form className="flex flex-wrap items-center gap-2 text-left" onSubmit={(event) => {
+      {!weighted && <form className="flex flex-wrap items-center gap-2 text-left" onSubmit={(event) => {
         event.preventDefault();
         if (!name.trim() || isRolling) return;
         if (!addCustomParty(name)) return setDuplicate(true);
@@ -144,8 +137,8 @@ const PartySelector = () => {
         <span className={duplicate ? "text-xs text-rose-300" : "text-xs text-slate-400"} role="status">
           {duplicate ? t.roster.duplicate : t.roster.customInfo}
         </span>
-      </form>
-      <div className="flex flex-wrap gap-2 empty:hidden">
+      </form>}
+      {!weighted && <div className="flex flex-wrap gap-2 empty:hidden">
         {parties.filter((party) => party.custom).map((party) => (
           <button type="button" key={party.id} disabled={isRolling}
             onClick={() => removeCustomParty(party.id)}
@@ -155,30 +148,64 @@ const PartySelector = () => {
             <span className="truncate">{party.name}</span> <X size={14} />
           </button>
         ))}
-      </div>
+      </div>}
 
+      {isOpen && (
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+          <span>{stats ? t.loot.historyLegend : statsError ? t.loot.historyUnavailable : t.loot.historyLoading}</span>
+          {statsError && <button onClick={refreshStats} className="text-amber-300 cursor-pointer">{t.retry}</button>}
+        </div>
+      )}
       {/* DROPDOWN CONTENT */}
       {isOpen && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1 border-t border-slate-800/60">
-          {parties.map(({ id, active, name }) => {
-            const activeStyles = active
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 pt-1 border-t border-slate-800/60">
+          {parties.map(({ id, active, name, custom }) => {
+            const counts = stats?.get(partyKey(name));
+            const weeklyParty = weekly.get(partyKey(name));
+            const eligible = !weighted || (!custom && weeklyParty?.eligible);
+            const checked = Boolean(active && eligible);
+            const activeStyles = checked
               ? "bg-amber-500/10 border-amber-500/40 text-amber-300"
               : "bg-slate-950/40 border-slate-800/80 text-slate-500 opacity-60 hover:opacity-100";
             return (
               <label
                 key={id}
-                className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer
-                select-none text-xs font-semibold ${activeStyles}`}
+                className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 p-2.5 rounded-xl border
+                transition-all cursor-pointer select-none text-sm font-semibold xl:grid-cols-[auto_minmax(0,1fr)_auto]
+                sm:text-base ${activeStyles}`}
               >
                 <input
                   type="checkbox"
-                  checked={active}
-                  disabled={isRolling}
+                  checked={checked}
+                  disabled={isRolling || !eligible}
                   onChange={() => togglePartyActive(id)}
-                  className="w-4 h-4 rounded border-slate-700 text-amber-500 focus:ring-amber-500/20
+                  className="w-4 h-4 shrink-0 rounded border-slate-700 text-amber-500 focus:ring-amber-500/20
                   bg-slate-900 cursor-pointer"
                 />
-                <span className="truncate">{name}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="line-clamp-2 break-words xl:line-clamp-1" title={name}>{name}</span>
+                  {weighted && preview && (
+                    <span className="mt-1 flex flex-wrap justify-center gap-x-1 text-sm leading-tight
+                      tabular-nums text-slate-300 sm:text-base">
+                      {weeklyParty?.points == null ? t.loot.noWeeklyData : (
+                        <span className="whitespace-nowrap">{Number(weeklyParty.points)} DKP</span>
+                      )}
+                      {eligible && checked && (
+                        <span className="font-bold text-cyan-300">· {(chances.get(id) * 100).toFixed(2)}%</span>
+                      )}
+                      {!eligible && weeklyParty?.points != null && (
+                        <span className="text-xs text-rose-300 sm:text-sm">· {t.loot.belowMinimum}</span>
+                      )}
+                    </span>
+                  )}
+                </div>
+                {stats && !custom && (
+                  <span className="col-span-2 justify-self-end self-center whitespace-nowrap text-[17px]
+                    font-bold leading-tight tabular-nums text-slate-200 xl:col-span-1 sm:text-lg"
+                  title={t.loot.historyLegend}>
+                    {counts?.played ?? 0}/<span className="text-emerald-400">{counts?.won ?? 0}</span>
+                  </span>
+                )}
               </label>
             );
           })}

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { fetchAllianceParties } from "../services/allianceRoster";
+import { createLootDraw } from "../utils/lootHistory";
 import { persistedLoot } from "../utils/lootParties";
 import { buildPartyOptions, customParty } from "../utils/partySelection";
 
@@ -29,6 +30,9 @@ export const useLootStore = create(
 
       // Distribution results state
       results: [],
+      draw: null,
+      drawTest: false,
+      savedDrawId: null,
       isRolling: false,
 
       // Simple party randomizer state (mobile mode)
@@ -40,7 +44,9 @@ export const useLootStore = create(
       fetchParties: async (signal) => {
         set({ isLoadingParties: true, partiesError: null });
         try {
-          const roster = await fetchAllianceParties(signal);
+          const timeout = AbortSignal.any && AbortSignal.timeout && signal
+            ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : signal;
+          const roster = await fetchAllianceParties(timeout);
           if (signal?.aborted) return;
           set({ parties: buildPartyOptions(roster, get().parties), isLoadingParties: false, shuffledParties: [] });
         } catch {
@@ -180,7 +186,7 @@ export const useLootStore = create(
 
       // --- ACTIONS: Randomizer Logic ---
 
-      runLootDistribution: () => {
+      runLootDistribution: (testMode = false) => {
         if (!canDrawLoot(get())) return;
         const { parties, lots } = get();
         const activeParties = parties.filter((p) => p.active);
@@ -231,7 +237,10 @@ export const useLootStore = create(
             });
           });
 
-          set({ results: calculatedResults, isRolling: false });
+          set({
+            results: calculatedResults, draw: createLootDraw(activeParties, calculatedResults),
+            drawTest: testMode === true, savedDrawId: null, isRolling: false,
+          });
         }, 2000);
       },
 
@@ -256,8 +265,10 @@ export const useLootStore = create(
 
       endLootSession: () => {
         clearTimeout(rollTimer);
-        set({ ...persistedLoot(get()), shuffledParties: [], isRolling: false });
+        set({ ...persistedLoot(get()), drawTest: false, shuffledParties: [], isRolling: false });
       },
+
+      markDrawSaved: (id) => set((state) => state.draw?.id === id ? { savedDrawId: id } : {}),
 
       resetLootSharing: () => {
         clearTimeout(rollTimer);
@@ -265,6 +276,9 @@ export const useLootStore = create(
           parties: get().parties.filter((party) => !party.custom),
           lots: [{ id: `lot-${Date.now()}`, items: [], customText: "" }],
           results: [],
+          draw: null,
+          drawTest: false,
+          savedDrawId: null,
           shuffledParties: [],
           isRolling: false,
         });
