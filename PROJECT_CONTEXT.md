@@ -54,3 +54,14 @@ React 19, JSX, Vite 8, React Router 7, Zustand 5, Firebase client SDK, Tailwind 
 - Marketplace main navigation after Schedule, mobile search/filter and compact cards, Offers label, GB default, 24h bump, clickable Discord contacts, support multiple items and +0…+16 where eligible. Validate last card contact panel on mobile and sorting cross-currency; previous reports do not prove a current bug.
 - Holdings shows ownership and participant lists, independent of timer/event keys. Keep artwork/crest fallback, shared UTC/local display conventions. Private admin bot tests are simulated, mention-free.
 - System Status launch/member-version reporting is merged into dev (#198; backend #31 also merged). Settings uses a full-height mobile screen below 768px and a right-side drawer above that breakpoint as of merged PR #200 (1.12.1). Do not confuse launch counts with active unique people or telemetry with real-time presence.
+
+
+## Loot history contract (proposed)
+
+`GET /api/loot/stats` returns only CP name, played, won; `POST /api/loot/draws` verifies Discord token and
+current allowed role server-side, validates active roster and round winners, and writes once by UUID
+under `loot_history/v1/draws`. Clients never write the history directly. The roster is snapshotted at draw
+time; one participation and at most one win per saved distribution, independent of number of lots.
+Custom CPs remain session-only; mobile queue shuffle has no winners and is not saved. No change to
+random selection, DKP or eligibility. Weekly weighted proposals remain pending alliance approval;
+the planned weekly cut-off is Tuesday 19:30 UTC, not a rolling seven-day lookup.
