@@ -1,6 +1,8 @@
-import { Camera, CircleCheck, Dices, Save, Swords, Trophy } from "lucide-react";
+import { Camera, CircleCheck, Dices, FlaskConical, Save, Swords, TriangleAlert, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
+import ConfirmDialog from "../../../components/UI/ConfirmDialog";
 import { MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
 import { canManageLoot, canSaveLoot } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
@@ -19,16 +21,22 @@ const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
   const uid = useAuthStore((state) => state.user?.discord_id);
   const saved = draw && draw.id === savedDrawId;
   const [failedId, setFailedId] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
   const savingRef = useRef(false);
   const handleSave = async () => {
     if (!allowed || !draw || saved || savingRef.current) return;
-    if (!window.confirm(drawTest ? t.loot.saveTestConfirm : t.loot.saveConfirm)) return;
     savingRef.current = true;
     setSaving(true);
     setFailedId(null);
     try {
       await saveLootDraw(draw, uid, drawTest);
       markDrawSaved(draw.id);
+      toast.success(drawTest ? t.loot.testSaveSuccess : t.loot.saveSuccess, {
+        id: `loot-save-${draw.id}`,
+        duration: 4000,
+        style: { background: "#090f1d", color: "#e2e8f0", border: "1px solid #334155" },
+        iconTheme: { primary: "#34d399", secondary: "#090f1d" },
+      });
       if (!drawTest) refreshStats();
     } catch {
       setFailedId(draw.id);
@@ -63,8 +71,20 @@ const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
     takeLootScreenshot(tableRef, setScreenshotStatus);
   };
 
-  const handleComplete = () => {
-    if (window.confirm(t.loot.completeConfirm)) {
+  const openSaveConfirm = () => {
+    if (!allowed || !draw || saved || savingRef.current) return;
+    setConfirmation({ action: "save", drawId: draw.id });
+  };
+
+  const openCompleteConfirm = () => {
+    if (!savingRef.current && !saving) setConfirmation({ action: "complete", results });
+  };
+
+  const confirmAction = () => {
+    setConfirmation(null);
+    if (confirmation?.action === "save" && confirmation.drawId === draw?.id) {
+      handleSave();
+    } else if (confirmation?.action === "complete" && confirmation.results === results && !savingRef.current) {
       resetLootSharing();
     }
   };
@@ -106,7 +126,8 @@ const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
 
           {allowed && (
             <button
-              onClick={handleSave}
+              onClick={openSaveConfirm}
+              aria-haspopup="dialog"
               disabled={saving || saved || !draw}
               className="px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40
                 font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
@@ -117,7 +138,8 @@ const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
           )}
           <button
             disabled={saving}
-            onClick={handleComplete}
+            onClick={openCompleteConfirm}
+            aria-haspopup="dialog"
             className="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30
               font-bold text-xs transition-all cursor-pointer"
           >
@@ -132,6 +154,31 @@ const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
       {allowed && !draw && <p className="text-xs text-slate-400">{t.loot.saveUnavailable}</p>}
       {allowed && failedId && failedId === draw?.id && (
         <p role="alert" className="text-sm text-rose-300">{t.loot.saveError}</p>
+      )}
+
+      {confirmation?.action === "save" && confirmation.drawId === draw?.id && allowed && !saved && (
+        <ConfirmDialog
+          title={drawTest ? t.loot.saveTestTitle : t.loot.saveTitle}
+          description={drawTest ? t.loot.saveTestConfirm : t.loot.saveConfirm}
+          confirmLabel={drawTest ? t.loot.saveTest : t.loot.saveResults}
+          cancelLabel={t.cancel}
+          icon={drawTest ? FlaskConical : Save}
+          tone={drawTest ? "test" : "success"}
+          onConfirm={confirmAction}
+          onCancel={() => setConfirmation(null)}
+        />
+      )}
+      {confirmation?.action === "complete" && confirmation.results === results && (
+        <ConfirmDialog
+          title={t.loot.completeTitle}
+          description={draw && !saved ? t.loot.completeUnsavedConfirm : t.loot.completeConfirm}
+          confirmLabel={t.loot.completeBtn}
+          cancelLabel={t.cancel}
+          icon={TriangleAlert}
+          tone="danger"
+          onConfirm={confirmAction}
+          onCancel={() => setConfirmation(null)}
+        />
       )}
 
       {/* Target DOM element for screenshot generation */}
