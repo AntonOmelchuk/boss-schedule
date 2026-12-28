@@ -1,18 +1,18 @@
 # Respawn — Frontend work status
 
-## Draft handoff — 2026-12-28: weighted loot policy
+## Current handoff — 2026-12-28: weighted loot
 
-- Draft [#206](https://github.com/AntonOmelchuk/boss-schedule/pull/206) (implementation 503c6922); companion [#34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) (7abf5c6b). Both target dev; neither merged.
-- History #205 merged into dev 5bace0e3; backend history #33 remains open. Do not assume deployed state.
-- Branch `feat/loot-weighted-policy` from dev 5bace0e3: Admin → Loot Distribution (EN/UA, ADMIN/CO_ADMIN), shared threshold default 25% (0–100%), fixed ratio 60/40. Pending-data-source notice, no changes to current roll logic, no release version increment yet.
-- Backend companion policy draft targets dev. Blocked on actual DKP formula, maximum earnable, event timestamp and Tuesday boundary data. Do not merge as a completed weighted feature.
-- Validation: 79 frontend Node tests, scoped ESLint, Vite/PWA build; Chromium mock API 320/390/1440px EN/UA with default, invalid value, save error/retry, successful persistence and reload. No live writes.
+- [Frontend PR #206](https://github.com/AntonOmelchuk/boss-schedule/pull/206), branch `feat/loot-weighted-policy` from dev `5bace0e3`, implements weighted preview/selection/roll/queue/save and Admin threshold in EN/UA; version 1.12.5. Companion [backend #34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) targets dev. Both are draft pending integration verification.
+- Confirmed owner decisions: 60% DKP / 40% equal random; threshold defaults to 25% of highest weekly active CP total, adjustable 0–100%; raw sheet cells only, no bonuses; completed Tuesday 00:00 UTC → next Tuesday 00:00 UTC exclusive, no Window Open column. Missing data blocks Weighted. Classic remains an explicit separate option.
+- History PRs #205 and #33 are merged into dev (frontend `5bace0e3`, backend `e10d733f`); deployed state not assumed.
+- Validation: 81 Node tests, scoped ESLint, Vite/PWA production build, mock Chromium EN/UA 320/390/1440px including eligibility, chances, roll/save and mobile queue. Full lint has pre-existing unrelated issues; no live Firebase or sheet writes.
+- Next: verify effective RTDB rules and actual sheet data read-only; review backend #34 then deploy compatible API to dev; verify live preview and roles before merging/deploying #206. Run official save testing only against isolated data; obtain alliance agreement on policy and Classic availability. Consider a history browser/export and optional repeat-win rules only after owner approval. No bot change required.
 
 ## Latest handoff — 2026-12-28: loot history
 
-- Open PR [#205](https://github.com/AntonOmelchuk/boss-schedule/pull/205) (implementation commit 48f73c07); companion [#33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33) (427e4c5a). Both target dev, neither merged.
+- Previously merged PR [#205](https://github.com/AntonOmelchuk/boss-schedule/pull/205) (implementation commit 48f73c07); companion [#33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33) (427e4c5a). Both have since merged into dev.
 - Branch `feat/loot-history` off dev 6301b0cd (PR #203 merged). Adds official desktop draw Save results for the seven approved roles, immutable snapshot/ID and all-time Played / Won on desktop/mobile. Classic roulette, custom CP session behavior and mobile ordering remain unchanged. No automatic weekly save or weighted DKP/threshold changes.
-- Backend companion [PR #33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33), branch `feat/loot-history` at 427e4c5a off dev e41ee313, must deploy first. Verify live RTDB rules deny direct client access to loot_history, including inherited permissions, before enabling. No live reads/writes or deployment performed.
+- Backend companion [PR #33](https://github.com/AntonOmelchuk/alliance-analytics/pull/33), branch `feat/loot-history` at 427e4c5a off dev e41ee313, was merged into dev; confirm deployment first. Verify live RTDB rules deny direct client access to loot_history, including inherited permissions, before enabling. No live reads/writes or deployment performed.
 - Validation: 79 frontend Node tests, scoped ESLint, production build, Chromium mock API at 320/390/1440px EN/UA (counts, save, reload idempotence, no overflow); full lint has existing FeatureAnnouncement/ScheduleBuilder max-len and local generated dev-dist errors.
 
 ## Latest handoff — 2026-12-27

@@ -16,10 +16,12 @@ export async function saveLootDraw(draw, uid) {
   await auth.authStateReady();
   const session = await getDiscordSession(auth.currentUser, uid);
   if (!session) throw new Error("Sign in required");
-  const response = await fetch(BASE_URL + "/api/loot/draws", {
+  const weighted = draw.mode === "weighted";
+  const path = weighted ? "/api/loot/weighted/save" : "/api/loot/draws";
+  const response = await fetch(BASE_URL + path, {
     method: "POST",
     headers: { Authorization: "Bearer " + session.token, "Content-Type": "application/json" },
-    body: JSON.stringify(draw),
+    body: JSON.stringify(weighted ? { id: draw.id } : draw),
     signal: AbortSignal.timeout?.(15000),
   });
   if (!response.ok) throw new Error("Loot save failed");

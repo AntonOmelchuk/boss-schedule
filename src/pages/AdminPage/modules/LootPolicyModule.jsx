@@ -51,7 +51,6 @@ const LootPolicyModule = () => {
       <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-100">
         <Dices className="text-amber-400" size={22} /> {labels.title}
       </h2>
-      <p role="note" className="text-xs text-amber-300">{labels.pending}</p>
       {status === "loadError" ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-rose-300 text-sm">
           {labels.loadError}

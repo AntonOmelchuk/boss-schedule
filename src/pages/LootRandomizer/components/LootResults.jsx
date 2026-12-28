@@ -140,6 +140,11 @@ const LootResults = ({ saving, setSaving, refreshStats }) => {
           </span>
         </div>
 
+        {results[0]?.mode === "weighted" && (
+          <p className="text-xs text-cyan-300">
+            {t.loot.weightedMode} · {results[0].weekStart} — {results[0].weekEnd} UTC
+          </p>
+        )}
         {/* Force 4 columns starting from medium screens (md:grid-cols-4) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 w-full">
           {results.map((res) => (
@@ -161,6 +166,11 @@ const LootResults = ({ saving, setSaving, refreshStats }) => {
                 </span>
               </div>
 
+              {Number.isFinite(res.winChance) && (
+                <div className="text-xs text-cyan-300 tabular-nums">
+                  {t.loot.winChance}: {(res.winChance * 100).toFixed(2)}%
+                </div>
+              )}
               {/* Items List */}
               <div className="flex flex-wrap gap-1.5 my-1">
                 {res.items.map((i) => (
