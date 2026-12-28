@@ -1,8 +1,15 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-28: weighted loot
+## Current handoff — 2026-12-28: loot UI polish
 
-- [Frontend PR #206](https://github.com/AntonOmelchuk/boss-schedule/pull/206), branch `feat/loot-weighted-policy` from dev `5bace0e3`, implements weighted preview/selection/roll/queue/save and Admin threshold in EN/UA; version 1.12.5. Companion [backend #34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) targets dev. Both are draft pending integration verification.
+- Branch `fix/loot-weekly-summary` from dev `96b2bbc31fac6259a2e99d49d2004cb34883986e` (merged #206), version 1.12.6. Weekly leader Trophy and minimum Target tiles, larger DKP/first-lot chances/Played-Won counts, removed redundant week hint, compact responsive cards.
+- Owner confirmed whole-point standard rounding (half up): 149 × 25% = 37.25 → 37, inclusive. Backend companion `fix/loot-minimum-rounding` must deploy first so displayed server minimum and eligible flags agree. No change to chance weighting, weekly points, history or bot.
+- Tests: 81 Node tests, scoped lint and PWA build; Chromium mocked roster/stats/preview EN/UA 320/390/768/1440px, no overflow, threshold 37 shown and eligible, 36.99 excluded, enlarged counts. No live writes.
+- Next: review both PRs and verify compatible dev deployment; implement admin history/analytics, isolated Test Mode and test-record removal as separate work.
+
+## Previous handoff — 2026-12-28: weighted loot (merged into dev)
+
+- [Frontend PR #206](https://github.com/AntonOmelchuk/boss-schedule/pull/206), branch `feat/loot-weighted-policy` from dev `5bace0e3`, implements weighted preview/selection/roll/queue/save and Admin threshold in EN/UA; version 1.12.5. Companion [backend #34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) targets dev. Both are merged into dev; runtime verification is separate.
 - Confirmed owner decisions: 60% DKP / 40% equal random; threshold defaults to 25% of highest weekly active CP total, adjustable 0–100%; raw sheet cells only, no bonuses; completed Tuesday 00:00 UTC → next Tuesday 00:00 UTC exclusive, no Window Open column. Missing data blocks Weighted. Classic remains an explicit separate option.
 - History PRs #205 and #33 are merged into dev (frontend `5bace0e3`, backend `e10d733f`); deployed state not assumed.
 - Validation: 81 Node tests, scoped ESLint, Vite/PWA production build, mock Chromium EN/UA 320/390/1440px including eligibility, chances, roll/save and mobile queue. Full lint has pre-existing unrelated issues; no live Firebase or sheet writes.

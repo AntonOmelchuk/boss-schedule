@@ -70,7 +70,7 @@ The Loot Randomizer defaults to Weighted (60% proportional weekly DKP / 40% equa
 Weekly points are the sum of raw AllyActivities CP cells for the last completed Tuesday 00:00 UTC
 to Tuesday 00:00 UTC (end date excluded). The eligibility reference is the **highest weekly CP
 total** across active, non-excluded CPs with a sheet column, not the sum of per-event maxima or
-the highest selected participant. The minimum defaults to 25% of that total, inclusive.
+the highest selected participant. The minimum defaults to 25% of that total, rounded to the nearest whole point (half up), inclusive.
 ADMIN/CO_ADMIN can edit the shared 0–100% minimum in Admin → Loot Distribution.
 
 The preview shows the week, leader points, threshold, each CP's raw points and first-lot chance.

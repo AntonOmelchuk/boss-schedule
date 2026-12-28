@@ -82,7 +82,7 @@ const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) =
         >
           <span aria-hidden="true"><Users size="1em" className="inline" /></span>
           <span>{t.loot.partiesTitle}</span>
-          <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-sm tabular-nums text-slate-200">
+          <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-base tabular-nums text-slate-200 sm:text-lg">
             {activeCount}/{parties.length}
           </span>
           <svg
@@ -169,7 +169,7 @@ const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) =
       )}
       {/* DROPDOWN CONTENT */}
       {isOpen && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1 border-t border-slate-800/60">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 pt-1 border-t border-slate-800/60">
           {parties.map(({ id, active, name, custom }) => {
             const counts = stats?.get(partyKey(name));
             const weeklyParty = weekly.get(partyKey(name));
@@ -181,8 +181,9 @@ const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) =
             return (
               <label
                 key={id}
-                className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer
-                select-none text-xs font-semibold ${activeStyles}`}
+                className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 p-2.5 rounded-xl border
+                transition-all cursor-pointer select-none text-sm font-semibold xl:grid-cols-[auto_minmax(0,1fr)_auto]
+                sm:text-base ${activeStyles}`}
               >
                 <input
                   type="checkbox"
@@ -193,22 +194,26 @@ const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) =
                   bg-slate-900 cursor-pointer"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate" title={name}>{name}</span>
+                  <span className="line-clamp-2 break-words xl:line-clamp-1" title={name}>{name}</span>
                   {weighted && preview && (
-                    <span className="block text-[11px] mt-1 leading-tight tabular-nums text-slate-300">
-                      {weeklyParty?.points == null ? t.loot.noWeeklyData : `${Number(weeklyParty.points)} DKP`}
+                    <span className="mt-1 flex flex-wrap justify-center gap-x-1 text-sm leading-tight
+                      tabular-nums text-slate-300 sm:text-base">
+                      {weeklyParty?.points == null ? t.loot.noWeeklyData : (
+                        <span className="whitespace-nowrap">{Number(weeklyParty.points)} DKP</span>
+                      )}
                       {eligible && checked && (
-                        <span className="text-cyan-300"> · {(chances.get(id) * 100).toFixed(2)}%</span>
+                        <span className="font-bold text-cyan-300">· {(chances.get(id) * 100).toFixed(2)}%</span>
                       )}
                       {!eligible && weeklyParty?.points != null && (
-                        <span className="text-rose-300"> · {t.loot.belowMinimum}</span>
+                        <span className="text-xs text-rose-300 sm:text-sm">· {t.loot.belowMinimum}</span>
                       )}
                     </span>
                   )}
                 </div>
                 {stats && !custom && (
-                  <span className="shrink-0 text-[11px] tabular-nums text-slate-300"
-                    title={t.loot.historyLegend}>
+                  <span className="col-span-2 justify-self-end self-center whitespace-nowrap text-[17px]
+                    font-bold leading-tight tabular-nums text-slate-200 xl:col-span-1 sm:text-lg"
+                  title={t.loot.historyLegend}>
                     {counts?.played ?? 0}/<span className="text-emerald-400">{counts?.won ?? 0}</span>
                   </span>
                 )}
