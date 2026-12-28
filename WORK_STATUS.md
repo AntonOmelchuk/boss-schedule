@@ -1,6 +1,13 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-28: loot confirmation and save feedback
+## Current handoff — 2026-12-28: hide Test Mode from production
+
+- Branch `fix/loot-test-mode-visibility` targets dev `b900e455dab5211755018fa13585bc1d129de5a7` (merged #209). Owner explicitly requested no version bump; package and lockfile remain 1.12.8.
+- Only administrators on stable dev/local development can see or activate the Loot Randomizer Test Mode switch. Stable dev defaults on, local development off. Production and other production builds have no switch and use official mode. Admin test history is unchanged; public Played / Won remains official-only.
+- Validation: 85 Node tests, scoped ESLint, production PWA build. Chromium production-build harness intercepted both stable host origins and all network operations at 390/1440px EN/UA, verifying absence of PROD switch, correct DEV switch/default, role restriction, official versus test mocked roll endpoints. Full ESLint retains two pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder. No live writes.
+- Next: review the frontend PR and validate deployed UI after merge; no backend/bot changes or new deploy performed.
+
+## Previous handoff — 2026-12-28: loot confirmation and save feedback
 
 - [PR #209](https://github.com/AntonOmelchuk/boss-schedule/pull/209), implementation commit `7e0893e27a60ef8044d73500b25dcd9453b3c4cb`; branch `feat/loot-confirmation-feedback` targets dev `62adca35a05141e59068206cd96985fddf0dcb43` (merged frontend #208), version 1.12.8. Owner confirms backend #37 resolves the false 500 during save.
 - Loot Randomizer uses shared styled ConfirmDialog for official/test saves and Complete & Clear. Bilingual copy distinguishes scope and unsaved results; cancellation, Escape, close button and backdrop make no changes. Existing react-hot-toast displays confirmation only after the saved draw ID is validated. No distribution, role, persistence or endpoint changes; mobile queue remains unchanged.
