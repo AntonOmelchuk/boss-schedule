@@ -61,12 +61,12 @@ const SettingsModal = ({ isOpen, onClose }) => {
         if (event.target === dialogRef.current) closeSettings();
       }}
       className="settings-surface fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none
-        overflow-hidden border-0 bg-slate-900 text-slate-200 shadow-2xl
+        overflow-hidden border-0 bg-black text-slate-200 shadow-2xl
         backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm
         md:left-auto md:right-0 md:w-[30rem] md:border-l md:border-slate-700"
     >
       <div className="flex h-full min-h-0 flex-col">
-        <header className="flex shrink-0 items-center gap-3 border-b border-slate-800 bg-slate-900
+        <header className="flex shrink-0 items-center gap-3 border-b border-slate-800 bg-black
           pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]
           pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 md:px-5">
           <button

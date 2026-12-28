@@ -1,4 +1,4 @@
-import { Hourglass, TriangleAlert, Users } from "lucide-react";
+import { TriangleAlert, Users } from "lucide-react";
 import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -32,18 +32,7 @@ const PartySelector = ({ stats, statsError, refreshStats, weighted, preview }) =
     return () => request.abort();
   }, [fetchParties, attempt]);
 
-  if (isLoadingParties) {
-    return (
-      <div className="flex justify-center">
-        <div
-          className="w-100 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-base text-amber-400
-          font-bold animate-pulse"
-        >
-          <Hourglass size="1em" className="inline" /> {t.loadingPartyList}...
-        </div>
-      </div>
-    );
-  }
+  if (isLoadingParties) return null;
 
   if (partiesError) {
     return (

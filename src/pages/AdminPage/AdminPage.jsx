@@ -11,7 +11,7 @@ import BotTestsModule from "./modules/BotTestsModule";
 import ClanRosterModule from "./modules/ClanRosterModule";
 import CpManagementModule from "./modules/CpManagementModule";
 import HoldingsModule from "./modules/HoldingsModule";
-import LootPolicyModule from "./modules/LootPolicyModule";
+import LootDistributionModule from "./modules/LootDistributionModule";
 import MarketplaceAdmin from "./modules/MarketplaceAdmin";
 import MembersManagementModule from "./modules/MembersManagementModule";
 import PrimeTimeModule from "./modules/PrimeTimeModule";
@@ -105,7 +105,7 @@ const ADMIN_TABS = [
     key: "LOOT_POLICY",
     labelKey: "tabLootPolicy",
     icon: "🎲",
-    component: LootPolicyModule,
+    component: LootDistributionModule,
     allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN],
   },
   {
