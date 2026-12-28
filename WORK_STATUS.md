@@ -2,6 +2,7 @@
 
 ## Draft handoff — 2026-12-28: weighted loot policy
 
+- Draft [#206](https://github.com/AntonOmelchuk/boss-schedule/pull/206) (implementation 503c6922); companion [#34](https://github.com/AntonOmelchuk/alliance-analytics/pull/34) (7abf5c6b). Both target dev; neither merged.
 - History #205 merged into dev 5bace0e3; backend history #33 remains open. Do not assume deployed state.
 - Branch `feat/loot-weighted-policy` from dev 5bace0e3: Admin → Loot Distribution (EN/UA, ADMIN/CO_ADMIN), shared threshold default 25% (0–100%), fixed ratio 60/40. Pending-data-source notice, no changes to current roll logic, no release version increment yet.
 - Backend companion policy draft targets dev. Blocked on actual DKP formula, maximum earnable, event timestamp and Tuesday boundary data. Do not merge as a completed weighted feature.
