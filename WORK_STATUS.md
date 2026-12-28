@@ -1,6 +1,15 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-28: loot UI polish
+## Current handoff — 2026-12-28: loot administration
+
+- [PR #208](https://github.com/AntonOmelchuk/boss-schedule/pull/208) opened against dev; implementation commit `3a6125e5b1eee9dac8ecfe644377cc60b9102f26`. Branch `feat/loot-administration` targets dev base `0f06c024584b0574fe20782a82e251bea95d5063`; frontend #207 and backend #35 are merged in dev. Runtime deployment is not verified.
+- Version 1.12.7. Settings uses bg-black for the full drawer/screen and header; Loot Randomizer uses the existing page logo loader for roster and weighted preview, preserving result animation.
+- Admin filters by date, CP, type and official/test scope; separate analytics/history, test data removal, void with audit. No changes to 60/40 weights, minimum or DKP balances, no bot changes.
+- Validation: 83 Node tests; scoped ESLint, production PWA build; mocked Chromium EN/UA at 320/390/768/1440px including admin history/analytics, test delete, official void, black Settings and single logo loader, weighted test save after toggle change. Full ESLint retains two unrelated max-len errors (FeatureAnnouncement and ScheduleBuilder). No live Firebase/Sheets writes or rule changes.
+- Companion backend: [PR #36](https://github.com/AntonOmelchuk/alliance-analytics/pull/36), implementation commit 568304de.
+- Next: review companion PRs, verify effective private RTDB rules including test paths and inherited grants, deploy compatible backend first. Smoke test in shared dev with Test Mode on, then remove saved test draws. Do not test official mutations in shared dev.
+
+## Previous handoff — 2026-12-28: loot UI polish
 
 - Branch `fix/loot-weekly-summary` from dev `96b2bbc31fac6259a2e99d49d2004cb34883986e` (merged #206), version 1.12.6. Weekly leader Trophy and minimum Target tiles, larger DKP/first-lot chances/Played-Won counts, removed redundant week hint, compact responsive cards.
 - Owner confirmed whole-point standard rounding (half up): 149 × 25% = 37.25 → 37, inclusive. Backend companion `fix/loot-minimum-rounding` must deploy first so displayed server minimum and eligible flags agree. No change to chance weighting, weekly points, history or bot.

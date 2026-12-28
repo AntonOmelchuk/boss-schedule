@@ -1,8 +1,10 @@
-import { Dices, Target, Trophy } from "lucide-react";
+import { Dices, FlaskConical, Target, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
-import { canSaveLoot } from "../../constants/roles";
+import { usePagePending } from "../../components/UI/PageLoading";
+import { isSharedDev } from "../../constants/deployment";
+import { canManageLoot, canSaveLoot } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
 import { fetchLootStats } from "../../services/lootHistory";
 import { fetchWeeklyPreview, rollWeighted, weightedQueue } from "../../services/lootWeighted";
@@ -23,6 +25,10 @@ const LootRandomizerPage = () => {
   const parties = useLootStore((state) => state.parties);
   const rolling = useLootStore((state) => state.isRolling);
   const allowed = useAuthStore(canSaveLoot);
+  const admin = useAuthStore(canManageLoot);
+  const partiesLoading = useLootStore((state) => state.isLoadingParties);
+  const [testChoice, setTestChoice] = useState(null);
+  const testMode = admin && (testChoice ?? isSharedDev);
   const uid = useAuthStore((state) => state.user?.discord_id);
   const [mode, setMode] = useState("weighted");
   const weighted = mode === "weighted";
@@ -34,6 +40,7 @@ const LootRandomizerPage = () => {
   const selected = selectedEligible(parties, preview);
   const canRoll = canDraw && (!weighted || Boolean(preview && selected.length));
   const refreshPreview = () => setPreviewRevision((value) => value + 1);
+  usePagePending(partiesLoading || (weighted && !preview && !previewError));
 
   useEffect(() => {
     if (!weighted) return;
@@ -68,9 +75,12 @@ const LootRandomizerPage = () => {
             participants.find((party) => party.name.toLowerCase() === name.toLowerCase())) });
         }
       } else {
-        const draw = await rollWeighted(preview, participants, lots, allowed ? uid : null, controller.signal);
+        const draw = await rollWeighted(preview, participants, lots, allowed ? uid : null, controller.signal, testMode);
         if (!controller.signal.aborted) {
-          useLootStore.setState({ results: weightedResults(draw, lots, participants), draw: allowed ? draw : null });
+          useLootStore.setState({
+            results: weightedResults(draw, lots, participants), draw: allowed ? draw : null,
+            drawTest: testMode, savedDrawId: null,
+          });
         }
       }
     } catch (error) {
@@ -117,6 +127,22 @@ const LootRandomizerPage = () => {
       />
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 space-y-3 text-left">
+        {admin && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 p-2.5">
+            <div className="flex items-center gap-2 text-sm">
+              <FlaskConical size={18} className={testMode ? "text-violet-300" : "text-slate-400"} />
+              <span className="font-semibold">{t.loot.testMode}</span>
+              {testMode && <span className="text-xs text-violet-300">{t.loot.testModeHint}</span>}
+            </div>
+            <button type="button" aria-pressed={testMode} disabled={rolling || saving}
+              onClick={() => setTestChoice(!testMode)}
+              className={`rounded-lg border px-3 py-1.5 text-sm font-bold cursor-pointer disabled:opacity-50
+                ${testMode ? "border-violet-400/50 bg-violet-500/20 text-violet-200"
+            : "border-slate-700 text-slate-400"}`}>
+              {testMode ? t.loot.testOn : t.loot.testOff}
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-2">
           {[["weighted", t.loot.weightedMode], ["classic", t.loot.classicMode]].map(([value, label]) => (
             <button key={value} aria-pressed={mode === value} disabled={rolling || saving}
@@ -180,12 +206,10 @@ const LootRandomizerPage = () => {
               </div>
             </div>
           </div>
-        ) : (
-          <div role="status" className="flex flex-wrap justify-between gap-2 text-sm text-slate-300">
-            {previewError ? t.loot.previewError : t.loot.previewLoading}
-            {previewError && (
-              <button onClick={refreshPreview} className="text-amber-300 cursor-pointer">{t.retry}</button>
-            )}
+        ) : previewError && (
+          <div role="alert" className="flex flex-wrap justify-between gap-2 text-sm text-slate-300">
+            {t.loot.previewError}
+            <button onClick={refreshPreview} className="text-amber-300 cursor-pointer">{t.retry}</button>
           </div>
         ))}
         {rollError && <p role="alert" className="text-sm text-rose-300">{t.loot.weightedError}</p>}
@@ -198,7 +222,7 @@ const LootRandomizerPage = () => {
 
         <div className="flex justify-center">
           <button
-            onClick={weighted ? () => runWeighted() : runLootDistribution}
+            onClick={weighted ? () => runWeighted() : () => runLootDistribution(testMode)}
             disabled={!canRoll || saving}
             className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400
               hover:to-yellow-300 active:scale-95 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20
@@ -208,7 +232,7 @@ const LootRandomizerPage = () => {
           </button>
         </div>
 
-        <LootResults saving={saving} setSaving={setSaving} refreshStats={refreshStats} />
+        <LootResults saving={saving} setSaving={setSaving} refreshStats={refreshStats} testMode={testMode} />
       </div>
 
       <div className="xl:hidden space-y-4">

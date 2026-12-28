@@ -2,30 +2,34 @@ import { Camera, CircleCheck, Dices, Save, Swords, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { MAKE_SCREENSHOT_STATUS } from "../../../constants/general";
-import { canSaveLoot } from "../../../constants/roles";
+import { canManageLoot, canSaveLoot } from "../../../constants/roles";
 import useTranslation from "../../../hooks/useTranslation";
 import { saveLootDraw } from "../../../services/lootHistory";
 import useAuthStore from "../../../store/useAuthStore";
 import { useLootStore } from "../../../store/useLootStore";
 import takeLootScreenshot from "../../../utils/takeLootScreenshot";
 
-const LootResults = ({ saving, setSaving, refreshStats }) => {
+const LootResults = ({ saving, setSaving, refreshStats, testMode }) => {
   const { t } = useTranslation();
-  const { results, resetLootSharing, isRolling, draw, savedDrawId, markDrawSaved } = useLootStore();
-  const allowed = useAuthStore(canSaveLoot);
+  const { results, resetLootSharing, isRolling, draw, drawTest, savedDrawId, markDrawSaved } = useLootStore();
+  const canSave = useAuthStore(canSaveLoot);
+  const canManage = useAuthStore(canManageLoot);
+  const blockedOfficial = testMode && !drawTest;
+  const allowed = drawTest ? canManage : canSave && !blockedOfficial;
   const uid = useAuthStore((state) => state.user?.discord_id);
   const saved = draw && draw.id === savedDrawId;
   const [failedId, setFailedId] = useState(null);
   const savingRef = useRef(false);
   const handleSave = async () => {
-    if (!allowed || !draw || saved || savingRef.current || !window.confirm(t.loot.saveConfirm)) return;
+    if (!allowed || !draw || saved || savingRef.current) return;
+    if (!window.confirm(drawTest ? t.loot.saveTestConfirm : t.loot.saveConfirm)) return;
     savingRef.current = true;
     setSaving(true);
     setFailedId(null);
     try {
-      await saveLootDraw(draw, uid);
+      await saveLootDraw(draw, uid, drawTest);
       markDrawSaved(draw.id);
-      refreshStats();
+      if (!drawTest) refreshStats();
     } catch {
       setFailedId(draw.id);
     } finally {
@@ -107,7 +111,8 @@ const LootResults = ({ saving, setSaving, refreshStats }) => {
               className="px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40
                 font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
-              <Save size="1em" /> {saved ? t.loot.saved : saving ? t.loot.saving : t.loot.saveResults}
+              <Save size="1em" />
+              {saved ? t.loot.saved : saving ? t.loot.saving : drawTest ? t.loot.saveTest : t.loot.saveResults}
             </button>
           )}
           <button
@@ -121,6 +126,9 @@ const LootResults = ({ saving, setSaving, refreshStats }) => {
         </div>
       </div>
 
+      {blockedOfficial && draw && !saved && (
+        <p className="text-xs text-violet-300">{t.loot.previousOfficial}</p>
+      )}
       {allowed && !draw && <p className="text-xs text-slate-400">{t.loot.saveUnavailable}</p>}
       {allowed && failedId && failedId === draw?.id && (
         <p role="alert" className="text-sm text-rose-300">{t.loot.saveError}</p>
@@ -140,6 +148,7 @@ const LootResults = ({ saving, setSaving, refreshStats }) => {
           </span>
         </div>
 
+        {drawTest && <p className="text-sm font-bold text-violet-300">{t.loot.testResult}</p>}
         {results[0]?.mode === "weighted" && (
           <p className="text-xs text-cyan-300">
             {t.loot.weightedMode} · {results[0].weekStart} — {results[0].weekEnd} UTC

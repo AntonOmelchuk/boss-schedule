@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canSaveLoot, ROLES } from "../src/constants/roles.js";
+import { canManageLoot, canSaveLoot, ROLES } from "../src/constants/roles.js";
 import { createLootDraw, indexLootStats } from "../src/utils/lootHistory.js";
 import { persistedLoot } from "../src/utils/lootParties.js";
 
@@ -37,4 +37,21 @@ test("history counts use the same normalized key as the roster", () => {
   const stats = indexLootStats([{ name: "  ALPHA ", played: 3, won: 2 }]);
   assert.deepEqual(stats.get("alpha"), { played: 3, won: 2 });
   assert.equal(stats.has("beta"), false);
+});
+
+
+test("test results never persist in browser storage, including the save ID", () => {
+  const draw = createLootDraw(parties, results, "test-draw-id");
+  assert.deepEqual(persistedLoot({ parties, results, draw, savedDrawId: draw.id, drawTest: true }), {
+    parties, lots: undefined, results: [], draw: null, savedDrawId: null,
+  });
+  assert.deepEqual(persistedLoot({ parties, results, draw }).draw, draw);
+});
+
+test("test and administration access is limited to admins", () => {
+  for (const role of Object.values(ROLES)) {
+    assert.equal(canManageLoot({ isAuthenticated: true, user: { role } }),
+      [ROLES.ADMIN, ROLES.CO_ADMIN].includes(role));
+  }
+  assert.equal(canManageLoot({ isAuthenticated: false, user: { role: ROLES.ADMIN } }), false);
 });
