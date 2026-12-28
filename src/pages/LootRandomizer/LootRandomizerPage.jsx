@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { usePagePending } from "../../components/UI/PageLoading";
-import { isSharedDev } from "../../constants/deployment";
+import { isLootTestEnvironment, isSharedDev } from "../../constants/deployment";
 import { canManageLoot, canSaveLoot } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
 import { fetchLootStats } from "../../services/lootHistory";
@@ -28,7 +28,8 @@ const LootRandomizerPage = () => {
   const admin = useAuthStore(canManageLoot);
   const partiesLoading = useLootStore((state) => state.isLoadingParties);
   const [testChoice, setTestChoice] = useState(null);
-  const testMode = admin && (testChoice ?? isSharedDev);
+  const showTestMode = admin && isLootTestEnvironment(globalThis.location?.origin, import.meta.env.DEV);
+  const testMode = showTestMode && (testChoice ?? isSharedDev);
   const uid = useAuthStore((state) => state.user?.discord_id);
   const [mode, setMode] = useState("weighted");
   const weighted = mode === "weighted";
@@ -127,7 +128,7 @@ const LootRandomizerPage = () => {
       />
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 space-y-3 text-left">
-        {admin && (
+        {showTestMode && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 p-2.5">
             <div className="flex items-center gap-2 text-sm">
               <FlaskConical size={18} className={testMode ? "text-violet-300" : "text-slate-400"} />

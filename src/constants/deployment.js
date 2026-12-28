@@ -8,6 +8,10 @@ export function apiBaseUrl(origin, configured) {
 
 export const isSharedDev = globalThis.location?.origin === DEV_ORIGIN;
 
+export function isLootTestEnvironment(origin, developmentBuild = false) {
+  return origin === DEV_ORIGIN || (developmentBuild && origin !== PROD_ORIGIN);
+}
+
 export function discordCallback(origin, configured) {
   if (origin === DEV_ORIGIN) return `${DEV_ORIGIN}/auth/callback`;
   return configured || "http://localhost:5173/auth/callback";

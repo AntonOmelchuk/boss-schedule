@@ -429,8 +429,10 @@ participants, lots, winners and the weighted snapshot with per-lot probabilities
 when available. Analytics count one participation and at most one win per draw;
 voided official draws and removed test draws never count.
 
-Test Mode is enabled by default on the shared dev frontend only for administrators,
-off elsewhere, and captured when a draw starts. Test draws and weighted drafts use
+Test Mode is enabled by default on the shared dev frontend only for administrators.
+Its control is available only on stable dev and local development builds, never on the
+production site or other production builds; local development defaults to off. The mode
+is captured when a draw starts. Test draws and weighted drafts use
 separate private RTDB paths `loot_history/v1/test_draws` and `loot_history/v1/test_pending`;
 they cannot enter official aggregates. Test removal replaces the results with a
 tombstone to prevent replay. Official history is retained: administrators may void
