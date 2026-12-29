@@ -343,7 +343,7 @@ controller-change reload. Other open tabs may still acquire the new worker.
 A per-build session guard prevents repeated automatic reloads of stale clients.
 Older clients need to load this release once to acquire the new mechanism.
 
-**Admin → App Updates** (ADMIN/CO_ADMIN) changes the shared Firebase
+**Admin → App Updates** (ADMIN only) changes the shared Firebase
 `app_update_policy` policy in real time: `enabled` (boolean) and
 `intervalMinutes` (5, 15, 30, 60 or 120). A successful read of an absent node
 uses enabled/5 minutes; unavailable or malformed policy stays manual-only.
@@ -355,7 +355,7 @@ Before deployment, review and merge only `rules.app_update_policy` from
 `firebase/app-updates.rules.json` into the **existing** RTDB rules. Do not replace
 the full ruleset. Ensure no ancestor grants allow unauthorized writes and that
 users cannot self-assign privileged roles. The fragment allows a public read,
-Discord custom-auth ADMIN/CO_ADMIN writes only, the two expected fields, bounded
+Discord custom-auth ADMIN writes only, the two expected fields, bounded
 intervals and no deletion. Test rules in an isolated emulator before publishing.
 No live rules or data are changed by this repository.
 

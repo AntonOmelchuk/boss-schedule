@@ -28,11 +28,19 @@ test("update rule fragment permits public policy reads but restricts writes and 
   assert.equal(policy[".read"], true);
   assert.match(policy[".write"], /auth.token.discord_id == auth.uid/);
   assert.match(policy[".write"], /'ADMIN'/);
-  assert.match(policy[".write"], /'CO_ADMIN'/);
+  assert.doesNotMatch(policy[".write"], /'CO_ADMIN'|'CO-ADMIN'/);
+  assert.equal(policy[".write"], "auth != null && auth.token.firebase.sign_in_provider == 'custom' && " +
+    "auth.token.discord_id == auth.uid && root.child('users').child(auth.uid).child('role').val() == 'ADMIN' && " +
+    "newData.exists()");
   assert.match(policy[".write"], /newData.exists\(\)/);
   assert.equal(policy.enabled[".validate"], "newData.isBoolean()");
   assert.equal(policy.$other[".validate"], false);
   for (const interval of [5, 15, 30, 60, 120]) {
     assert.ok(policy.intervalMinutes[".validate"].includes("newData.val() == " + interval));
   }
+});
+
+test("App Updates admin tab is visible only to ADMIN", () => {
+  const page = source("../src/pages/AdminPage/AdminPage.jsx").toString();
+  assert.match(page, /key: "APP_UPDATES",[\s\S]*?component: AppUpdatesModule,\s*allowedRoles: \[ROLES\.ADMIN\],/);
 });

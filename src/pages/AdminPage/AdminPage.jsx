@@ -127,7 +127,7 @@ const ADMIN_TABS = [
     labelKey: "tabAppUpdates",
     icon: "🔄",
     component: AppUpdatesModule,
-    allowedRoles: [ROLES.ADMIN, ROLES.CO_ADMIN],
+    allowedRoles: [ROLES.ADMIN],
   },
   {
     key: ADMIN_TAB_KEYS.SYSTEM,
