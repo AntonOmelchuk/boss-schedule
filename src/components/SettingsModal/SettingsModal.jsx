@@ -13,6 +13,7 @@ import useAuthStore from "../../store/useAuthStore";
 import { partyLink } from "../../utils/partyLink";
 import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
+import AppUpdates from "./AppUpdates";
 import DeveloperCredits from "./DeveloperCredits";
 import LanguageSwitcher from "./LanguageSwitcher";
 import RoleBadge from "./RoleBadge";
@@ -198,6 +199,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
           {isPWA && <AlertsSlider />}
 
           {/* Section 4: App & Developer Credits */}
+          <AppUpdates editing={editing} />
           <DeveloperCredits />
           <p className="text-xs leading-relaxed text-slate-400">
             {language === "ua"
