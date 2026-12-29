@@ -2,7 +2,7 @@
 
 ## Current handoff — 2026-12-29: smart updates and PWA startup
 
-- Branch `feat/smart-app-updates` targets dev base `ebf6ab58604baada692754143cafd2c18c982a8d` (merged #211). Proposed version 1.12.9.
+- [PR #213](https://github.com/AntonOmelchuk/boss-schedule/pull/213), implementation commit `7609aebb18e5a592a50fff1161b28cea89e45aa0`. Branch `feat/smart-app-updates` targets dev base `ebf6ab58604baada692754143cafd2c18c982a8d` (merged #211). Proposed version 1.12.9.
 - Single metadata-check controller: default 5 min active/online, launch/resume/focus/reconnect with 60s minimum gap, no concurrent checks, build ID detection, safe-tab-only activation, session retry loop guard. Loot, editing, dialogs and other non-read-only routes defer auto reload. Settings always provides bilingual check/update and status; no persistent release toast.
 - Admin App Updates (ADMIN/CO_ADMIN) stores enabled and 5/15/30/60/120 min in shared RTDB `app_update_policy`. Missing policy uses default; denied or malformed read is manual-only. New scoped rule fragment `firebase/app-updates.rules.json` must be validated in isolation and merged into existing rules by owner; no live writes or rule changes performed.
 - Native OS startup splash is static (iOS PNGs for 18 common device profiles, portrait/landscape; other sizes use OS fallback; Android manifest). HTML splash uses existing animated logo on black with reduced-motion support and no text or artificial delay; native images excluded from precache. Existing route loaders unchanged.
