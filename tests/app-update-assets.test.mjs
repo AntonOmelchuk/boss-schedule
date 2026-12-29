@@ -44,3 +44,13 @@ test("App Updates admin tab is visible only to ADMIN", () => {
   const page = source("../src/pages/AdminPage/AdminPage.jsx").toString();
   assert.match(page, /key: "APP_UPDATES",[\s\S]*?component: AppUpdatesModule,\s*allowedRoles: \[ROLES\.ADMIN\],/);
 });
+
+test("Settings keeps manual updates but does not expose administrator policy", () => {
+  const settings = source("../src/components/SettingsModal/AppUpdates.jsx").toString();
+  assert.doesNotMatch(settings, /copy\.automatic|policyStatus|intervalMinutes|policyText/);
+  assert.match(settings, /onClick=\{check\}/);
+  assert.match(settings, /onClick=\{update\}/);
+  const admin = source("../src/pages/AdminPage/modules/AppUpdatesModule.jsx").toString();
+  assert.match(admin, /copy\.automatic/);
+  assert.match(admin, /settings\.intervalMinutes/);
+});

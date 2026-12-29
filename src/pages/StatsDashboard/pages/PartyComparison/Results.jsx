@@ -7,7 +7,7 @@ import { BREAKPOINTS } from "../../../../constants/general";
 import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import { FULL_PARTY_SIZE } from "../../../../utils/partyAttendance";
-import { compareParties } from "../../../../utils/partyComparison";
+import { compareParties, comparisonGradient } from "../../../../utils/partyComparison";
 import { partyLink } from "../../../../utils/partyLink";
 import useDashboardSnapshot from "../../useDashboardSnapshot";
 import EventBadge from "../PartyDetails/EventBadge";
@@ -21,8 +21,10 @@ function Bars({ parties, metric, period, suffix = "", rates, max, fraction }) {
       {parties.map(({ name, color }, i) => (
         <div key={name}>
           <div className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold">
-            <Link className="wrap-anywhere hover:underline" style={{ color }} to={partyLink(name, period)}>
-              {name}
+            <Link className="flex min-w-0 items-center gap-2 text-slate-200 hover:underline"
+              to={partyLink(name, period)}>
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+              <span className="wrap-anywhere">{name}</span>
             </Link>
             <span className="shrink-0 tabular-nums">
               {fraction && values[i] != null && (
@@ -31,9 +33,9 @@ function Bars({ parties, metric, period, suffix = "", rates, max, fraction }) {
               {values[i] == null ? "—" : values[i] + suffix}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+          <div className="h-3 overflow-hidden rounded-full border border-slate-800/80 p-0.5">
             <div className="h-full rounded-full motion-safe:transition-all"
-              style={{ width: (values[i] || 0) * 100 / scale + "%", backgroundColor: color }} />
+              style={{ width: (values[i] || 0) * 100 / scale + "%", backgroundImage: comparisonGradient(i) }} />
           </div>
         </div>
       ))}
@@ -87,7 +89,12 @@ export default function Results({ names, history, rankings, refreshId }) {
         <section className="cp-panel">
           <h3><Activity />{t.daily}</h3>
           <div className="my-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
-            {parties.map((p) => <span key={p.name} style={{ color: p.color }}>● {p.name}</span>)}
+            {parties.map((p) => (
+              <span key={p.name} className="inline-flex items-center gap-2 text-slate-200">
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+                {p.name}
+              </span>
+            ))}
           </div>
           <ResponsiveContainer width="100%" height={245}>
             <LineChart data={daily} margin={{ top: 8, right: 12 }}>

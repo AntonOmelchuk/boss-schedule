@@ -8,11 +8,8 @@ import useAppUpdateStore from "../../store/useAppUpdateStore";
 export default function AppUpdates({ editing }) {
   const { language } = useTranslation();
   const copy = appUpdateTranslations[language] || appUpdateTranslations.en;
-  const { status, release, policy, policyStatus, check, update } = useAppUpdateStore();
+  const { status, release, check, update } = useAppUpdateStore();
   const busy = status === "checking" || status === "updating";
-  const policyText = policyStatus === "loading" ? copy.policyLoading
-    : policyStatus === "error" ? copy.policyUnavailable
-      : policy.enabled ? copy.enabled + " · " + policy.intervalMinutes + " " + copy.minutes : copy.disabled;
 
   return (
     <section className="space-y-3 rounded-xl border border-slate-800/90 bg-slate-950/70 p-3.5 text-left">
@@ -23,10 +20,6 @@ export default function AppUpdates({ editing }) {
         <div className="flex items-center justify-between gap-3">
           <dt className="text-slate-400">{copy.version}</dt>
           <dd className="font-mono font-semibold text-slate-200">v{version}</dd>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <dt className="text-slate-400">{copy.automatic}</dt>
-          <dd className={policy?.enabled ? "text-emerald-300" : "text-slate-400"}>{policyText}</dd>
         </div>
       </dl>
       <p role="status" className="flex items-center gap-2 text-xs text-slate-300">
