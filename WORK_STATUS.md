@@ -1,6 +1,11 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-29: 1.3.0 milestone and Epic Stats polish
+## Current handoff — 2026-12-29: instant Loot Randomizer mode switching
+
+- Branch `fix/loot-mode-switch-loader` targets dev `ae6ed8d12db0dca288fc6c9fae3fcaf895323290` (merged #214). The weekly preview loads once per page session and is reused when switching between Classic and Weighted. Explicit Refresh, retry and stale-snapshot (409) recovery invalidate the preview and fetch updated data without the full-page overlay; weighted rolls remain disabled until valid eligible data arrives. Initial roster/preview loader and roll animation are unchanged. No additional version bump (1.3.0); no backend, roles, DKP, randomizer, or persistence changes.
+- 103 Node tests passed, including two source-level lifecycle regression guards; scoped ESLint, Vite/PWA production build and diff check passed. Local Chromium executable is unavailable. Live mobile/desktop checks are pending; no official/test draw was saved.
+
+## Previous handoff — 2026-12-29: 1.3.0 milestone and Epic Stats polish (merged #214)
 
 - Branch `fix/epic-stats-release-1-3` targets dev `61ace2c25e6fb846c7ea615e4ff7e713bfe1ac49` (merged #213). Owner requested 1.3 as the release checkpoint; manifest/lockfile use SemVer 1.3.0. Build-ID update detection handles a lower numeric version. Prior builds without the new controller may require one manual reload/update.
 - Epic Stats: two compact mobile summary cards, full-row Treasury, enlarged non-desktop donut with non-overlapping swatch legend, adaptive desktop CP allocation scroll with wider category slots and persistent legend. CP comparison now uses five streak-inspired dark gradients, neutral labels/chips with small matching accent dots, and readable line accents. No business logic, API, roles, push, database or bot changes.
