@@ -40,15 +40,15 @@ const StatCards = () => {
   return (
     <div
       className="bg-slate-900/30 backdrop-blur-md border border-slate-800 rounded-2xl
-        p-2 md:p-4 xl:p-6 shadow-xl flex flex-col gap-6"
+        p-2 md:p-4 xl:p-6 shadow-xl flex flex-col gap-4 sm:gap-6"
     >
       <Header />
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-4">
         <Card title={t.epicTotals.farmed} value={total_farmed} />
         <Card title={t.epicTotals.shared} value={total_shared} />
 
         {/* Treasury Card */}
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span className="text-base text-amber-300 uppercase font-semibold">{t.epicTotals.treasury}</span>
             <span className="text-2xl font-extrabold text-amber-400 tabular-nums">{unassigned_count}</span>

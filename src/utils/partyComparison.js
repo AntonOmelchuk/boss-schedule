@@ -2,7 +2,8 @@ import { EVENT_FIELDS } from "./partyAttendance.js";
 import { matchParty, partyBreakdown, partySummary } from "./partyDetails.js";
 import { partyLoot } from "./partyLoot.js";
 
-export const COLORS = ["#38bdf8", "#c084fc", "#fbbf24", "#34d399", "#fb7185"];
+// Muted, distinct tones for CP chips, bars and trend lines on dark surfaces.
+export const COLORS = ["#7fa9c5", "#aa9acb", "#c5aa76", "#7eaf9c", "#c88f9b"];
 
 export function comparisonOptions(timeline) {
   const columns = new Set();
