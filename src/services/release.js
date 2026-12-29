@@ -1,75 +1,49 @@
 // The published metadata is excluded from Workbox's precache. A release can
 // have the same package version as the previous one (e.g. a small hotfix).
 export async function latestRelease() {
-  const response = await fetch("/version.json", {
-    cache: "no-store",
-    signal: AbortSignal.timeout?.(10000),
-  });
-  if (!response.ok) throw new Error("Cannot read release");
-  const { build, version } = await response.json();
-  if (typeof build !== "string" || !build || typeof version !== "string" || !version) {
-    throw new Error("Invalid release");
-  }
-  return { build, version };
-}
-
-export function watchReleases(current, notify) {
-  let checking = false;
-  let disposed = false;
-  let lastCheck = 0;
-  let announced;
-  async function check() {
-    if (checking || document.hidden || !navigator.onLine || Date.now() - lastCheck < 60000) return;
-    checking = true;
-    try {
-      const next = await latestRelease();
-      if (disposed) return;
-      lastCheck = Date.now();
-      if (next.build === current) {
-        if (announced) notify(null);
-        announced = undefined;
-      } else if (announced !== next.build) {
-        announced = next.build;
-        notify(next);
-      }
-    } catch {
-      // Offline, timeout or a deployment in progress. Keep the current app usable.
-    } finally {
-      checking = false;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch("/version.json", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("Cannot read release");
+    const { build, version } = await response.json();
+    if (typeof build !== "string" || !build || typeof version !== "string" || !version) {
+      throw new Error("Invalid release");
     }
+    return { build, version };
+  } finally {
+    clearTimeout(timeout);
   }
-
-  check();
-  document.addEventListener("visibilitychange", check);
-  window.addEventListener("online", check);
-  const timer = setInterval(check, 30 * 60000);
-  return () => {
-    disposed = true;
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", check);
-    window.removeEventListener("online", check);
-  };
 }
 
 // Only the tab which requested the update should reload. Other tabs may have
 // unsaved work, so never attach a global reload handler to controllerchange.
-export async function activateRelease(container) {
+export async function activateRelease(container, allowed = () => true) {
   const registration = await container?.getRegistration();
-  if (!registration) return;
+  if (!allowed()) return false;
+  if (!registration) return true;
   if (!registration.waiting) await registration.update();
+  if (!allowed()) return false;
   const worker = registration.waiting || registration.installing;
-  if (!worker) return; // Already activated in another tab.
+  if (!worker) return true; // Already activated in another tab.
 
-  await new Promise((resolve, reject) => {
+  return await new Promise((resolve, reject) => {
     const timer = setTimeout(() => finish(false), 20000);
-    function finish(ok) {
+    function finish(ok, deferred = false) {
       clearTimeout(timer);
       worker.removeEventListener("statechange", checkState);
-      if (ok) resolve();
+      if (deferred) resolve(false);
+      else if (ok) resolve(true);
       else reject(new Error("Service worker update failed"));
     }
     function checkState() {
-      if (worker.state === "installed") worker.postMessage({ type: "SKIP_WAITING" });
+      if (worker.state === "installed") {
+        if (!allowed()) return finish(false, true);
+        worker.postMessage({ type: "SKIP_WAITING" });
+      }
       if (worker.state === "activated") finish(true);
       if (worker.state === "redundant") finish(false);
     }

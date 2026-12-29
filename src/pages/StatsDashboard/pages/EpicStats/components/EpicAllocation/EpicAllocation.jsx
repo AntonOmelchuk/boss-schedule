@@ -3,20 +3,16 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
-import {
-  BREAKPOINTS,
-  EPIC_COLORS,
-  SORT,
-} from "../../../../../../constants/general";
-import useMediaQuery from "../../../../../../hooks/useMediaQuery";
+import { EPIC_COLORS, SORT } from "../../../../../../constants/general";
+import useTranslation from "../../../../../../hooks/useTranslation";
 import useAppStore from "../../../../../../store/useAppStore";
+import { epicAllocationWidth } from "../../../../../../utils/epicCharts";
 import { shuffleArray } from "../../../../../../utils/general";
 import CustomTooltip from "./CustomTooltip";
 import EpicPrices from "./EpicPrices";
@@ -38,7 +34,10 @@ const EpicAllocation = () => {
   const [sortBy, setSortBy] = useState(SORT.EPICS_COUNT);
   const [isPricesHovered, setIsPricesHovered] = useState(false);
 
-  const isLargeDesktop = useMediaQuery(BREAKPOINTS.IS_LARGE_DESKTOP);
+  const { language } = useTranslation();
+  const scrollLabel = language === "ua" ? "Епіки за КП — горизонтальне прокручування"
+    : "Epic items per CP — horizontal scrolling";
+  const valueLabel = "Total Value (GB)";
 
   const epicPrices = useMemo(() => {
     return epicData?.prices && Object.keys(epicData.prices).length > 0
@@ -80,11 +79,11 @@ const EpicAllocation = () => {
   return (
     <div
       className="bg-slate-900/40 backdrop-blur-md border border-slate-800
-        rounded-2xl p-6 shadow-xl flex flex-col gap-4 relative"
+        rounded-2xl p-6 shadow-xl flex min-w-0 flex-col gap-4 relative"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 z-20">
-        <div className="flex items-center">
-          <h3 className="text-xl font-bold text-slate-100 mr-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-xl font-bold text-slate-100">
             Epic Items Received per CP
           </h3>
           <EpicPrices
@@ -97,74 +96,90 @@ const EpicAllocation = () => {
       </div>
 
       {/* CHART CONTAINER */}
-      <div className="w-full h-96">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={chartData}
-            barCategoryGap="25%"
-            margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="#334155"
-              opacity={0.9}
-              vertical={true}
-              horizontal={true}
-            />
-            <XAxis
-              dataKey="cp_name"
-              stroke="#94a3b8"
-              tick={{ fontSize: isLargeDesktop ? 14 : 10 }}
-              interval={0}
-              angle={12}
-              style={{
-                marginTop: "10px",
-              }}
-            />
-            <YAxis
-              yAxisId="left"
-              stroke="#F0F0F0"
-              tick={{ fontSize: 14 }}
-              allowDecimals={false}
-            />
-            <YAxis
-              yAxisId="right"
-              orientation="right"
-              stroke="#6A6E73"
-              tick={{ fontSize: 14 }}
-              unit=" GB"
-            />
-
-            <Tooltip
-              wrapperStyle={{ outline: "none" }}
-              content={<CustomTooltip />}
-            />
-            <Legend wrapperStyle={{ fontSize: "14px" }} />
-
-            {uniqueEpics.map((epic) => (
-              <Bar
-                key={epic}
-                name={epic}
-                yAxisId="left"
-                dataKey={epic}
-                maxBarSize={30}
-                stackId="epics"
-                fill={EPIC_COLORS[epic] || "#94a3b8"}
-                radius={[2, 2, 0, 0]}
+      <div
+        className="w-full min-w-0 overflow-x-auto overscroll-x-contain focus-visible:outline-sky-400
+          [scrollbar-color:#475569_#0f172a]"
+        role="region"
+        aria-label={scrollLabel}
+        tabIndex={0}
+      >
+        <div className="h-[420px] w-full" style={{ minWidth: epicAllocationWidth(chartData.length) }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              barCategoryGap="25%"
+              margin={{ top: 20, right: 30, left: 12, bottom: 8 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#334155"
+                opacity={0.9}
+                vertical={true}
+                horizontal={true}
               />
-            ))}
-            <Bar
-              yAxisId="right"
-              dataKey="totalGB"
-              name="Total Value (GB)"
-              stackId="value"
-              fill="#6A6E73"
-              maxBarSize={30}
-              radius={[4, 4, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+              <XAxis
+                dataKey="cp_name"
+                stroke="#94a3b8"
+                tick={{ fontSize: 12 }}
+                interval={0}
+                angle={-45}
+                textAnchor="end"
+                tickMargin={8}
+                height={100}
+              />
+              <YAxis
+                yAxisId="left"
+                stroke="#F0F0F0"
+                tick={{ fontSize: 14 }}
+                allowDecimals={false}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                stroke="#6A6E73"
+                tick={{ fontSize: 14 }}
+                unit=" GB"
+              />
+
+              <Tooltip
+                wrapperStyle={{ outline: "none" }}
+                content={<CustomTooltip />}
+              />
+
+              {uniqueEpics.map((epic) => (
+                <Bar
+                  key={epic}
+                  name={epic}
+                  yAxisId="left"
+                  dataKey={epic}
+                  maxBarSize={30}
+                  stackId="epics"
+                  fill={EPIC_COLORS[epic] || "#94a3b8"}
+                  radius={[2, 2, 0, 0]}
+                />
+              ))}
+              <Bar
+                yAxisId="right"
+                dataKey="totalGB"
+                name={valueLabel}
+                stackId="value"
+                fill="#6A6E73"
+                maxBarSize={30}
+                radius={[4, 4, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-300">
+        {[...uniqueEpics.map((epic) => [epic, EPIC_COLORS[epic] || "#94a3b8"]),
+          [valueLabel, "#6A6E73"]].map(([label, color]) => (
+          <li key={label} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ backgroundColor: color }} />
+            {label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

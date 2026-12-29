@@ -1,4 +1,4 @@
-import { Dices, FlaskConical, Target, Trophy } from "lucide-react";
+import { Dices, FlaskConical, LoaderCircle, Target, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
@@ -36,25 +36,31 @@ const LootRandomizerPage = () => {
   const [preview, setPreview] = useState(null);
   const [previewError, setPreviewError] = useState(false);
   const [previewRevision, setPreviewRevision] = useState(0);
+  const [initialPreviewLoading, setInitialPreviewLoading] = useState(true);
   const [rollError, setRollError] = useState(false);
   const activeRequest = useRef(null);
   const selected = selectedEligible(parties, preview);
   const canRoll = canDraw && (!weighted || Boolean(preview && selected.length));
-  const refreshPreview = () => setPreviewRevision((value) => value + 1);
-  usePagePending(partiesLoading || (weighted && !preview && !previewError));
-
-  useEffect(() => {
-    if (!weighted) return;
-    const controller = new AbortController();
+  const refreshPreview = () => {
+    setInitialPreviewLoading(false);
     setPreview(null);
     setPreviewError(false);
+    setPreviewRevision((value) => value + 1);
+  };
+  usePagePending(partiesLoading || (weighted && initialPreviewLoading));
+
+  // The weekly snapshot belongs to the page session, not to the selected mode.
+  useEffect(() => {
+    const controller = new AbortController();
     fetchWeeklyPreview(controller.signal, previewRevision > 0).then((value) => {
       if (!controller.signal.aborted) setPreview(value);
     }).catch(() => {
       if (!controller.signal.aborted) setPreviewError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setInitialPreviewLoading(false);
     });
     return () => controller.abort();
-  }, [weighted, previewRevision]);
+  }, [previewRevision]);
 
   useEffect(() => () => activeRequest.current?.abort(), []);
 
@@ -147,7 +153,12 @@ const LootRandomizerPage = () => {
         <div className="grid grid-cols-2 gap-2">
           {[["weighted", t.loot.weightedMode], ["classic", t.loot.classicMode]].map(([value, label]) => (
             <button key={value} aria-pressed={mode === value} disabled={rolling || saving}
-              onClick={() => { setMode(value); setRollError(false); useLootStore.setState({ shuffledParties: [] }); }}
+              onClick={() => {
+                setInitialPreviewLoading(false);
+                setMode(value);
+                setRollError(false);
+                useLootStore.setState({ shuffledParties: [] });
+              }}
               className={`rounded-xl p-2.5 text-sm font-bold cursor-pointer ${mode === value
                 ? "bg-amber-400 text-slate-950" : "bg-slate-950 text-slate-300"}`}>
               {label}
@@ -207,10 +218,15 @@ const LootRandomizerPage = () => {
               </div>
             </div>
           </div>
-        ) : previewError && (
+        ) : previewError ? (
           <div role="alert" className="flex flex-wrap justify-between gap-2 text-sm text-slate-300">
             {t.loot.previewError}
             <button onClick={refreshPreview} className="text-amber-300 cursor-pointer">{t.retry}</button>
+          </div>
+        ) : (
+          <div role="status" aria-busy="true" className="flex items-center gap-2 text-sm text-slate-400">
+            <LoaderCircle size={16} className="shrink-0 text-amber-400 motion-safe:animate-spin" aria-hidden="true" />
+            {t.loot.previewLoading}
           </div>
         ))}
         {rollError && <p role="alert" className="text-sm text-rose-300">{t.loot.weightedError}</p>}

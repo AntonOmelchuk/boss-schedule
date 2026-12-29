@@ -48,8 +48,8 @@ export default function PartyComparison({ refreshId }) {
             <button type="button" key={name} onClick={() => choose(selected.filter((key) => key !== name))}
               aria-label={`${ua ? "Прибрати" : "Remove"} ${name}`}
               className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border
-                px-3 text-sm font-bold hover:brightness-125"
-              style={{ color: COLORS[i], borderColor: COLORS[i] + "66", backgroundColor: COLORS[i] + "15" }}>
+                border-slate-700 bg-slate-900/70 px-3 text-sm font-bold text-slate-200 hover:brightness-125">
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: COLORS[i] }} />
               <span className="wrap-anywhere">{name}</span><X size={16} className="shrink-0" />
             </button>
           ))}

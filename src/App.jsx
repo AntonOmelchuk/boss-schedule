@@ -6,6 +6,7 @@ import { lazy, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { ActivityReporter } from "./components/SettingsModal/Diagnostics";
+import AppUpdateManager from "./components/UI/AppUpdateManager";
 import LoadBoundary from "./components/UI/LoadBoundary";
 import { PageLoading } from "./components/UI/PageLoading";
 import { CATEGORIES, EVENT_TYPES } from "./constants/general";
@@ -150,6 +151,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <AppUpdateManager />
       {/* Global Maintenance Guard Overlay (handles full or route-specific locking) */}
       <MaintenanceGuard maintenanceStatus={maintenanceStatus}>
         <MainLayout>

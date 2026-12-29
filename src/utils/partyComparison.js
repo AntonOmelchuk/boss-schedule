@@ -2,7 +2,20 @@ import { EVENT_FIELDS } from "./partyAttendance.js";
 import { matchParty, partyBreakdown, partySummary } from "./partyDetails.js";
 import { partyLoot } from "./partyLoot.js";
 
-export const COLORS = ["#38bdf8", "#c084fc", "#fbbf24", "#34d399", "#fb7185"];
+// Inspired by the existing Maximum Attendance Streak gradients, with lighter line accents.
+export const COMPARISON_PALETTE = [
+  { color: "#d985a0", from: "#4c0519", to: "#a82d53" },
+  { color: "#83a5ed", from: "#172554", to: "#3157b8" },
+  { color: "#72c2a9", from: "#022c22", to: "#16866b" },
+  { color: "#dfbc57", from: "#946711", to: "#d3a51d" },
+  { color: "#b29ae7", from: "#1e1b4b", to: "#8050cf" },
+];
+export const COLORS = COMPARISON_PALETTE.map(({ color }) => color);
+
+export function comparisonGradient(index) {
+  const { from, to } = COMPARISON_PALETTE[index];
+  return `linear-gradient(to right, ${from}, ${to})`;
+}
 
 export function comparisonOptions(timeline) {
   const columns = new Set();

@@ -329,11 +329,44 @@ Snapshots expire after 24 hours. Browsers that block storage still support live 
 Deploy the analytics API before the frontend. Clients fall back to the existing DKP endpoints
 if the new combined endpoint returns 404. Castles and Clan Halls still use live data.
 
-Every production build emits `/version.json` with the app version and a build ID.
-It stays outside the service worker cache. The app checks when opened or resumed,
-when back online, and every 30 minutes while visible. **Update now** activates the new
-worker and reloads only that tab. **Later** dismisses the current notice. Existing
-clients need to load the first release with this check before they can show it.
+Every deployed build emits `/version.json` with the app version and a build ID.
+It stays outside the service worker cache; the build ID detects hotfixes even when
+the version number is unchanged. Active, online sessions check every 5 minutes
+by default, on launch, resume, focus and reconnect, with a minimum 60-second gap
+between automatic attempts and no concurrent checks. The app activates a waiting
+service worker and reloads only an idle tab on Respawn or read-only Statistics
+pages; it defers when a dialog/editor is open or on Loot Randomizer, Admin,
+Schedule, Marketplace and other routes. Manual **Check for updates** and **Update
+now** are in Settings, including when automatic checks are disabled. Manual
+update reloads the current tab; finish unsaved work first. There is no global
+controller-change reload. Other open tabs may still acquire the new worker.
+A per-build session guard prevents repeated automatic reloads of stale clients.
+Older clients need to load this release once to acquire the new mechanism.
+
+**Admin → App Updates** (ADMIN only) changes the shared Firebase
+`app_update_policy` policy in real time: `enabled` (boolean) and
+`intervalMinutes` (5, 15, 30, 60 or 120). A successful read of an absent node
+uses enabled/5 minutes; unavailable or malformed policy stays manual-only.
+This uses the existing RTDB connection; polling only fetches the tiny metadata
+file from the frontend host, not the analytics API. Dev and production share
+the same policy.
+
+Before deployment, review and merge only `rules.app_update_policy` from
+`firebase/app-updates.rules.json` into the **existing** RTDB rules. Do not replace
+the full ruleset. Ensure no ancestor grants allow unauthorized writes and that
+users cannot self-assign privileged roles. The fragment allows a public read,
+Discord custom-auth ADMIN writes only, the two expected fields, bounded
+intervals and no deletion. Test rules in an isolated emulator before publishing.
+No live rules or data are changed by this repository.
+
+**PWA startup:** black native splash and alliance logo. Android uses the
+manifest theme/background and existing icons; iOS uses static startup PNGs for
+common iPhone/iPad portrait and landscape resolutions. Unsupported resolutions
+use the OS fallback. The HTML shell shows the animated logo with no Loading text
+until React replaces it, with reduced-motion support and no artificial delay.
+Native OS splash animation is not controlled by web apps. Startup PNGs are not
+pre-cached; only the matching platform image is used. Run
+`bash scripts/generate-startup-images.sh` (ImageMagick) to regenerate them.
 
 The PWA downloads large optional modules on demand, including admin tools, Iron Gates,
 tournaments and chart libraries. Opening a feature for the first time needs a connection.
