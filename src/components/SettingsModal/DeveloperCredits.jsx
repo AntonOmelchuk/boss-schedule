@@ -1,4 +1,3 @@
-import { version } from "../../../package.json";
 import useTranslation from "../../hooks/useTranslation";
 
 const DeveloperCredits = () => {
@@ -6,7 +5,7 @@ const DeveloperCredits = () => {
   return (
     <div
       className="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80 flex items-center justify-between
-        ext-xs"
+        text-xs"
     >
       <div className="flex items-center gap-2">
         <span className="text-slate-400">{t.createdBy}</span>
@@ -14,7 +13,6 @@ const DeveloperCredits = () => {
           toBe
         </span>
       </div>
-      <span className="text-slate-500 font-mono">v{version}</span>
     </div>
   );
 };

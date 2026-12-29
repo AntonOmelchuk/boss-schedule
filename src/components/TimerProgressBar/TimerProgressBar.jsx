@@ -45,7 +45,8 @@ const TimerProgressBar = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/10 backdrop-blur-md flex items-center justify-center p-4">
+    <div data-update-block className="fixed inset-0 z-50 bg-slate-950/10 backdrop-blur-md
+      flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div
           className="w-full bg-slate-900/40 border border-slate-800 rounded-2xl p-5

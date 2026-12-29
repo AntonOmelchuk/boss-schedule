@@ -35,6 +35,7 @@ export default defineConfig({
       injectManifest: {
         globIgnores: [
           "**/version.json",
+          "**/startup/*.png",
           "**/{AdminPage,IronGatesPage,TournamentPage,RechartsWrapper,CartesianChart}-*.js",
           "**/{EpicStats,Bar,Line,Legend,CustomTreemap,EventDeepDive,CPProgressLineChart}-*.js",
         ],
@@ -47,8 +48,8 @@ export default defineConfig({
         name: "The 3rd Side",
         short_name: "The 3rd Side",
         description: "Alliance statistics and party attendance scanner",
-        theme_color: "#0f172a",
-        background_color: "#020617",
+        theme_color: "#000000",
+        background_color: "#000000",
         display: "standalone",
         start_url: "/",
         scope: "/",

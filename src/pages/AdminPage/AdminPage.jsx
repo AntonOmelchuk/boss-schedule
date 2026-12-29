@@ -7,6 +7,7 @@ import { ADMIN_TAB_KEYS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
 import TabButton from "./components/TabButton";
+import AppUpdatesModule from "./modules/AppUpdatesModule";
 import BotTestsModule from "./modules/BotTestsModule";
 import ClanRosterModule from "./modules/ClanRosterModule";
 import CpManagementModule from "./modules/CpManagementModule";
@@ -119,6 +120,13 @@ const ADMIN_TABS = [
     labelKey: "tabBotTests",
     icon: "🧪",
     component: BotTestsModule,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    key: "APP_UPDATES",
+    labelKey: "tabAppUpdates",
+    icon: "🔄",
+    component: AppUpdatesModule,
     allowedRoles: [ROLES.ADMIN],
   },
   {

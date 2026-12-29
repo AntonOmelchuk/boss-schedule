@@ -1,6 +1,16 @@
 # Respawn — Frontend work status
 
-## Current handoff — 2026-12-28: hide Test Mode from production
+## Current handoff — 2026-12-29: smart updates and PWA startup
+
+- [PR #213](https://github.com/AntonOmelchuk/boss-schedule/pull/213), implementation commit `7609aebb18e5a592a50fff1161b28cea89e45aa0`. Branch `feat/smart-app-updates` targets dev base `ebf6ab58604baada692754143cafd2c18c982a8d` (merged #211). Proposed version 1.12.9.
+- Single metadata-check controller: default 5 min active/online, launch/resume/focus/reconnect with 60s minimum gap, no concurrent checks, build ID detection, safe-tab-only activation, session retry loop guard. Loot, editing, dialogs and other non-read-only routes defer auto reload. Settings always provides bilingual check/update and status; no persistent release toast.
+- Admin App Updates (ADMIN only, owner's clarification) stores enabled and 5/15/30/60/120 min in shared RTDB `app_update_policy`. Missing policy uses default; denied or malformed read is manual-only. New scoped rule fragment `firebase/app-updates.rules.json` must be validated in isolation and merged into existing rules by owner; no live writes or rule changes performed.
+- Native OS startup splash is static (iOS PNGs for 18 common device profiles, portrait/landscape; other sizes use OS fallback; Android manifest). HTML splash uses existing animated logo on black with reduced-motion support and no text or artificial delay; native images excluded from precache. Existing route loaders unchanged.
+- Validation: 95 Node tests, scoped ESLint and production PWA build. Full ESLint retains two pre-existing max-len errors (FeatureAnnouncement and ScheduleBuilder). Browser UI harness was attempted but local Chromium binary is unavailable; actual deployed iOS/Android startup and service-worker lifecycle require device smoke testing. Firebase rules structurally tested, not emulator-tested. No backend/bot changes.
+- Follow-up: Vercel Preview v1.12.9 deployed successfully; manual version check and Settings EN/UA confirmed in live browser. Logged-in Firebase console confirmed root read/write deny, administrator-only role writes, and absent app_update_policy. Owner requested ADMIN-only management; CO_ADMIN excluded from both tab and RTDB write. Updated rule and admin-tab regression tests passed, along with scoped ESLint. The new rule is not yet published.
+- Next: review PR, validate and publish scoped Firebase rule changes independently, merge frontend to dev; verify Settings EN/UA, admin policy changes, two-build hotfix in ordinary browser/PWA and safe deferral during test loot on shared dev, then production. Do not test official writes.
+
+## Previous handoff — 2026-12-28: hide Test Mode from production
 
 - [PR #211](https://github.com/AntonOmelchuk/boss-schedule/pull/211), implementation commit `a47c69b22d5756d2bf7e5e85721fd8c8687e12ce`; branch `fix/loot-test-mode-visibility` targets dev `b900e455dab5211755018fa13585bc1d129de5a7` (merged #209). Owner explicitly requested no version bump; package and lockfile remain 1.12.8.
 - Only administrators on stable dev/local development can see or activate the Loot Randomizer Test Mode switch. Stable dev defaults on, local development off. Production and other production builds have no switch and use official mode. Admin test history is unchanged; public Played / Won remains official-only.

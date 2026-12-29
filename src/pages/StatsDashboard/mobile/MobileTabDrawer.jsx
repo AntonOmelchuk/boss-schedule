@@ -15,7 +15,7 @@ const MobileTabDrawer = ({ isOpen, onClose, activeTab, setActiveTab }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
+    <div data-update-block className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
       {/* Backdrop */}
       <div
         onClick={onClose}

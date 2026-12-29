@@ -12,6 +12,7 @@ const Dropdown = ({ setIsDropdownOpen }) => {
     <>
       {/* Invisible dismiss overlay for clicks outside the tactical dropdown menu */}
       <div
+        data-update-block
         className="fixed inset-0 z-40 cursor-default"
         onClick={() => setIsDropdownOpen(false)}
       />

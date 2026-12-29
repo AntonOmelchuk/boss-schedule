@@ -379,6 +379,7 @@ export default {
       tabCps: "Список КП",
       tabClans: "Клани",
       tabSystem: "Статус Системи",
+      tabAppUpdates: "Оновлення застосунку",
       tabLootPolicy: "Розподіл луту",
       lootHistory: {
         settings: "Правила",
@@ -1324,6 +1325,7 @@ export default {
       tabCps: "CP List",
       tabClans: "Clan roster",
       tabSystem: "System Status",
+      tabAppUpdates: "App Updates",
       tabLootPolicy: "Loot Distribution",
       lootHistory: {
         settings: "Settings",

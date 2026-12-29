@@ -40,7 +40,7 @@ const FilterModal = ({ isOpen, onClose, t }) => {
   const isAllChecked = Object.values(filters).every(Boolean);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div data-update-block className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop overlay */}
       <div
         className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity"

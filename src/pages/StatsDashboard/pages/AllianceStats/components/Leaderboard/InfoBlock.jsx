@@ -76,7 +76,7 @@ const InfoBlock = ({ viewMode }) => {
         </button>
 
         {isOpenMobile && (
-          <div className="fixed inset-0 z-99 flex items-end justify-center">
+          <div data-update-block className="fixed inset-0 z-99 flex items-end justify-center">
             {/* Backdrop */}
             <div
               onClick={() => setIsOpenMobile(false)}
