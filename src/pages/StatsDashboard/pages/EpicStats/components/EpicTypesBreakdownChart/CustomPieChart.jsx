@@ -9,7 +9,7 @@ const CustomPieChart = ({ chartData, totalFarmed }) => {
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
 
   return (
-    <div className="w-full lg:w-1/2 flex flex-1 xl:flex-none flex-col items-center">
+    <div className="w-full min-w-0 min-[1280px]:w-1/2 flex flex-1 xl:flex-none flex-col items-center">
       <h3 className="text-base font-bold text-slate-100 mb-2 self-start">
         Epic Bosses Share (%)
       </h3>
@@ -17,7 +17,7 @@ const CustomPieChart = ({ chartData, totalFarmed }) => {
         Distribution ratio of all farmed epic items
       </p>
 
-      <div className="w-full h-75 relative">
+      <div className="w-full h-64 sm:h-75 relative">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -26,15 +26,12 @@ const CustomPieChart = ({ chartData, totalFarmed }) => {
               nameKey="name"
               cx="50%"
               cy="50%"
-              innerRadius={isDesktop ? 90 : 60}
-              outerRadius={isDesktop ? 140 : 90}
+              innerRadius={isDesktop ? 90 : "55%"}
+              outerRadius={isDesktop ? 140 : "92%"}
               paddingAngle={3}
               stroke="none"
-              label={<CustomLabel />}
-              labelLine={{
-                stroke: "#475569",
-                strokeWidth: isDesktop ? 1.5 : 0.5,
-              }}
+              label={isDesktop ? <CustomLabel /> : false}
+              labelLine={isDesktop ? { stroke: "#475569", strokeWidth: 1.5 } : false}
             >
               {chartData.map((entry) => (
                 <Cell key={entry.name} fill={entry.fill} />
@@ -56,6 +53,17 @@ const CustomPieChart = ({ chartData, totalFarmed }) => {
           </span>
         </div>
       </div>
+      {!isDesktop && (
+        <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-2 pt-3 text-xs sm:text-sm">
+          {chartData.map(({ name, fill, value }) => (
+            <li key={name} className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: fill }} />
+              <span className="min-w-0 flex-1 font-medium text-slate-300 wrap-anywhere">{name}</span>
+              <span className="shrink-0 font-semibold text-slate-100 tabular-nums">{value}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

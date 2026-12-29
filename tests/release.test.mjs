@@ -7,7 +7,7 @@ import { canReloadAutomatically, createReleaseController } from "../src/services
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture({ path = "/", build = "new", fail = false, storage = new Map() } = {}) {
+function fixture({ path = "/", build = "new", version = "1.12.8", fail = false, storage = new Map() } = {}) {
   let now = 100000;
   let next = build;
   let error = fail;
@@ -41,7 +41,7 @@ function fixture({ path = "/", build = "new", fail = false, storage = new Map() 
       reads++;
       if (readGate) await readGate;
       if (error) throw new Error("failed");
-      return { build: next, version: "1.12.8" };
+      return { build: next, version };
     },
     activate: async (_container, allowed) => {
       activations++;
@@ -250,4 +250,19 @@ test("allow regular browser reloads and surface failed waiting workers", async (
   await activateRelease({ getRegistration: async () => undefined });
   const waiting = Object.assign(new EventTarget(), { state: "redundant" });
   await assert.rejects(activateRelease({ getRegistration: async () => ({ waiting }) }));
+});
+
+test("version checkpoint 1.3.0 updates by build identity, not semantic version order", async () => {
+  const f = fixture({ version: "1.3.0" });
+  f.controller.setPolicy(DEFAULT_UPDATE_POLICY);
+  await flush();
+  assert.equal(f.loads, 1);
+  f.controller.dispose();
+
+  const sameBuild = fixture({ build: "old", version: "1.3.0" });
+  sameBuild.controller.setPolicy(DEFAULT_UPDATE_POLICY);
+  await flush();
+  assert.equal(sameBuild.state.status, "current");
+  assert.equal(sameBuild.loads, 0);
+  sameBuild.controller.dispose();
 });

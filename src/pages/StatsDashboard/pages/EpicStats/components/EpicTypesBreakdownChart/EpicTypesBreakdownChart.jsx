@@ -26,14 +26,14 @@ const EpicTypesBreakdownChart = () => {
         fill: EPIC_COLORS[epicName] || "#64748b",
       }))
       .sort((a, b) => b.value - a.value);
-  }, [epicData]);
+  }, [epicData, totalFarmed]);
 
   if (!epicData || chartData.length === 0) return null;
 
   return (
     <div
-      className="h-100 xl:h-125 bg-slate-900/40 backdrop-blur-md border border-slate-800 rounded-2xl p-6
-        shadow-xl flex flex-col lg:flex-row gap-8 items-center w-full"
+      className="min-w-0 min-[1280px]:h-100 xl:h-125 bg-slate-900/40 backdrop-blur-md border border-slate-800
+        rounded-2xl p-4 md:p-6 shadow-xl flex flex-col min-[1280px]:flex-row gap-8 items-center w-full"
     >
       <CustomPieChart chartData={chartData} totalFarmed={totalFarmed} />
       {isDesktop && <CustomBarChart chartData={chartData} />}
