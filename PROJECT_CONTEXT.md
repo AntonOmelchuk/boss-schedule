@@ -121,3 +121,7 @@ It requires a UTC draw date, mode, entire historical participant pool, reason, a
 each lot's items and winner. Restored records identify their date and audit reason;
 weighted snapshots are not reconstructed. Backend access and duplicate protection
 are authoritative. Do not use the UI for live testing against shared dev.
+
+### Personal PWA alert state
+
+The existing mobile/installed-PWA bell remains the only opt-in UI. The new client reads device-scoped state using POST `/api/push/state` and changes one alert using POST `/api/push/alert`; the request includes the existing PushSubscription endpoint and keys, with no new Firebase client permissions. The server is authoritative. Keep legacy `/subscribe` for earlier builds. Deploy a compatible backend before updating the frontend.
