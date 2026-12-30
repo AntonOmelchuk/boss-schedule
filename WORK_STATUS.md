@@ -1,5 +1,10 @@
 # Respawn — Frontend work status
 
+## Offline handler — 2026-12-30
+
+- Proposed branch `feat/offline-handler` from dev 5f11c201. Browser online/offline/resume events drive a bilingual full-screen state. An initial offline launch defers the app; a mid-session interruption leaves mounted pages and unsaved inputs intact behind an inert screen. No cached boss/loot data is presented as current. An installed service worker falls back to its precached shell for navigation failures, not API or asset requests.
+- Connectivity status reflects the browser network signal rather than individual API failures; 502/API errors remain existing errors. A first visit with no cached app shell still requires internet. Device/browser smoke test remains pending; focused Node test and changed-file ESLint passed.
+
 ## Current handoff — 2026-12-29: System diagnostics
 
 - Branch `feat/system-diagnostics` from dev `365b5334f0fc1bc0395c162429e770884ae23622`. Proposed, not merged or deployed.
@@ -148,3 +153,4 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+

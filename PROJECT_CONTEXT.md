@@ -1,6 +1,10 @@
 # Respawn — Frontend context
 Last reviewed: 2026-12-29, dev 61ace2c2 (1.12.9, PR #213 merged); owner requested the next public milestone 1.3.0.
 
+## Offline handling
+
+The offline boundary uses browser connectivity events and keeps already-mounted pages inert while disconnected, preserving in-memory form state until reconnect. On initial offline launch, network-dependent screen initialization is deferred. Installed service workers may serve the existing precached app shell for navigation failures only; API responses and private data are not cached. HTTP API failures are not interpreted as lost internet. Initial uncached visits still require connectivity.
+
 ## Shared project map
 
 Respawn is the Lineage II alliance management project (The 3rd Side / Iron Gates), not a single repository.
@@ -113,3 +117,4 @@ do not test official mutations against live data.
 ## System diagnostics contract
 
 - System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
+
