@@ -11,7 +11,8 @@ import useTranslation from "../../../../hooks/useTranslation";
 import useAppStore from "../../../../store/useAppStore";
 import useAuthStore from "../../../../store/useAuthStore";
 import { getBossColor, getDiplomacyConfig } from "../../../../utils/general";
-import { subscribeUserToPush } from "../../../../utils/pushNotifications";
+import { shouldShowAlertBell } from "../../../../utils/pushAlertState";
+import { updatePushAlert } from "../../../../utils/pushNotifications";
 import AlertButton from "./AlertButton";
 
 const AllEventsItem = ({
@@ -35,7 +36,7 @@ const AllEventsItem = ({
   const isPWA = useIsPWA();
 
   const pushAlerts = useAppStore((state) => state.pushAlerts);
-  const togglePushAlert = useAppStore((state) => state.togglePushAlert);
+  const pushSyncPending = useAppStore((state) => state.pushSyncPending);
   const defaultLeadTime = useAppStore((state) => state.defaultLeadTime);
 
   const { user } = useAuthStore();
@@ -46,34 +47,23 @@ const AllEventsItem = ({
   const now = Date.now();
   const timeToSpawnMs = ts - now;
   const isPast = timeToSpawnMs < 0;
-  const minutesToSpawn = Math.floor(timeToSpawnMs / (1000 * 60));
-
-  const effectiveLeadTime = alertData?.leadTimeMinutes ?? defaultLeadTime;
-  const shouldHideBell =
-    minutesToSpawn < 15 || minutesToSpawn <= effectiveLeadTime;
+  const showBell = shouldShowAlertBell(alertData, timeToSpawnMs, defaultLeadTime);
 
   const handleBellClick = async (e) => {
     e.stopPropagation();
-
-    const newAlerts = { ...pushAlerts };
-    const isCurrentlyActive = !!newAlerts[id];
-
-    if (isCurrentlyActive) {
-      delete newAlerts[id];
-    } else {
-      if (Object.keys(newAlerts).length >= 5) {
-        alert(t.maxAlerts);
-        return;
-      }
-      newAlerts[id] = { leadTimeMinutes: defaultLeadTime };
-    }
+    const current = useAppStore.getState();
+    if (current.pushSyncPending) return;
+    const active = !!current.pushAlerts[id];
 
     try {
-      togglePushAlert(id);
-      await subscribeUserToPush(newAlerts, language, user?.discord_id || null);
+      await updatePushAlert({
+        eventId: id,
+        alert: active ? null : { leadTimeMinutes: defaultLeadTime },
+        language,
+        discordId: user?.discord_id || null,
+      });
     } catch (err) {
       console.error("Failed to sync push subscription:", err);
-      togglePushAlert(id);
       alert(`${t.error} ${err.message}`);
     }
   };
@@ -144,9 +134,11 @@ const AllEventsItem = ({
         )}
       </div>
 
-      {!shouldHideBell && isPWA && (
+      {showBell && isPWA && (
         <div className="shrink-0">
           <AlertButton
+            disabled={pushSyncPending}
+            eventName={name}
             isAlertActive={isAlertActive}
             handleBellClick={handleBellClick}
             leadTimeMinutes={alertData?.leadTimeMinutes}
@@ -158,3 +150,4 @@ const AllEventsItem = ({
 };
 
 export default AllEventsItem;
+

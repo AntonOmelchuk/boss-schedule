@@ -113,3 +113,8 @@ do not test official mutations against live data.
 ## System diagnostics contract
 
 - System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
+
+
+### Personal PWA alert state
+
+The existing mobile/installed-PWA bell remains the only opt-in UI. The new client reads device-scoped state using POST `/api/push/state` and changes one alert using POST `/api/push/alert`; the request includes the existing PushSubscription endpoint and keys, with no new Firebase client permissions. The server is authoritative. Keep legacy `/subscribe` for earlier builds. Deploy a compatible backend before updating the frontend.

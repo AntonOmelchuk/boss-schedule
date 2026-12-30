@@ -148,3 +148,9 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+
+
+## PWA alert reconciliation — 2026-12-30
+
+Proposed branch `fix/pwa-alert-reconciliation` based on dev 5f11c201; coordinated backend branch `fix/pwa-alert-reconciliation` based on 0cb6d652. Mobile PWA only; no desktop web-push expansion. Restore state on launch/resume/notification/reconnect; one-shot alerts are removed after successful dispatch, recurring alerts remain armed. Active bells remain cancelable inside the lead window. Existing cache is retained on a failed read. Preserve prior local notification permissions and the five-alert limit.
+Validation: three focused Node tests and changed-file ESLint; full current-dev build, real iOS/Android delivery and live Firebase not verified. Backend must be deployed before frontend rollout; no live sends, database/rule changes or deployment requested. Offline handler, selective skeletons and count badges are separate work.

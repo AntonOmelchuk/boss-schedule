@@ -1,5 +1,5 @@
 import { Calendar, LayoutGrid } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import AllEventsItemSkeleton from "../../components/skeletons/AllEventsItemSkeleton";
 import MainBlockSkeleton from "../../components/skeletons/MainBlockSkeleton";
@@ -17,17 +17,9 @@ const MainPage = () => {
   const { t } = useTranslation();
   const canShowCalendar = useMediaQuery("(min-width: 1800px)");
 
-  const eventsData = useAppStore((state) => state.events);
-  const cleanExpiredAlerts = useAppStore((state) => state.cleanExpiredAlerts);
   const isRespawnLoading = useAppStore((state) => state.isRespawnLoading);
 
   const [viewMode, setViewMode] = useState(RESPAWN_DATA_VIEW.GRID);
-
-  useEffect(() => {
-    if (eventsData?.length) {
-      cleanExpiredAlerts(eventsData);
-    }
-  }, [eventsData, cleanExpiredAlerts]);
 
   const toggleViewMode = () => {
     setViewMode((prev) =>
@@ -79,3 +71,4 @@ const MainPage = () => {
 };
 
 export default MainPage;
+
