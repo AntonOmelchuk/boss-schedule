@@ -196,3 +196,10 @@ Public Loot Randomizer counts already use the shared official endpoint, so no ba
 Six focused Node tests and scoped ESLint passed. A local fixture using current backend aggregation
 verified mixed Classic, Weighted and manual draws, void exclusion and test isolation.
 No deployed UI/device verification, live data writes, rules changes, merge or deployment performed.
+
+
+### Combined clan flags
+
+Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.
+
+Feature branch: `feat/combined-clan-flags`, based on `f0f73e0`. Targeted roster/crest tests: 14 passed; scoped ESLint passed. Live Firebase rules and real writes unverified. No changes to main or production data.

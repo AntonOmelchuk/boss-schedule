@@ -478,3 +478,8 @@ Before deployment verify effective RTDB rules deny client reads/writes throughou
 `loot_history`, including inherited grants. Shared dev and production use the same
 API/data, so test mode is not a separate Firebase project. Deploy backend first;
 do not test official mutations against live data.
+
+
+### Combined clan flags
+
+Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.

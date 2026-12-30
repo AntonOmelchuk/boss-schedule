@@ -10,6 +10,7 @@ import {
   allianceProfiles, clanChanges, clanDirectory, enemyDirectory, eventGroups, nameKey, ownedKeys,
   validClanName, validCrest,
 } from "../../../utils/allianceDirectory";
+import { crestFileError, validCombinedCrest } from "../../../utils/clanCrests";
 import ClanCrest from "../../CpManagement/components/ClanCrest";
 import ClanDetails from "../../CpManagement/components/ClanDetails";
 
@@ -17,8 +18,11 @@ const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-amb
   "font-bold text-slate-950 hover:bg-amber-300 cursor-pointer disabled:opacity-50";
 const secondary = "inline-flex items-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm " +
   "text-slate-200 hover:border-amber-400 cursor-pointer disabled:opacity-50";
-const fields = ["name", "displayName", "leader", "crest", "allyCrest"];
-const profile = (clan) => Object.fromEntries(fields.map((key) => [key, clan?.[key] || ""]));
+const fields = ["name", "displayName", "leader", "crest", "allyCrest", "crestMode", "combinedCrest"];
+const profile = (clan) => ({
+  ...Object.fromEntries(fields.map((key) => [key, clan?.[key] || ""])),
+  crestMode: clan?.crestMode === "combined" ? "combined" : "separate",
+});
 
 function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
   const { t } = useTranslation();
@@ -26,12 +30,44 @@ function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
   const [draft, setDraft] = useState(() => profile(original));
   const [selected, setSelected] = useState(() => ownedKeys(original, snapshot));
   const [pending, setPending] = useState(false);
+  const [reading, setReading] = useState(false);
+  const combined = draft.crestMode === "combined";
   const groups = eventGroups(snapshot);
   const names = { ...labels, name: enemies ? labels.clan : labels.sheetName, displayName: labels.display };
 
+  async function upload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const error = crestFileError(file);
+    if (error) return toast.error(labels[error]);
+    setReading(true);
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      if (!validCombinedCrest(data)) throw new Error("Invalid image");
+      const image = new Image();
+      image.src = data;
+      await image.decode();
+      if (!image.naturalWidth || !image.naturalHeight || Math.max(image.naturalWidth, image.naturalHeight) > 4096) {
+        throw new Error("Invalid image dimensions");
+      }
+      setDraft((previous) => ({ ...previous, combinedCrest: data }));
+      toast.success(labels.crestUploaded);
+    } catch {
+      toast.error(labels.crestFileInvalid);
+    } finally {
+      setReading(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || reading) return;
     const data = Object.fromEntries(fields.map((key) => [key, draft[key].trim()]));
     const other = clans.filter((row) => row.name !== original.name || row.id !== original.id);
     const duplicate = other.some((row) => [row.name, row.displayName].filter(Boolean).some((value) =>
@@ -41,6 +77,9 @@ function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
       return toast.error(labels.invalidClan);
     }
     if (!validCrest(data.crest) || !validCrest(data.allyCrest)) return toast.error(labels.invalidLink);
+    if ((combined || data.combinedCrest) && !validCombinedCrest(data.combinedCrest)) {
+      return toast.error(labels.combinedInvalid);
+    }
 
     const current = clans.find((row) => row.id === original.id && row.name === original.name);
     if (original.name && (!current || fields.some((key) => current[key] !== original[key]))) {
@@ -66,15 +105,16 @@ function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
 
   return (
     <form onSubmit={submit} className="rounded-2xl border border-amber-400/30 bg-slate-900 p-4 sm:p-6">
-      <fieldset disabled={pending} className="min-w-0 space-y-5">
+      <fieldset disabled={pending || reading} className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center gap-3">
           <Shield size={22} className="text-amber-400" />
           <h3 className="text-lg font-semibold text-white">{original.name || labels.addClan}</h3>
           <ClanCrest crest={validCrest(draft.crest) ? draft.crest : ""}
-            allyCrest={validCrest(draft.allyCrest) ? draft.allyCrest : ""} />
+            allyCrest={validCrest(draft.allyCrest) ? draft.allyCrest : ""}
+            crestMode={draft.crestMode} combinedCrest={draft.combinedCrest} large />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {fields.map((key) => {
+          {fields.slice(0, 3).map((key) => {
             const url = key === "crest" || key === "allyCrest";
             return (
               <label key={key} className="flex min-w-0 flex-col gap-1.5 text-sm text-slate-300">
@@ -94,6 +134,55 @@ function ClanEditor({ original, snapshot, clans, events, close, enemies }) {
             );
           })}
         </div>
+        <fieldset className="space-y-3 rounded-xl border border-slate-700 p-3">
+          <legend className="px-2 text-sm font-bold text-slate-300">{labels.crestMode}</legend>
+          <div className="flex flex-wrap gap-2">
+            {["separate", "combined"].map((mode) => (
+              <button key={mode} type="button" aria-pressed={draft.crestMode === mode}
+                className={draft.crestMode === mode ? primary : secondary}
+                onClick={() => setDraft((previous) => ({ ...previous, crestMode: mode }))}>
+                {mode === "combined" ? labels.combinedCrest : labels.separateCrest}
+              </button>
+            ))}
+          </div>
+          {combined ? (
+            <div className="space-y-3">
+              <label className="flex flex-col gap-1.5 text-sm text-slate-300">
+                {labels.combinedUrl}
+                <input type="url" maxLength={2048} placeholder="https://…"
+                  value={draft.combinedCrest.startsWith("data:") ? "" : draft.combinedCrest}
+                  className="h-11 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                  onChange={(e) => setDraft((previous) => ({ ...previous, combinedCrest: e.target.value }))} />
+              </label>
+              <label className="flex flex-col gap-1.5 text-sm text-slate-300">
+                {labels.uploadCrest}
+                <input type="file" accept="image/png,image/webp,image/jpeg" onChange={upload}
+                  className="max-w-full text-sm text-slate-300 file:mr-3 file:rounded file:border-0
+                    file:bg-slate-700 file:px-3 file:py-2 file:text-white" />
+              </label>
+              <p className="text-xs text-slate-400">{labels.crestUploadHint}</p>
+              {reading && <p role="status">{labels.crestReading}</p>}
+              {draft.combinedCrest && (
+                <button type="button" className={secondary}
+                  onClick={() => setDraft((previous) => ({ ...previous, combinedCrest: "" }))}>
+                  {labels.removeCombined}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {["crest", "allyCrest"].map((key) => (
+                <label key={key} className="flex flex-col gap-1.5 text-sm text-slate-300">
+                  {names[key]}
+                  <input type="url" maxLength={2048} placeholder="https://…" value={draft[key]}
+                    className="h-11 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                    onChange={(e) => setDraft((previous) => ({ ...previous, [key]: e.target.value }))} />
+                </label>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-slate-400">{labels.crestPreserved}</p>
+        </fieldset>
         {!enemies && <div className="grid gap-5 xl:grid-cols-2">
           {["siege", "ch"].map((category) => (
             <fieldset key={category} className="min-w-0">
@@ -174,9 +263,9 @@ export default function ClanRosterModule() {
           {clans.map((clan) => (
             <article key={clan.name} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
               <div className="flex items-center gap-3">
-                {clan.crest || clan.allyCrest
-                  ? <ClanCrest crest={clan.crest} allyCrest={clan.allyCrest} />
-                  : <Shield className="text-slate-400" />}
+                <ClanCrest crest={clan.crest} allyCrest={clan.allyCrest}
+                  crestMode={clan.crestMode} combinedCrest={clan.combinedCrest}
+                  fallback={<Shield className="text-slate-400" />} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-white wrap-anywhere">{clan.displayName || clan.name}</h3>
                   {!enemies && <p className="text-xs text-slate-400">

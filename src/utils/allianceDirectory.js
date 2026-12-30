@@ -100,15 +100,7 @@ export function validClanName(name) {
     !/[.#$[\]/]/u.test(name) && ![...name].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 }
 
-export function validCrest(value) {
-  if (!value) return true;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password && value.length <= 2048;
-  } catch {
-    return false;
-  }
-}
+export { validCrest } from "./clanCrests.js";
 
 export function ownsHolding(clan, owner) {
   return Boolean(owner) && [clan.name, clan.displayName].some((name) => nameKey(name) === nameKey(owner));
@@ -128,6 +120,11 @@ export function clanChanges(clan, draft, selected, events, profileOnly = false) 
     if ((!clan.id && field === "name") || (clan[field] || "") !== draft[field]) {
       updates[`clans/${id}/${field}`] = draft[field] || null;
     }
+  }
+  for (const field of ["crestMode", "combinedCrest"]) {
+    if (!Object.hasOwn(draft, field)) continue;
+    const value = field === "crestMode" && draft[field] !== "combined" ? null : draft[field] || null;
+    if ((clan[field] || null) !== value) updates[`clans/${id}/${field}`] = value;
   }
   if (profileOnly) {
     if (!clan.id) updates[`clans/${id}/enemy`] = true;
