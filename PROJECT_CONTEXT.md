@@ -97,7 +97,8 @@ Backend contract: GET/PUT /api/loot/policy, GET /api/loot/weighted/preview, POST
 ADMIN/CO_ADMIN (including legacy CO-ADMIN on the API) can open the Loot Distribution
 Settings, Analytics and History views. Server-side authorization applies to all
 admin routes. History and participation/win analytics filter by official/test scope,
-UTC save date (inclusive), CP and Classic/Weighted mode. A draw detail retains
+UTC draw date (inclusive) and CP. Analytics always combines Classic and Weighted;
+only History can filter by distribution mode. A draw detail retains
 participants, lots, winners and the weighted snapshot with per-lot probabilities
 when available. Analytics count one participation and at most one win per draw;
 voided official draws and removed test draws never count.
