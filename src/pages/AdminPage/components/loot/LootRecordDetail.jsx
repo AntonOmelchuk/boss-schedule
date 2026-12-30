@@ -66,7 +66,7 @@ const LootRecordDetail = ({ uid, scope, id, onClose, onChanged }) => {
       {record && (
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
-            <span>{new Date(record.saved_at).toLocaleString()}</span>
+            <span>{record.manual ? record.manual.draw_date : new Date(record.saved_at).toLocaleString()}</span>
             <span>{draw.mode === "weighted" ? t.loot.weightedMode : t.loot.classicMode}</span>
             <span className="text-xs text-slate-400">{l.savedBy}: {record.saved_by}</span>
             {scope === "test" && <span className="flex items-center gap-1 text-violet-300">
@@ -74,6 +74,14 @@ const LootRecordDetail = ({ uid, scope, id, onClose, onChanged }) => {
             </span>}
             {record.voided && <span className="font-bold text-rose-300">{l.voided}</span>}
           </div>
+          {record.manual && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <p className="font-bold">{l.manual.label}</p>
+              <p>{record.manual.reason}</p>
+              <p>{l.manual.recorded}: {new Date(record.saved_at).toLocaleString()}</p>
+              {draw.mode === "weighted" && <p>{l.manual.noSnapshot}</p>}
+            </div>
+          )}
           {record.voided && (
             <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm
               text-rose-200 wrap-anywhere">
