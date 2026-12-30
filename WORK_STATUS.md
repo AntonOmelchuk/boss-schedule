@@ -152,5 +152,7 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 
 ## PWA alert reconciliation — 2026-12-30
 
+[PR #218](https://github.com/AntonOmelchuk/boss-schedule/pull/218), implementation `1072fe98`; paired backend [#40](https://github.com/AntonOmelchuk/alliance-analytics/pull/40). Draft, not merged or deployed. The combined reconstructed dev source passed 115 Node tests and Vite/PWA production build; full lint has two known unrelated max-len errors.
+
 Proposed branch `fix/pwa-alert-reconciliation` based on dev 5f11c201; coordinated backend branch `fix/pwa-alert-reconciliation` based on 0cb6d652. Mobile PWA only; no desktop web-push expansion. Restore state on launch/resume/notification/reconnect; one-shot alerts are removed after successful dispatch, recurring alerts remain armed. Active bells remain cancelable inside the lead window. Existing cache is retained on a failed read. Preserve prior local notification permissions and the five-alert limit.
 Validation: three focused Node tests and changed-file ESLint; full current-dev build, real iOS/Android delivery and live Firebase not verified. Backend must be deployed before frontend rollout; no live sends, database/rule changes or deployment requested. Offline handler, selective skeletons and count badges are separate work.

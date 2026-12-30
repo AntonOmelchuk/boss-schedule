@@ -64,7 +64,11 @@ const AllEventsItem = ({
       });
     } catch (err) {
       console.error("Failed to sync push subscription:", err);
-      alert(`${t.error} ${err.message}`);
+      if (err.message === "Maximum limit of 5 active alerts reached.") {
+        alert(t.maxAlerts);
+      } else {
+        alert(`${t.error} ${err.message}`);
+      }
     }
   };
 
