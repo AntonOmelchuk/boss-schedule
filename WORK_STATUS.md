@@ -104,6 +104,12 @@
 - [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) follow-up: DKP Points summary cards use a compact 2×2 mobile grid with wrapped titles, values and details, matching CP Details. PWA Push Lead Time slider tick labels now use actual range positions and thumb insets; native 5-minute steps preserved. Chromium verified EN/UA cards at 320/390/430/767/768/1440px and exact click alignment plus keyboard steps at 320/390/1440px.
 - PR #200 is now merged; verify deployed Settings, comparison, DKP cards and slider (especially iOS Safari); preserve backend-first release dependency.
 
+## Content count badges — 2026-12-30
+
+- Proposed branch `feat/content-count-badges` from dev 5f11c201. Existing public Firebase media/video and marketplace paths provide new-item IDs; Marketplace edits and bumps do not count as new posts. Epic badge uses net increase in the total farmed statistic, not the loot distribution status or regenerated sheet row IDs. Counts are browser-local, with a silent initial baseline, read on visiting the matching visible section, and cross-tab read acknowledgment. No Web Push, authentication changes, Firebase writes, new rules, or personal telemetry.
+- Add lightweight backend `GET /api/epics/badge-count` (paired backend PR) with a five-minute visible-tab polling interval, never forcing a sheet refresh. The present Media page supports YouTube videos only; an audio badge awaits an audio content source. Epic count cannot distinguish corrections/deletions from net change.
+- Four focused Node tests and scoped ESLint passed. The reconstructed dev source with push, offline, skeleton and badge changes passed 115 Node tests and Vite/PWA production build. Full lint retains two pre-existing max-len errors. Browser/device and production API smoke tests pending; deploy compatible API before frontend.
+
 ## Historical shared checkpoint — 2026-12-27 (GitHub snapshot before docs)
 
 | Repo / branch | Head at audit | State |
@@ -148,3 +154,4 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+

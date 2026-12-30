@@ -16,6 +16,10 @@ Stable shared development: https://iron-gates-git-dev-tobe-l2.vercel.app/
 
 Both stable websites use the same live Firebase data and forward /api requests to the Render backend. A DEV label does not mean sandbox data. Verify the deployed versions independently of GitHub branch heads. The bot also uses the shared Firebase database. Never run write-oriented smoke tests, Discord broadcasts, real push sends, OAuth changes or sheet writes against live services without an explicitly approved test scope. Use mocks, fixtures and a dedicated test destination.
 
+## Navigation count badges
+
+New media and marketplace entries are counted by existing public record IDs; repeated edits/publication bumps are not new IDs. Epic badge reads `GET /api/epics/badge-count` from the existing public dashboard cache on a five-minute visible-tab cadence and uses net total-farmed increases. Device-local first successful snapshots are silent baselines, and the visible destination acknowledges them; no new Firebase writes or account tracking. The current Media page has video only, so audio needs a future source. Backend API must be deployed first.
+
 ## Cross-repository contracts
 
 - Time calculations use UTC for schedules and calendar periods; user-facing times may be localized. Clan PVP is Mon–Fri 19:00–20:00 UTC, an independent recurring event. `regroups/clanPvp/skips/YYYY-MM-DD` suppresses only its automatic Discord reminder; `disabled/YYYY-MM-DD` cancels that occurrence on the site, in /event, in automatic Discord alerts and personal Web Push. Restore removes only the selected flag. Already sent messages are not deleted. All three apps must stay aligned.
@@ -113,3 +117,4 @@ do not test official mutations against live data.
 ## System diagnostics contract
 
 - System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
+

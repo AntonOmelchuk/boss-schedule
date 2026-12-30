@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import FeatureAnnouncement from "../../components/FeatureAnnouncement/FeatureAnnouncement";
 import SettingsModal from "../../components/SettingsModal/SettingsModal";
 import BackButton from "../../components/UI/BackButton";
+import ContentCountBadge from "../../components/UI/ContentCountBadge";
 import Tab from "../../components/UI/Tab";
 import {
   MARKETPLACE_ROUTE,
@@ -14,6 +15,7 @@ import {
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useTranslation from "../../hooks/useTranslation";
 import useAuthStore from "../../store/useAuthStore";
+import { badgeForNav } from "../../utils/contentBadges";
 import BrandLogo from "./BrandLogo";
 import DiscordAuthButton from "./DiscordAuthButton";
 import UserIcon from "./UserIcon";
@@ -21,11 +23,15 @@ import UserIcon from "./UserIcon";
 const desktopTabClass =
   "px-3 py-3 text-base font-bold rounded-xl min-[1620px]:px-5";
 
-const Header = ({ announcement, onDismiss }) => {
+const Header = ({ announcement, onDismiss, badgeCounts = {} }) => {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const navBadge = (id) => {
+    const count = badgeForNav(id, badgeCounts);
+    return count > 0 ? <ContentCountBadge count={count} language={language} /> : null;
+  };
   const showIronGates = useMediaQuery("(min-width: 1620px)");
   const { user, isAuthenticated } = useAuthStore();
 
@@ -104,6 +110,7 @@ const Header = ({ announcement, onDismiss }) => {
                       isActive={isActive}
                       title={itemTitle}
                       Icon={item.icon}
+                      badge={navBadge(item.id)}
                       className={desktopTabClass}
                       activeClassName={item.activeClass}
                       inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
@@ -137,6 +144,7 @@ const Header = ({ announcement, onDismiss }) => {
                                 isActive={isSubActive}
                                 title={subTabTitle}
                                 Icon={subTab.icon}
+                                badge={navBadge(subTab.id)}
                                 className="px-4 py-2.5 text-sm font-bold rounded-xl cursor-pointer justify-start"
                                 activeClassName={item.activeClass}
                                 inactiveClassName="text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
