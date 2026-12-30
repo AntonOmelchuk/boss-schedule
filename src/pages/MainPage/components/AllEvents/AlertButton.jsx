@@ -1,7 +1,7 @@
 import AlertIcon from "../../../../components/SVG/AlertIcon";
 import useTranslation from "../../../../hooks/useTranslation";
 
-const AlertButton = ({ handleBellClick, isAlertActive, leadTimeMinutes }) => {
+const AlertButton = ({ handleBellClick, isAlertActive, leadTimeMinutes, disabled, eventName }) => {
   const { t } = useTranslation();
 
   const activeStyles = isAlertActive
@@ -10,9 +10,13 @@ const AlertButton = ({ handleBellClick, isAlertActive, leadTimeMinutes }) => {
 
   return (
     <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={isAlertActive}
+      aria-label={`${eventName} — ${t.pushLeadTimeLabel}`}
       onClick={handleBellClick}
       className={`hidden max-md:flex absolute top-3 right-3 p-1.5 rounded-lg border transition-all
-        duration-300 items-center gap-1
+        duration-300 items-center gap-1 disabled:opacity-60 disabled:cursor-wait
         ${activeStyles}`}
     >
       {/* Bell Icon */}
@@ -30,3 +34,4 @@ const AlertButton = ({ handleBellClick, isAlertActive, leadTimeMinutes }) => {
 };
 
 export default AlertButton;
+
