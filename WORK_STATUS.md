@@ -14,6 +14,8 @@
 
 ## Selective content skeletons — 2026-12-30
 
+[PR #219](https://github.com/AntonOmelchuk/boss-schedule/pull/219), implementation `52c969c1`. Draft; combined reconstructed dev source passed 115 Node tests and production PWA build.
+
 - Proposed branch `polish/selective-content-skeletons` from dev 5f11c201. Only Marketplace's loading listing grid and CP Management's initial board need new placeholders. Schedule and Media already use appropriate local skeletons. Keep the animated-logo loader for lazy routes, dashboard fetches, tournament bootstrap and loot randomizer, and preserve existing error/empty states.
 - Two focused source tests and scoped ESLint passed; real responsive browser smoke test pending. No changes to data or business logic.
 
