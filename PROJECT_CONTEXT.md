@@ -134,3 +134,8 @@ are authoritative. Do not use the UI for live testing against shared dev.
 ### Personal PWA alert state
 
 The existing mobile/installed-PWA bell remains the only opt-in UI. The new client reads device-scoped state using POST `/api/push/state` and changes one alert using POST `/api/push/alert`; the request includes the existing PushSubscription endpoint and keys, with no new Firebase client permissions. The server is authoritative. Keep legacy `/subscribe` for earlier builds. Deploy a compatible backend before updating the frontend.
+
+
+### Combined clan flags
+
+Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.

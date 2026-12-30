@@ -82,6 +82,8 @@ const CpManagementPage = () => {
         name: clan.name || id,
         crest: clan.crest || null,
         allyCrest: clan.allyCrest || null,
+        combinedCrest: clan.combinedCrest || null,
+        crestMode: clan.crestMode || null,
         cps: [],
       };
     });
@@ -222,6 +224,8 @@ const CpManagementPage = () => {
             id,
             allyCrest,
             crest,
+            combinedCrest,
+            crestMode,
             name,
             cps,
             playersCount,
@@ -229,7 +233,6 @@ const CpManagementPage = () => {
           } = column;
 
           const isUnassigned = id === UNASSIGNED_KEY;
-          const hasCrests = Boolean(allyCrest || crest);
 
           return (
             <div
@@ -246,17 +249,11 @@ const CpManagementPage = () => {
               {/* Column Header Main */}
               <div className="flex flex-col items-start gap-2 border-b border-slate-800/80 pb-2 px-1">
                 <div className="flex items-center gap-2 min-w-0">
-                  {hasCrests ? (
-                    <ClanCrest allyCrest={allyCrest} crest={crest} />
-                  ) : (
-                    <span className="text-sm shrink-0">
-                      {isUnassigned ? (
-                        <Package size="1em" />
-                      ) : (
-                        <Castle size="1em" />
-                      )}
-                    </span>
-                  )}
+                  <ClanCrest allyCrest={allyCrest} crest={crest}
+                    combinedCrest={combinedCrest} crestMode={crestMode}
+                    fallback={<span className="text-sm shrink-0">
+                      {isUnassigned ? <Package size="1em" /> : <Castle size="1em" />}
+                    </span>} />
                   <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
                     {clansMap[id]?.displayName || name}
                   </h3>

@@ -2,7 +2,6 @@ import { ChevronRight, Clock3, Shield, Users, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
 import useTranslation from "../../../../hooks/useTranslation";
-import { validCrest } from "../../../../utils/allianceDirectory";
 import { participantSides } from "../../../../utils/siegeParticipants";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 
@@ -64,8 +63,8 @@ export default function Participants({ name, lists, labels }) {
                 <ul className="mt-2 divide-y divide-slate-800">
                   {lists[side].map(({ title, clan }) => (
                     <li key={title} className="flex items-center gap-2 py-2 text-sm font-semibold wrap-anywhere">
-                      <ClanCrest crest={validCrest(clan?.crest) ? clan?.crest : null}
-                        allyCrest={validCrest(clan?.allyCrest) ? clan?.allyCrest : null}
+                      <ClanCrest crest={clan?.crest} allyCrest={clan?.allyCrest}
+                        combinedCrest={clan?.combinedCrest} crestMode={clan?.crestMode}
                         fallback={<Shield size={16} className="shrink-0 text-slate-500" />} />
                       {title}
                     </li>

@@ -10,7 +10,6 @@ import PageBadgeTitle from "../../../../components/UI/PageBadgeTitle";
 import { holdingLabels } from "../../../../constants/holdingStats";
 import useTranslation from "../../../../hooks/useTranslation";
 import { db } from "../../../../services/firebase";
-import { validCrest } from "../../../../utils/allianceDirectory";
 import { hallLocation } from "../../../../utils/clanHall";
 import {
   getHoldings,
@@ -158,9 +157,6 @@ function Picture({ sources, Icon }) {
 function HoldingCard({ row, labels, formatter, Icon }) {
   const { name, src, clan, owner, side, ts } = row;
 
-  const allyCrest = validCrest(clan?.allyCrest) ? clan?.allyCrest : null;
-  const crest = validCrest(clan?.crest) ? clan?.crest : null;
-
   const location = hallLocation(row);
   console.log("location: ", location);
 
@@ -194,8 +190,10 @@ function HoldingCard({ row, labels, formatter, Icon }) {
           className={`flex items-center gap-2 font-bold wrap-anywhere ${colors[side]}`}
         >
           <ClanCrest
-            allyCrest={allyCrest}
-            crest={crest}
+            allyCrest={clan?.allyCrest}
+            crest={clan?.crest}
+            combinedCrest={clan?.combinedCrest}
+            crestMode={clan?.crestMode}
             large
             fallback={<Shield size={22} />}
           />
