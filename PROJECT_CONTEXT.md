@@ -1,6 +1,10 @@
 # Respawn — Frontend context
 Last reviewed: 2026-12-29, dev 61ace2c2 (1.12.9, PR #213 merged); owner requested the next public milestone 1.3.0.
 
+## Offline handling
+
+The offline boundary uses browser connectivity events and keeps already-mounted pages inert while disconnected, preserving in-memory form state until reconnect. On initial offline launch, network-dependent screen initialization is deferred. Installed service workers may serve the existing precached app shell for navigation failures only; API responses and private data are not cached. HTTP API failures are not interpreted as lost internet. Initial uncached visits still require connectivity.
+
 ## Shared project map
 
 Respawn is the Lineage II alliance management project (The 3rd Side / Iron Gates), not a single repository.
@@ -118,3 +122,14 @@ do not test official mutations against live data.
 
 - System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
 
+### Manual loot restoration
+
+The Loot Distribution admin module includes Add manually for missed official draws.
+It requires a UTC draw date, mode, entire historical participant pool, reason, and
+each lot's items and winner. Restored records identify their date and audit reason;
+weighted snapshots are not reconstructed. Backend access and duplicate protection
+are authoritative. Do not use the UI for live testing against shared dev.
+
+### Personal PWA alert state
+
+The existing mobile/installed-PWA bell remains the only opt-in UI. The new client reads device-scoped state using POST `/api/push/state` and changes one alert using POST `/api/push/alert`; the request includes the existing PushSubscription endpoint and keys, with no new Firebase client permissions. The server is authoritative. Keep legacy `/subscribe` for earlier builds. Deploy a compatible backend before updating the frontend.

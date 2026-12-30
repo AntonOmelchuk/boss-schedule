@@ -1,9 +1,23 @@
 import { ExpirationPlugin } from "workbox-expiration";
-import { precacheAndRoute } from "workbox-precaching";
-import { registerRoute } from "workbox-routing";
+import { createHandlerBoundToURL, getCacheKeyForURL, precacheAndRoute } from "workbox-precaching";
+import { NavigationRoute, registerRoute } from "workbox-routing";
 import { CacheFirst } from "workbox-strategies";
 
 precacheAndRoute(self.__WB_MANIFEST || []);
+
+// A previously installed app can open a deep link offline using its precached shell.
+if (getCacheKeyForURL("/index.html")) {
+  const appShell = createHandlerBoundToURL("/index.html");
+  registerRoute(new NavigationRoute(async (context) => {
+    try {
+      return await fetch(context.request);
+    } catch {
+      return appShell(context);
+    }
+  }, {
+    denylist: [/^\/api(?:\/|\?|$)/, /^\/assets(?:\/|\?|$)/, /\.[a-z0-9]+(?:\?|$)/i],
+  }));
+}
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
@@ -56,8 +70,17 @@ self.addEventListener("push", function (event) {
     }
   }
 
-  // ОБОВ'ЯЗКОВО для Android: waitUntil гарантує відображення сповіщення
-  event.waitUntil(self.registration.showNotification(title, options));
+  // Keep notification delivery independent of optional foreground synchronization.
+  event.waitUntil(
+    self.registration.showNotification(title, options).then(async () => {
+      try {
+        const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const client of clients) client.postMessage({ type: "PUSH_ALERTS_CHANGED" });
+      } catch {
+        // Clients still reconcile when the app resumes.
+      }
+    }),
+  );
 });
 
 // Handling clicks on the notification banner
@@ -79,3 +102,4 @@ self.addEventListener("notificationclick", function (event) {
       }),
   );
 });
+

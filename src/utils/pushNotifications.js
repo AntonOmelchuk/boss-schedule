@@ -1,118 +1,89 @@
-import { LANGUAGES } from "../constants/general";
-import { BASE_URL } from "../constants/general";
+import { BASE_URL, LANGUAGES } from "../constants/general";
+import useAppStore from "../store/useAppStore";
+import { createPushAlertController } from "./pushAlertState";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
-/**
- * Converts URL-safe Base64 VAPID Key into Uint8Array required by PushManager
- */
+function supportsPush() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
 function urlBase64ToUint8Array(base64String) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
+  return Uint8Array.from(window.atob(base64), (char) => char.charCodeAt(0));
 }
 
-/**
- * Requests push permission, registers device token and syncs alert preferences with FastAPI backend.
- * @param {Object} alertsMap - Map of event IDs to alert settings, e.g. { "zaken": { "leadTimeMinutes": 30 } }
- * @param {string} language - Current app language, e.g. "uk" or "en"
- * * @param {string|null} discordId - Optional discordId if user is authenticated
- */
-export async function subscribeUserToPush(
-  alertsMap,
-  language = LANGUAGES.EN,
-  discordId = null,
-) {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    console.error(
-      "❌ [PUSH DEBUG] Push messaging is not supported in this browser.",
-    );
-    throw new Error(
-      "Push notifications are not supported by this device or browser.",
-    );
+async function getRegistration() {
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration?.active) throw new Error("Service worker is not ready yet.");
+  return registration;
+}
+
+async function requestState(path, subscription, extra = {}) {
+  const { endpoint, keys } = subscription.toJSON();
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 15000);
+  try {
+    const response = await fetch(`${BASE_URL}/api/push/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint, keys, ...extra }),
+      signal: abort.signal,
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(typeof error.detail === "string" ? error.detail : "Push state unavailable.");
+    }
+    const data = await response.json();
+    if (!data.alerts || typeof data.alerts !== "object" || Array.isArray(data.alerts)) {
+      throw new Error("Invalid push state response.");
+    }
+    return data.alerts;
+  } finally {
+    clearTimeout(timeout);
   }
+}
 
-  if (!VAPID_PUBLIC_KEY) {
-    console.error("❌ [PUSH DEBUG] VITE_VAPID_PUBLIC_KEY is missing!");
-    throw new Error(
-      "VITE_VAPID_PUBLIC_KEY is not defined in environment variables.",
-    );
-  }
+// Read without any permission prompt/subscription creation, including on resume.
+async function readAlerts() {
+  if (!supportsPush() || Notification.permission !== "granted") return {};
+  const subscription = await (await getRegistration()).pushManager.getSubscription();
+  return subscription ? requestState("state", subscription) : {};
+}
 
-  // 1. Request notification permission from browser
-  const permission = await Notification.requestPermission();
-
-  if (permission !== "granted") {
-    throw new Error("Notification permission was denied by user.");
-  }
-
-  // 2. Obtain active Service Worker registration
-  const registration = await navigator.serviceWorker.ready;
-
-  // 3. Get existing subscription or create new one safely
-  let subscription = await registration.pushManager.getSubscription();
-
-  const convertedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-
-  // If no subscription exists, create a new one
-  if (!subscription) {
-    try {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: convertedKey,
-      });
-    } catch (subErr) {
-      console.error("❌ [PUSH DEBUG] Failed to subscribe pushManager:", subErr);
-      throw subErr;
+async function writeAlert({ eventId, alert, language = LANGUAGES.EN, discordId = null }) {
+  if (!supportsPush()) throw new Error("Push notifications are not supported by this device.");
+  if (alert && Notification.permission !== "granted") {
+    // This call must remain in the direct user-gesture handler for iOS.
+    if (await Notification.requestPermission() !== "granted") {
+      throw new Error("Notification permission was denied.");
     }
   }
-
-  const subJson = subscription.toJSON();
-
-  // 4. Send subscription keys, language & user selected alerts to FastAPI backend
-  const response = await fetch(`${BASE_URL}/api/push/subscribe`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      endpoint: subJson.endpoint,
-      keys: subJson.keys,
-      lang: language,
-      alerts: alertsMap,
-      discord_id: discordId,
-    }),
+  const registration = await getRegistration();
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    if (!alert) return {};
+    if (!VAPID_PUBLIC_KEY) throw new Error("Push notifications are not configured.");
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+  }
+  return requestState("alert", subscription, {
+    event_id: eventId,
+    alert,
+    lang: language,
+    discord_id: discordId,
   });
-
-  if (!response.ok) {
-    const errData = await response.json();
-    console.error(
-      "❌ [PUSH DEBUG] Backend subscription failed:",
-      errData.detail,
-    );
-    throw new Error(
-      errData.detail || "Failed to register subscription on backend server.",
-    );
-  }
-
-  return true;
 }
 
-/**
- * Returns active subscription or null
- */
-export async function getCurrentPushSubscription() {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return null;
-  }
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    return await registration.pushManager.getSubscription();
-  } catch (err) {
-    console.error("Failed to get current push subscription:", err);
-    return null;
-  }
-}
+const controller = createPushAlertController({
+  read: readAlerts,
+  write: writeAlert,
+  apply: (alerts) => useAppStore.getState().setPushAlerts(alerts),
+  setPending: (pending) => useAppStore.getState().setPushSyncPending(pending),
+});
+
+export const refreshPushAlerts = controller.refresh;
+export const updatePushAlert = controller.update;
