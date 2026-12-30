@@ -1,5 +1,12 @@
 # Respawn — Frontend work status
 
+## Offline handler — 2026-12-30
+
+[PR #220](https://github.com/AntonOmelchuk/boss-schedule/pull/220), implementation `fc4e1901`. Prepared for owner-approved dev merge; combined reconstructed dev source passed 115 Node tests and production PWA build.
+
+- Proposed branch `feat/offline-handler` from dev 5f11c201. Browser online/offline/resume events drive a bilingual full-screen state. An initial offline launch defers the app; a mid-session interruption leaves mounted pages and unsaved inputs intact behind an inert screen. No cached boss/loot data is presented as current. An installed service worker falls back to its precached shell for navigation failures, not API or asset requests.
+- Connectivity status reflects the browser network signal rather than individual API failures; 502/API errors remain existing errors. A first visit with no cached app shell still requires internet. Device/browser smoke test remains pending; focused Node test and changed-file ESLint passed.
+
 ## Current handoff — 2026-12-29: System diagnostics
 
 - Branch `feat/system-diagnostics` from dev `365b5334f0fc1bc0395c162429e770884ae23622`. Proposed, not merged or deployed.
@@ -14,7 +21,7 @@
 
 ## Selective content skeletons — 2026-12-30
 
-[PR #219](https://github.com/AntonOmelchuk/boss-schedule/pull/219), implementation `52c969c1`. Prepared for owner-approved dev merge; combined reconstructed dev source passed 115 Node tests and production PWA build.
+[PR #219](https://github.com/AntonOmelchuk/boss-schedule/pull/219), implementation `52c969c1`. Merged into dev; combined reconstructed dev source passed 115 Node tests and production PWA build.
 
 - Proposed branch `polish/selective-content-skeletons` from dev 5f11c201. Only Marketplace's loading listing grid and CP Management's initial board need new placeholders. Schedule and Media already use appropriate local skeletons. Keep the animated-logo loader for lazy routes, dashboard fetches, tournament bootstrap and loot randomizer, and preserve existing error/empty states.
 - Two focused source tests and scoped ESLint passed; real responsive browser smoke test pending. No changes to data or business logic.

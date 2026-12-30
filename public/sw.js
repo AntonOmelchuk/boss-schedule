@@ -1,9 +1,23 @@
 import { ExpirationPlugin } from "workbox-expiration";
-import { precacheAndRoute } from "workbox-precaching";
-import { registerRoute } from "workbox-routing";
+import { createHandlerBoundToURL, getCacheKeyForURL, precacheAndRoute } from "workbox-precaching";
+import { NavigationRoute, registerRoute } from "workbox-routing";
 import { CacheFirst } from "workbox-strategies";
 
 precacheAndRoute(self.__WB_MANIFEST || []);
+
+// A previously installed app can open a deep link offline using its precached shell.
+if (getCacheKeyForURL("/index.html")) {
+  const appShell = createHandlerBoundToURL("/index.html");
+  registerRoute(new NavigationRoute(async (context) => {
+    try {
+      return await fetch(context.request);
+    } catch {
+      return appShell(context);
+    }
+  }, {
+    denylist: [/^\/api(?:\/|\?|$)/, /^\/assets(?:\/|\?|$)/, /\.[a-z0-9]+(?:\?|$)/i],
+  }));
+}
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
