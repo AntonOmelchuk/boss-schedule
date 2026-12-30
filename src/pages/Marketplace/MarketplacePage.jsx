@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 
+import ListingGridSkeleton from "../../components/skeletons/ListingGridSkeleton";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
 import { beginMarketplaceDiscordLogin } from "../../constants/auth";
 import { BREAKPOINTS, LANGUAGES } from "../../constants/general";
@@ -280,9 +281,11 @@ export default function MarketplacePage() {
         </div>
       )}
 
-      {loadState !== "ready" ? (
-        <div role={loadState === "loadError" ? "alert" : "status"} className="py-12 text-center text-slate-300">
-          {labels[loadState]}
+      {loadState === "loading" ? (
+        <ListingGridSkeleton label={labels.loading} />
+      ) : loadState === "loadError" ? (
+        <div role="alert" className="py-12 text-center text-slate-300">
+          {labels.loadError}
         </div>
       ) : visibleListings.length ? (
         <div className="market-card-grid">

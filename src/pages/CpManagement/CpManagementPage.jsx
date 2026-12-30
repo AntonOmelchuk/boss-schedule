@@ -1,8 +1,8 @@
 import { Castle, Package, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import ClanBoardSkeleton from "../../components/skeletons/ClanBoardSkeleton";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
-import { PagePending } from "../../components/UI/PageLoading";
 import { PARTY_TYPES_LIST } from "../../constants/partyTypes";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
@@ -177,9 +177,13 @@ const CpManagementPage = () => {
     if (confirm(t.cps.deleteClanConfirm)) deleteClan(clanId);
   };
 
-  // TODO: change to Skeleton
   if (isLoading) {
-    return <PagePending />;
+    return (
+      <div className="space-y-5 py-4">
+        <PageBadgeTitle badgeText={t.cps.badge} title={t.cps.pageTitle} bgColor="bg-red-600" />
+        <ClanBoardSkeleton label={t.loading} />
+      </div>
+    );
   }
 
   if (error)

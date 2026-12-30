@@ -12,6 +12,11 @@
 - Branch `fix/loot-mode-switch-loader` targets dev `ae6ed8d12db0dca288fc6c9fae3fcaf895323290` (merged #214). The weekly preview loads once per page session and is reused when switching between Classic and Weighted. Explicit Refresh, retry and stale-snapshot (409) recovery invalidate the preview and fetch updated data without the full-page overlay; weighted rolls remain disabled until valid eligible data arrives. Initial roster/preview loader and roll animation are unchanged. No additional version bump (1.3.0); no backend, roles, DKP, randomizer, or persistence changes.
 - 103 Node tests passed, including two source-level lifecycle regression guards; scoped ESLint, Vite/PWA production build and diff check passed. Local Chromium executable is unavailable. Live mobile/desktop checks are pending; no official/test draw was saved.
 
+## Selective content skeletons — 2026-12-30
+
+- Proposed branch `polish/selective-content-skeletons` from dev 5f11c201. Only Marketplace's loading listing grid and CP Management's initial board need new placeholders. Schedule and Media already use appropriate local skeletons. Keep the animated-logo loader for lazy routes, dashboard fetches, tournament bootstrap and loot randomizer, and preserve existing error/empty states.
+- Two focused source tests and scoped ESLint passed; real responsive browser smoke test pending. No changes to data or business logic.
+
 ## Previous handoff — 2026-12-29: 1.3.0 milestone and Epic Stats polish (merged #214)
 
 - Branch `fix/epic-stats-release-1-3` targets dev `61ace2c25e6fb846c7ea615e4ff7e713bfe1ac49` (merged #213). Owner requested 1.3 as the release checkpoint; manifest/lockfile use SemVer 1.3.0. Build-ID update detection handles a lower numeric version. Prior builds without the new controller may require one manual reload/update.
@@ -148,3 +153,4 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+
