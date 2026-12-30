@@ -15,6 +15,7 @@ import AdminRouteGuard from "./guards/AdminRouteGuard";
 import DesktopOnlyGuard from "./guards/DesktopOnlyGuard";
 import MaintenanceGuard from "./guards/MaintenanceGuard";
 import { useAuthSync } from "./hooks/useAuthSync";
+import { usePushAlertSync } from "./hooks/usePushAlertSync";
 import MainLayout from "./layouts/MainLayout.jsx/MainLayout";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import MainPage from "./pages/MainPage/MainPage";
@@ -52,6 +53,7 @@ function PageContent({ children }) {
 
 function App() {
   useAuthSync();
+  usePushAlertSync();
 
   const setEvents = useAppStore((state) => state.setEvents);
   const setPrimeTime = useAppStore((state) => state.setPrimeTime);
@@ -220,3 +222,4 @@ function App() {
 }
 
 export default App;
+

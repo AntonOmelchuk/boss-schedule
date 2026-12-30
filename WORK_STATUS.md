@@ -2,7 +2,7 @@
 
 ## Offline handler — 2026-12-30
 
-[PR #220](https://github.com/AntonOmelchuk/boss-schedule/pull/220), implementation `fc4e1901`. Draft; combined reconstructed dev source passed 115 Node tests and production PWA build.
+[PR #220](https://github.com/AntonOmelchuk/boss-schedule/pull/220), implementation `fc4e1901`. Prepared for owner-approved dev merge; combined reconstructed dev source passed 115 Node tests and production PWA build.
 
 - Proposed branch `feat/offline-handler` from dev 5f11c201. Browser online/offline/resume events drive a bilingual full-screen state. An initial offline launch defers the app; a mid-session interruption leaves mounted pages and unsaved inputs intact behind an inert screen. No cached boss/loot data is presented as current. An installed service worker falls back to its precached shell for navigation failures, not API or asset requests.
 - Connectivity status reflects the browser network signal rather than individual API failures; 502/API errors remain existing errors. A first visit with no cached app shell still requires internet. Device/browser smoke test remains pending; focused Node test and changed-file ESLint passed.
@@ -18,6 +18,13 @@
 
 - Branch `fix/loot-mode-switch-loader` targets dev `ae6ed8d12db0dca288fc6c9fae3fcaf895323290` (merged #214). The weekly preview loads once per page session and is reused when switching between Classic and Weighted. Explicit Refresh, retry and stale-snapshot (409) recovery invalidate the preview and fetch updated data without the full-page overlay; weighted rolls remain disabled until valid eligible data arrives. Initial roster/preview loader and roll animation are unchanged. No additional version bump (1.3.0); no backend, roles, DKP, randomizer, or persistence changes.
 - 103 Node tests passed, including two source-level lifecycle regression guards; scoped ESLint, Vite/PWA production build and diff check passed. Local Chromium executable is unavailable. Live mobile/desktop checks are pending; no official/test draw was saved.
+
+## Selective content skeletons — 2026-12-30
+
+[PR #219](https://github.com/AntonOmelchuk/boss-schedule/pull/219), implementation `52c969c1`. Merged into dev; combined reconstructed dev source passed 115 Node tests and production PWA build.
+
+- Proposed branch `polish/selective-content-skeletons` from dev 5f11c201. Only Marketplace's loading listing grid and CP Management's initial board need new placeholders. Schedule and Media already use appropriate local skeletons. Keep the animated-logo loader for lazy routes, dashboard fetches, tournament bootstrap and loot randomizer, and preserve existing error/empty states.
+- Two focused source tests and scoped ESLint passed; real responsive browser smoke test pending. No changes to data or business logic.
 
 ## Previous handoff — 2026-12-29: 1.3.0 milestone and Epic Stats polish (merged #214)
 
@@ -156,3 +163,17 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
 
+## Manual loot restoration — 2026-12-30
+
+Merged into dev via PR #222: branch feat/manual-loot-restoration from dev 5f11c201. Admin-only Add manually
+form, EN/UK strings, restored history date and audit labels. Scoped ESLint passed;
+full build/browser verification pending. Requires the matching backend endpoint.
+No actual December 29 result was written; confirm the original mode and complete pool,
+or recover a server-issued pending weighted draft before restoring history.
+
+## PWA alert reconciliation — 2026-12-30
+
+[PR #218](https://github.com/AntonOmelchuk/boss-schedule/pull/218), implementation `1072fe98`; paired backend [#40](https://github.com/AntonOmelchuk/alliance-analytics/pull/40). Merged into dev via PR #218. The combined reconstructed dev source passed 115 Node tests and Vite/PWA production build; full lint has two known unrelated max-len errors.
+
+Proposed branch `fix/pwa-alert-reconciliation` based on dev 5f11c201; coordinated backend branch `fix/pwa-alert-reconciliation` based on 0cb6d652. Mobile PWA only; no desktop web-push expansion. Restore state on launch/resume/notification/reconnect; one-shot alerts are removed after successful dispatch, recurring alerts remain armed. Active bells remain cancelable inside the lead window. Existing cache is retained on a failed read. Preserve prior local notification permissions and the five-alert limit.
+Validation: three focused Node tests and changed-file ESLint; full current-dev build, real iOS/Android delivery and live Firebase not verified. Backend must be deployed before frontend rollout; no live sends, database/rule changes or deployment requested. Offline handler, selective skeletons and count badges are separate work.

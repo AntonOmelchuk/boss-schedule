@@ -70,8 +70,17 @@ self.addEventListener("push", function (event) {
     }
   }
 
-  // ОБОВ'ЯЗКОВО для Android: waitUntil гарантує відображення сповіщення
-  event.waitUntil(self.registration.showNotification(title, options));
+  // Keep notification delivery independent of optional foreground synchronization.
+  event.waitUntil(
+    self.registration.showNotification(title, options).then(async () => {
+      try {
+        const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const client of clients) client.postMessage({ type: "PUSH_ALERTS_CHANGED" });
+      } catch {
+        // Clients still reconcile when the app resumes.
+      }
+    }),
+  );
 });
 
 // Handling clicks on the notification banner

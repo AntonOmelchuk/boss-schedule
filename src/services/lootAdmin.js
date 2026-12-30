@@ -13,7 +13,11 @@ async function request(path, uid, options = {}) {
     ...options,
     headers: { Authorization: "Bearer " + session.token, "Content-Type": "application/json" },
   });
-  if (!response.ok) throw new Error("Loot administration request failed");
+  if (!response.ok) {
+    const error = new Error("Loot administration request failed");
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -37,4 +41,9 @@ export function voidLootRecord(uid, id, reason) {
   return request(`history/${encodeURIComponent(id)}/void`, uid, {
     method: "POST", body: JSON.stringify({ reason }),
   });
+}
+
+
+export function saveManualLoot(uid, payload) {
+  return request("history/manual", uid, { method: "POST", body: JSON.stringify(payload) });
 }

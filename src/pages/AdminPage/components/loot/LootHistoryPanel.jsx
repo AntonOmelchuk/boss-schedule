@@ -12,12 +12,13 @@ const initialFilters = () => ({ scope: isSharedDev ? "test" : "official", mode: 
 const inputStyle = "w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200";
 const pageSize = 25;
 
-const LootHistoryPanel = ({ view }) => {
+const LootHistoryPanel = ({ view, initialOfficial = false }) => {
   const { t } = useTranslation();
   const l = t.admin.lootHistory;
   const uid = useAuthStore((state) => state.user?.discord_id);
-  const [draft, setDraft] = useState(initialFilters);
-  const [filters, setFilters] = useState(initialFilters);
+  const startFilters = () => ({ ...initialFilters(), ...(initialOfficial ? { scope: "official" } : {}) });
+  const [draft, setDraft] = useState(startFilters);
+  const [filters, setFilters] = useState(startFilters);
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(false);
@@ -167,8 +168,11 @@ const LootHistoryPanel = ({ view }) => {
                     onClick={() => setExpanded((old) => old === record.id ? null : record.id)}
                     className="flex w-full flex-wrap items-center justify-between gap-2 cursor-pointer text-left">
                     <div className="min-w-0 space-y-1">
-                      <p className="font-bold text-slate-100">{new Date(record.saved_at).toLocaleString()}</p>
+                      <p className="font-bold text-slate-100">
+                        {record.manual ? record.manual.draw_date : new Date(record.saved_at).toLocaleString()}
+                      </p>
                       <p className="text-xs text-slate-400">
+                        {record.manual && <span className="text-amber-300">{l.manual.label} · </span>}
                         {record.mode === "weighted" ? t.loot.weightedMode : t.loot.classicMode} ·
                         {" "}{record.participants} {l.participants} · {record.lots} {l.lots}
                       </p>
