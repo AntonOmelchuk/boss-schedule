@@ -185,3 +185,14 @@ or recover a server-issued pending weighted draft before restoring history.
 
 Proposed branch `fix/pwa-alert-reconciliation` based on dev 5f11c201; coordinated backend branch `fix/pwa-alert-reconciliation` based on 0cb6d652. Mobile PWA only; no desktop web-push expansion. Restore state on launch/resume/notification/reconnect; one-shot alerts are removed after successful dispatch, recurring alerts remain armed. Active bells remain cancelable inside the lead window. Existing cache is retained on a failed read. Preserve prior local notification permissions and the five-alert limit.
 Validation: three focused Node tests and changed-file ESLint; full current-dev build, real iOS/Android delivery and live Firebase not verified. Backend must be deployed before frontend rollout; no live sends, database/rule changes or deployment requested. Offline handler, selective skeletons and count badges are separate work.
+
+
+## Unified loot counts — 2026-12-30
+
+Branch `fix/loot-unified-statistics` targets dev `df47ad0e6068f484ec9bbd8fe31c48c0ad535093`.
+Admin Analytics always requests both Classic and Weighted; its mode selector is removed.
+History retains the optional mode filter. Date, CP and official/test filters remain independent.
+Public Loot Randomizer counts already use the shared official endpoint, so no backend change is required.
+Six focused Node tests and scoped ESLint passed. A local fixture using current backend aggregation
+verified mixed Classic, Weighted and manual draws, void exclusion and test isolation.
+No deployed UI/device verification, live data writes, rules changes, merge or deployment performed.

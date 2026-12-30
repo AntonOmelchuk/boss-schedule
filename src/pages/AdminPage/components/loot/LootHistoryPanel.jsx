@@ -30,7 +30,7 @@ const LootHistoryPanel = ({ view, initialOfficial = false }) => {
     const controller = new AbortController();
     setResult(null);
     setError(false);
-    fetchLootHistory(uid, filters, offset, controller.signal)
+    fetchLootHistory(uid, filters, offset, controller.signal, view)
       .then((value) => {
         if (controller.signal.aborted) return;
         if (offset && !value.records.length) {
@@ -39,7 +39,7 @@ const LootHistoryPanel = ({ view, initialOfficial = false }) => {
       })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, [uid, filters, offset, revision]);
+  }, [uid, filters, offset, revision, view]);
 
   const apply = (event) => {
     event.preventDefault();
@@ -78,13 +78,14 @@ const LootHistoryPanel = ({ view, initialOfficial = false }) => {
           </button>
         ))}
       </div>
-      <form className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5" onSubmit={apply}>
+      <form className={`grid grid-cols-2 gap-2 sm:grid-cols-3
+        ${view === "analytics" ? "xl:grid-cols-4" : "xl:grid-cols-5"}`} onSubmit={apply}>
         <label className="col-span-2 text-xs text-slate-400 sm:col-span-1">
           {l.cp}
           <input className={inputStyle} maxLength={128} value={draft.cp}
             onChange={(event) => update("cp", event.target.value)} />
         </label>
-        <label className="text-xs text-slate-400">
+        {view === "history" && <label className="text-xs text-slate-400">
           {l.mode}
           <NativeSelect className={inputStyle} wrapperClassName="w-full" value={draft.mode}
             onChange={(event) => update("mode", event.target.value)}>
@@ -92,7 +93,7 @@ const LootHistoryPanel = ({ view, initialOfficial = false }) => {
             <option value="classic">{t.loot.classicMode}</option>
             <option value="weighted">{t.loot.weightedMode}</option>
           </NativeSelect>
-        </label>
+        </label>}
         <label className="min-w-0 text-xs text-slate-400">
           {l.from}
           <input type="date" className={inputStyle} value={draft.start} max={draft.end || undefined}
