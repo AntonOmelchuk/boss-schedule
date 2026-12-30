@@ -106,6 +106,8 @@
 
 ## Content count badges — 2026-12-30
 
+[PR #221](https://github.com/AntonOmelchuk/boss-schedule/pull/221), implementation `9aa1da94`; paired backend [#41](https://github.com/AntonOmelchuk/alliance-analytics/pull/41). Draft, not merged or deployed.
+
 - Proposed branch `feat/content-count-badges` from dev 5f11c201. Existing public Firebase media/video and marketplace paths provide new-item IDs; Marketplace edits and bumps do not count as new posts. Epic badge uses net increase in the total farmed statistic, not the loot distribution status or regenerated sheet row IDs. Counts are browser-local, with a silent initial baseline, read on visiting the matching visible section, and cross-tab read acknowledgment. No Web Push, authentication changes, Firebase writes, new rules, or personal telemetry.
 - Add lightweight backend `GET /api/epics/badge-count` (paired backend PR) with a five-minute visible-tab polling interval, never forcing a sheet refresh. The present Media page supports YouTube videos only; an audio badge awaits an audio content source. Epic count cannot distinguish corrections/deletions from net change.
 - Four focused Node tests and scoped ESLint passed. The reconstructed dev source with push, offline, skeleton and badge changes passed 115 Node tests and Vite/PWA production build. Full lint retains two pre-existing max-len errors. Browser/device and production API smoke tests pending; deploy compatible API before frontend.
