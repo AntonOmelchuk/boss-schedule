@@ -114,6 +114,13 @@ do not test official mutations against live data.
 
 - System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
 
+### Manual loot restoration
+
+The Loot Distribution admin module includes Add manually for missed official draws.
+It requires a UTC draw date, mode, entire historical participant pool, reason, and
+each lot's items and winner. Restored records identify their date and audit reason;
+weighted snapshots are not reconstructed. Backend access and duplicate protection
+are authoritative. Do not use the UI for live testing against shared dev.
 
 ### Personal PWA alert state
 
