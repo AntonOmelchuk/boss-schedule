@@ -1,5 +1,12 @@
 # Respawn — Frontend work status
 
+## Current handoff — 2026-12-29: System diagnostics
+
+- Branch `feat/system-diagnostics` from dev `365b5334f0fc1bc0395c162429e770884ae23622`. Proposed, not merged or deployed.
+- System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
+- Validation: 81 Node tests passed on local snapshot including two diagnostics tests; scoped ESLint passed. Full build blocked by missing unrelated AppUpdateManager in the local snapshot; current-dev CI and browser checks pending.
+
+
 ## Current handoff — 2026-12-29: instant Loot Randomizer mode switching
 
 - Branch `fix/loot-mode-switch-loader` targets dev `ae6ed8d12db0dca288fc6c9fae3fcaf895323290` (merged #214). The weekly preview loads once per page session and is reused when switching between Classic and Weighted. Explicit Refresh, retry and stale-snapshot (409) recovery invalidate the preview and fetch updated data without the full-page overlay; weighted rolls remain disabled until valid eligible data arrives. Initial roster/preview loader and roll animation are unchanged. No additional version bump (1.3.0); no backend, roles, DKP, randomizer, or persistence changes.

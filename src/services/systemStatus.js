@@ -68,3 +68,10 @@ export async function pingApi(signal) {
   if (result.status !== "ok") throw new Error("Ping failed");
   return Math.round(performance.now() - start);
 }
+
+export async function loadDiagnostics(uid, signal) {
+  if (!uid) throw new Error("Sign in required");
+  const result = await read(BASE_URL + "/api/system/diagnostics", signal, await authorization(uid));
+  if (!Array.isArray(result.rows)) throw new Error("Invalid diagnostics");
+  return result;
+}

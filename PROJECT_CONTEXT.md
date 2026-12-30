@@ -109,3 +109,7 @@ Before deployment verify effective RTDB rules deny client reads/writes throughou
 `loot_history`, including inherited grants. Shared dev and production use the same
 API/data, so test mode is not a separate Firebase project. Deploy backend first;
 do not test official mutations against live data.
+
+## System diagnostics contract
+
+- System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
