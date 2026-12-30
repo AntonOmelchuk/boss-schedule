@@ -148,3 +148,11 @@ Replaces opt-in installation heartbeat with one count per visible online page lo
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+
+## Manual loot restoration — 2026-12-30
+
+Draft branch feat/manual-loot-restoration from dev 5f11c201. Admin-only Add manually
+form, EN/UK strings, restored history date and audit labels. Scoped ESLint passed;
+full build/browser verification pending. Requires the matching backend endpoint.
+No actual December 29 result was written; confirm the original mode and complete pool,
+or recover a server-issued pending weighted draft before restoring history.
