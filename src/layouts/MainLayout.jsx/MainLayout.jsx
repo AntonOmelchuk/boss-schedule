@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { getUnseenAnnouncement } from "../../constants/announcements";
 import { BREAKPOINTS } from "../../constants/general";
 import { MARKETPLACE_ROUTE } from "../../constants/routes";
+import useContentBadges from "../../hooks/useContentBadges";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import MagicSparks from "../../pages/IronGates/components/MagicSparks";
 import SkyStars from "../../pages/IronGates/components/SkyStars";
@@ -14,6 +15,7 @@ import MobileTabs from "../MobileTabs/MobileTabs";
 
 const MainLayout = ({ children }) => {
   const { pathname, hash, key } = useLocation();
+  const badgeCounts = useContentBadges();
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
 
   // List of routes where mobile tabs SHOULD be visible
@@ -79,6 +81,7 @@ const MainLayout = ({ children }) => {
     <div className="min-h-screen bg-black flex flex-col text-slate-200 font-sans">
       {/* 1. Header inside min-h-screen container */}
       <Header
+        badgeCounts={badgeCounts}
         announcement={
           showAnnouncement && (isDesktop || announcement.settings)
             ? announcement
@@ -98,6 +101,7 @@ const MainLayout = ({ children }) => {
       ) : (
         shouldShowTabs && (
           <MobileTabs
+            badgeCounts={badgeCounts}
             announcement={
               showAnnouncement && !announcement.settings ? announcement : null
             }
