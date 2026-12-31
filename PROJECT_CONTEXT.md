@@ -139,3 +139,7 @@ The existing mobile/installed-PWA bell remains the only opt-in UI. The new clien
 ### Combined clan flags
 
 Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.
+
+### Siege content badges
+
+Statistics navigation combines unseen Epic and Siege counts; Epic and Castles sub-tabs show their own count. Siege counts newly added clan names per upcoming castle occurrence, case-insensitive across both sides, using the existing Respawn store snapshot (no extra Firebase subscription). A first snapshot or changed siege timestamp establishes a silent baseline, since lists can carry across occurrences. An empty confirmed list is valid. Viewing Statistics → Castles while online acknowledges the lists on that device; checking timestamps, changing sides, removals and expired occurrences do not create new counts. Existing local storage is backward compatible. Desktop badges are in-flow; mobile icon slots contain their badges.

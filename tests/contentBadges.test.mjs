@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { siegeBadgeSnapshot } from "../src/utils/siegeBadge.js";
 import { badgeForNav, badgeKindForLocation, readSeenBadges, reconcileBadge } from "../src/utils/contentBadges.js";
 
 test("initial snapshot is seen; only newly created item IDs count", () => {
@@ -31,7 +32,52 @@ test("epic counts use total farmed, including decreases and invalid snapshots", 
 
 test("malformed or unavailable local storage falls back to silent baseline", () => {
   assert.deepEqual(readSeenBadges({ getItem: () => "broken" }), {
-    epic: null, media: null, marketplace: null,
+    epic: null, media: null, marketplace: null, siege: null,
   });
   assert.equal(readSeenBadges({ getItem: () => '{ "epic": 10 }' }).epic, 10);
+});
+
+test("siege badges count new unique clans, not list refreshes, moves or removals", () => {
+  const ts = 2000;
+  const original = siegeBadgeSnapshot([{ id: "Aden", ts, participants: {
+    alliance: [" Iron Gates ", "IRON GATES"], enemy: ["Enemy"],
+  }}], 1000);
+  const initial = reconcileBadge("siege", null, original, false);
+  assert.equal(initial.count, 0);
+  const next = siegeBadgeSnapshot([{ id: "Aden", ts, participants: {
+    alliance: ["Enemy", "New"], enemy: ["new"], updatedAt: 1500,
+  }}], 1000);
+  const result = reconcileBadge("siege", initial.seen, next, false);
+  assert.equal(result.count, 1);
+  assert.equal(reconcileBadge("siege", result.seen, original, false).count, 0);
+  assert.equal(reconcileBadge("siege", result.seen, next, true).count, 0);
+  assert.equal(reconcileBadge("siege", result.seen, next, false).count, 1);
+});
+
+test("siege occurrences and castles are independent; expired or changed dates reset silently", () => {
+  const events = [{ id: "Aden", ts: 2000, participants: { alliance: ["A"] }},
+    { id: "Giran", ts: 2000, participants: { alliance: ["A"] }},
+    { id: "Epic", ts: 2000, participants: null }];
+  const baseline = reconcileBadge("siege", null, siegeBadgeSnapshot(events, 1000), false).seen;
+  const changed = events.map((event) => event.participants
+    ? { ...event, participants: { alliance: ["A", "B"] } } : event);
+  assert.equal(reconcileBadge("siege", baseline, siegeBadgeSnapshot(changed, 1000), false).count, 2);
+  changed[0].ts = 3000;
+  assert.equal(reconcileBadge("siege", baseline, siegeBadgeSnapshot(changed, 1000), false).count, 1);
+  assert.equal(reconcileBadge("siege", baseline, siegeBadgeSnapshot(changed, 2500), false).count, 0);
+  assert.deepEqual(siegeBadgeSnapshot(events, 2000), {});
+});
+
+test("siege navigation totals and persisted baselines preserve existing badge kinds", () => {
+  const counts = { epic: 2, siege: 3, media: 4 };
+  assert.equal(badgeForNav("statistics", counts), 5);
+  assert.equal(badgeForNav("statistics_castles", counts), 3);
+  assert.equal(badgeForNav("castles", counts), 3);
+  assert.equal(badgeForNav("statistics_epic", counts), 2);
+  assert.equal(badgeKindForLocation("/statistics", "#castles"), "siege");
+  assert.equal(badgeKindForLocation("/statistics", "#clan-halls"), null);
+  const siege = { Aden: { ts: 2000, ids: ["a"] } };
+  assert.deepEqual(readSeenBadges(undefined, JSON.stringify({ siege })).siege, siege);
+  assert.equal(readSeenBadges(undefined, '{"siege":{"Aden":{"ts":"bad","ids":[]}}}').siege, null);
+  assert.equal(reconcileBadge("siege", null, undefined, false), null);
 });

@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 
 import { BASE_URL } from "../constants/general";
 import { db } from "../services/firebase";
+import useAppStore from "../store/useAppStore";
 import {
   BADGE_KINDS,
   BADGE_STORAGE_KEY,
@@ -11,12 +12,15 @@ import {
   readSeenBadges,
   reconcileBadge,
 } from "../utils/contentBadges";
+import { siegeBadgeSnapshot } from "../utils/siegeBadge";
 
 const REFRESH_MS = 5 * 60 * 1000;
 
 export default function useContentBadges() {
   const { pathname, hash } = useLocation();
-  const [counts, setCounts] = useState({ epic: 0, media: 0, marketplace: 0 });
+  const events = useAppStore((state) => state.events);
+  const hasRespawnSnapshot = useAppStore((state) => state.hasRespawnSnapshot);
+  const [counts, setCounts] = useState({ epic: 0, media: 0, marketplace: 0, siege: 0 });
   const [initialSeen] = useState(() => readSeenBadges());
   const seen = useRef(initialSeen);
   const latest = useRef({});
@@ -45,6 +49,21 @@ export default function useContentBadges() {
   }, [observe]);
 
   useEffect(acknowledgeVisible, [pathname, hash, acknowledgeVisible]);
+
+  useEffect(() => {
+    if (!hasRespawnSnapshot) return;
+    const refreshSiege = () => observe("siege", siegeBadgeSnapshot(events));
+    refreshSiege();
+    // Expire past occurrences even if Firebase has not updated their timestamps yet.
+    const interval = setInterval(refreshSiege, 30000);
+    window.addEventListener("focus", refreshSiege);
+    document.addEventListener("visibilitychange", refreshSiege);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", refreshSiege);
+      document.removeEventListener("visibilitychange", refreshSiege);
+    };
+  }, [events, hasRespawnSnapshot, observe]);
 
   useEffect(() => {
     let active = true;
