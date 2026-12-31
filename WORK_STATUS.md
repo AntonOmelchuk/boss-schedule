@@ -1,5 +1,13 @@
 # Respawn — Frontend work status
 
+## CP Details rankings and modal theme — 2026-12-31
+
+[PR #228](https://github.com/AntonOmelchuk/boss-schedule/pull/228) targets dev from `0470259b`, branch `fix/cp-dialog-member-rankings`, implementation `f7e0f4d1`. Open for review, not merged.
+
+The points CP dialog uses the black application background. Member attendance, streak and activity rankings exclude zero-event rows for the selected period without changing the full CP roster, period totals, or Iron Gates roster matching. EN/UA empty state distinguishes zero attendance from unavailable data.
+
+Validation: 137 Node tests, scoped ESLint and Vite/PWA build passed on reconstructed dev with existing dependencies and generated startup assets. Full lint retains two pre-existing max-len errors (FeatureAnnouncement and ScheduleBuilder). Local Chromium executable is missing; desktop/mobile visual smoke tests remain pending. No Firebase data/rules changes, backend dependency or production deployment.
+
 ## Calendar local-week dates — 2026-12-31
 
 [PR #227](https://github.com/AntonOmelchuk/boss-schedule/pull/227) targets dev from `a0274bb1`, branch `fix/calendar-week-dates`, implementation `46e0cf43`. Open for review, not merged or deployed to production.
