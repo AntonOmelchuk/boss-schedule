@@ -3,11 +3,12 @@ import { useMemo } from "react";
 import { LANGUAGES } from "../../../../constants/general";
 import useFilterEvents from "../../../../hooks/useFilterEvents";
 import useTranslation from "../../../../hooks/useTranslation";
+import { calendarWeek } from "../../../../utils/calendarWeek";
 import AllEventsItem from "../AllEvents/AllEventsItem";
 
 const CalendarView = () => {
   const { t, language } = useTranslation();
-  const { filteredEvents } = useFilterEvents();
+  const { filteredEvents, now } = useFilterEvents();
 
   const daysOfWeek = useMemo(
     () => [
@@ -22,64 +23,18 @@ const CalendarView = () => {
     [t],
   );
 
-  const eventsByDay = useMemo(() => {
-    const grouped = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 0: [] };
-
-    (filteredEvents || []).forEach((event) => {
-      const date = new Date(event.ts);
-      const dayOfWeek = date.getDay();
-      if (grouped[dayOfWeek]) {
-        grouped[dayOfWeek].push(event);
-      }
-    });
-
-    Object.keys(grouped).forEach((day) => {
-      grouped[day].sort((a, b) => a.ts - b.ts);
-    });
-
-    return grouped;
-  }, [filteredEvents]);
-
-  const currentWeekDays = useMemo(() => {
-    const now = new Date();
-
-    const todayStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-    );
-
-    const currentDay = now.getDay();
-    const distanceToMon = currentDay === 0 ? -6 : 1 - currentDay;
-
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + distanceToMon);
-
-    return daysOfWeek.map((dayObj, index) => {
-      const dayDate = new Date(monday);
-      dayDate.setDate(monday.getDate() + index);
-
-      const dayStart = new Date(
-        dayDate.getFullYear(),
-        dayDate.getMonth(),
-        dayDate.getDate(),
-      );
-
-      return {
-        ...dayObj,
-        dateNumber: dayDate.getDate(),
-        isToday: dayStart.getTime() === todayStart.getTime(),
-        isPast: dayStart < todayStart,
-      };
-    });
-  }, [daysOfWeek]);
+  const currentWeekDays = useMemo(
+    () => calendarWeek(filteredEvents, now).map((day, index) => ({
+      ...day,
+      name: daysOfWeek[index].name,
+    })),
+    [filteredEvents, now, daysOfWeek],
+  );
 
   return (
     <div className="w-full overflow-x-auto pb-6 scrollbar-thin scrollbar-thumb-slate-800 bg-slate-950/30">
       <div className="min-w-[2100px] grid grid-cols-7 gap-4">
-        {currentWeekDays.map(({ id, name, dateNumber, isToday, isPast }) => {
-          const dayEvents = eventsByDay[id] || [];
-
+        {currentWeekDays.map(({ id, name, dateNumber, isToday, isPast, events: dayEvents }) => {
           return (
             <div
               key={id}
@@ -131,6 +86,7 @@ const CalendarView = () => {
                     } = event;
                     return (
                       <AllEventsItem
+                        id={id}
                         ts={ts}
                         key={id}
                         icon={icon}
