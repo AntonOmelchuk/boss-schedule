@@ -9,7 +9,9 @@ import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import { eventGroups } from "../../../utils/allianceDirectory";
 import { hallLocation, holdingChanges, isClanHall, MAX_LOCATION_LENGTH } from "../../../utils/clanHall";
-import { participantEdit, participantLists, participantSides } from "../../../utils/siegeParticipants";
+import {
+  participantEdit, participantLists, participantRefreshPatch, participantSides,
+} from "../../../utils/siegeParticipants";
 import EventSelect from "../components/EventSelect";
 
 const RELATIONS = {
@@ -30,7 +32,8 @@ const HoldingsModule = () => {
   const [locationInput, setLocationInput] = useState("");
   const [skipInput, setSkipInput] = useState(false);
   const [draft, setDraft] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
+  const [savingAction, setSavingAction] = useState("");
+  const isSaving = Boolean(savingAction);
 
   useEffect(() => {
     const eventsRef = ref(db, "regroups/events");
@@ -71,10 +74,29 @@ const HoldingsModule = () => {
     changes["siegeParticipants/updatedAt"] = serverTimestamp();
   }
 
+  const refreshPatch = participantRefreshPatch(edit, serverTimestamp());
+  const updatedAt = currentObj.siegeParticipants?.updatedAt;
+  const updated = Number.isFinite(updatedAt) && updatedAt > 0 ? new Date(updatedAt) : null;
+
+  const handleRefresh = async () => {
+    if (!selectedKey || !refreshPatch || isSaving) return;
+
+    setSavingAction("refresh");
+    try {
+      await update(ref(db, `regroups/events/${selectedKey}`), refreshPatch);
+      toast.success(labels.refreshSuccess);
+    } catch (err) {
+      console.error("Error updating siege participants timestamp:", err);
+      toast.error(labels.refreshError);
+    } finally {
+      setSavingAction("");
+    }
+  };
+
   const handleSave = async () => {
     if (!selectedKey || edit.conflict || isSaving) return;
 
-    setIsSaving(true);
+    setSavingAction("save");
     try {
       await update(ref(db, `regroups/events/${selectedKey}`), changes);
 
@@ -84,7 +106,7 @@ const HoldingsModule = () => {
       console.error("Error updating holding owner:", err);
       toast.error(tHoldings.saveError);
     } finally {
-      setIsSaving(false);
+      setSavingAction("");
     }
   };
 
@@ -189,6 +211,23 @@ const HoldingsModule = () => {
         <fieldset disabled={isSaving || !selectedKey} className="min-w-0 border-t border-slate-800 pt-3">
           <legend className="pr-3 font-bold text-white">{labels.participants}</legend>
           <p className="mb-3 text-sm text-slate-400">{labels.instructions}</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-400">
+              {updated && Number.isFinite(updated.getTime()) ? (
+                <>
+                  {labels.updated} · <time dateTime={updated.toISOString()}>
+                    {updated.toLocaleString(language === "ua" ? "uk-UA" : "en-GB", {
+                      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+                    })}
+                  </time>
+                </>
+              ) : labels.noUpdate}
+            </p>
+            <Button onClick={handleRefresh} disabled={isSaving || !selectedKey || !refreshPatch}>
+              {savingAction === "refresh" ? labels.refreshing : labels.refresh}
+            </Button>
+          </div>
+          <p className="mb-3 text-xs text-slate-400">{labels.refreshHint}</p>
           <div className="grid gap-4 md:grid-cols-2">
             {participantSides.map((side) => (
               <div className="min-w-0" key={side}>
@@ -218,7 +257,7 @@ const HoldingsModule = () => {
           className="mt-2 bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20
             hover:text-amber-300 hover:border-amber-500/50 justify-center py-3"
         >
-          {isSaving ? tHoldings.saving : tHoldings.saveButton}
+          {savingAction === "save" ? tHoldings.saving : tHoldings.saveButton}
         </Button>
       </div>
     </div>

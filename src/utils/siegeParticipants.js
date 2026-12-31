@@ -31,3 +31,9 @@ export function participantEdit(saved, draft) {
   }
   return { lists, conflict, changes };
 }
+
+// Confirm the persisted participant lists without sending ownership or list writes.
+export function participantRefreshPatch(edit, timestamp) {
+  if (edit.conflict || Object.keys(edit.changes).length) return null;
+  return { "siegeParticipants/updatedAt": timestamp };
+}
