@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { attendancePeriod } from "../src/utils/partyAttendance.js";
 import {
-  matchParty, partyBreakdown, partyIdentity, partySummary, periodDays, trend,
+  matchParty, membersWithAttendance, partyBreakdown, partyIdentity, partySummary, periodDays, trend,
 } from "../src/utils/partyDetails.js";
 import { partyLink } from "../src/utils/partyLink.js";
 import { partyLoot } from "../src/utils/partyLoot.js";
@@ -102,4 +102,21 @@ test("chronological farm rows advance the year even when a CP has no drops in De
   const result = partyLoot(rows, "A", week);
   assert.deepEqual(result.items.map((item) => item.date), ["2027-01-03", "2027-01-03", "2027-01-02"]);
   assert.equal(partyLoot(rows, "A", {}).items.at(-1).date, "2026-06-23");
+});
+
+test("member rankings exclude zero-event rows without changing the CP roster or source data", () => {
+  const activity = {
+    members: ["A", "B", "C"],
+    periods: {
+      7: [{ name: "A", attended_events: 0 }, { name: "B", attended_events: 1, attendance_pct: 0 }],
+      30: [{ name: "A", attended_events: 2 }, { name: "B", attended_events: 1 }],
+      90: [{ name: "C", attended_events: 0 }],
+    },
+  };
+  const original = structuredClone(activity);
+  assert.deepEqual(membersWithAttendance(activity.periods[7]).map((member) => member.name), ["B"]);
+  assert.deepEqual(membersWithAttendance(activity.periods[30]).map((member) => member.name), ["A", "B"]);
+  assert.deepEqual(membersWithAttendance(activity.periods[90]), []);
+  assert.deepEqual(membersWithAttendance([]), []);
+  assert.deepEqual(activity, original);
 });
