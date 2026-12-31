@@ -179,6 +179,14 @@ full build/browser verification pending. Requires the matching backend endpoint.
 No actual December 29 result was written; confirm the original mode and complete pool,
 or recover a server-issued pending weighted draft before restoring history.
 
+## Respawn OCR phone camera — 2026-12-31
+
+[PR #226](https://github.com/AntonOmelchuk/boss-schedule/pull/226) targets dev from `a0274bb1`, branch `feat/respawn-ocr-camera`, implementation `d5f5b367`. Open for review, not merged or deployed to production.
+
+Native rear-camera capture is separate from screenshot/gallery selection. Crop/rotate/zoom, bounded PNG/JPEG payload, visible errors and explicit preview/apply use the existing OCR API. No backend or automatic database writes. Real Android/iOS camera and OCR quality require device testing.
+
+Validation: focused regression tests, combined reconstructed dev 130 Node tests, scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
 ## PWA alert reconciliation — 2026-12-30
 
 [PR #218](https://github.com/AntonOmelchuk/boss-schedule/pull/218), implementation `1072fe98`; paired backend [#40](https://github.com/AntonOmelchuk/alliance-analytics/pull/40). Merged into dev via PR #218. The combined reconstructed dev source passed 115 Node tests and Vite/PWA production build; full lint has two known unrelated max-len errors.
