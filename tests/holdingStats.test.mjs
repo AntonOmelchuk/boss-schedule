@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { allianceProfiles, clanChanges, enemyDirectory } from "../src/utils/allianceDirectory.js";
 import { CASTLE_NAMES } from "../src/utils/castleIcons.js";
 import { getHoldings, illustration, pictureSources } from "../src/utils/holdingStats.js";
-import { participantEdit } from "../src/utils/siegeParticipants.js";
+import { hasParticipantInfo, participantEdit } from "../src/utils/siegeParticipants.js";
 
 const now = Date.UTC(2026, 11, 22, 14);
 const events = {
@@ -104,4 +104,34 @@ test("siege lists resolve clan aliases independently of ownership for castles an
     assert.equal(getHoldings(data, clans, category, now).rows[0].participants.updatedAt, 1798054200000);
     assert.equal(counts.neutral, 1);
   }
+});
+
+test("closed registrations show even an empty final list, and only for the relevant holding and date", () => {
+  const siege = now + 60_000;
+  const data = {
+    Aden: { category: "siege", respawnTimestamp: siege / 1000,
+      siegeParticipants: { registrationClosedFor: siege } },
+    Rune: { category: "siege", respawnTimestamp: siege / 1000 },
+  };
+  const rows = getHoldings(data, {}, "siege", now).rows;
+  const aden = rows.find(row => row.name === "Aden").participants;
+  const rune = rows.find(row => row.name === "Rune").participants;
+  assert.equal(aden.registrationClosed, true);
+  assert.equal(hasParticipantInfo(aden), true);
+  assert.equal(rune.registrationClosed, false);
+  assert.equal(hasParticipantInfo(rune), false);
+  assert.equal(getHoldings(data, {}, "siege", siege).rows[0].participants.registrationClosed, false);
+  data.Aden.respawnTimestamp += 14 * 86400;
+  data.Aden.siegeParticipants.alliance = ["A"];
+  const next = getHoldings(data, {}, "siege", siege).rows.find(row => row.name === "Aden").participants;
+  assert.equal(next.registrationClosed, false);
+  assert.equal(hasParticipantInfo(next), true);
+});
+
+test("a clan hall registration closes for one weekly UTC occurrence only", () => {
+  const scheduled = now + 7 * 86400000;
+  const data = { Test: { type: "ch", day: 2, time: "14:00",
+    siegeParticipants: { registrationClosedFor: scheduled } } };
+  assert.equal(getHoldings(data, {}, "ch", now).rows[0].participants.registrationClosed, true);
+  assert.equal(getHoldings(data, {}, "ch", scheduled).rows[0].participants.registrationClosed, false);
 });

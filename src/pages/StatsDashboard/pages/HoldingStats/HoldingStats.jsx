@@ -16,6 +16,7 @@ import {
   pictureSources,
   sides,
 } from "../../../../utils/holdingStats";
+import { hasParticipantInfo } from "../../../../utils/siegeParticipants";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 import Participants from "./Participants";
 
@@ -206,8 +207,7 @@ function HoldingCard({ row, labels, formatter, Icon }) {
             {clan?.leader || "—"}
           </strong>
         </div>
-        {(row.participants.alliance.length > 0 ||
-          row.participants.enemy.length > 0) && (
+        {hasParticipantInfo(row.participants) && (
           <Participants name={name} lists={row.participants} labels={labels} />
         )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 pt-3 border-t border-slate-800">
