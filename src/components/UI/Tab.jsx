@@ -15,10 +15,9 @@ const Tab = ({
         isActive ? activeClassName : inactiveClassName
       } ${className}`}
     >
-      {Icon && (badge ? (
-        <span className="relative flex shrink-0"><Icon />{badge}</span>
-      ) : <Icon />)}
+      {Icon && <Icon className="shrink-0" />}
       {title && <span className="capitalize">{title}</span>}
+      {badge}
     </button>
   );
 };

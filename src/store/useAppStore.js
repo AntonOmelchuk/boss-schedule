@@ -22,6 +22,7 @@ const useAppStore = create(
       },
       events: [], // data from Firebase
       clanPvp: null,
+      hasRespawnSnapshot: false,
 
       selectedCPs: {},
 
@@ -42,7 +43,7 @@ const useAppStore = create(
       setPrimeTime: (primeTime) => set({ primeTime }),
       setLanguage: (lang) => set({ language: lang }),
       setIsRespawnLoading: (value) => set({ isRespawnLoading: value }),
-      setEvents: (events, clanPvp = {}) => set({ events, clanPvp, isRespawnLoading: false }),
+      setEvents: (events, clanPvp = {}) => set({ events, clanPvp, isRespawnLoading: false, hasRespawnSnapshot: true }),
       setTimeFilter: (timeFilter) => set({ timeFilter }),
       setSelectedCPs: (selectedCPs) => set({ selectedCPs }),
 

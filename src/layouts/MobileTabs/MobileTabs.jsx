@@ -114,7 +114,7 @@ const MobileTabs = ({ announcement, onDismiss, badgeCounts = {} }) => {
                 transition-transform duration-200 active:scale-110
                 ${highlighted ? "feature-announcement-highlight" : ""}`}
             >
-              <span className="relative">
+              <span className="relative isolate flex h-6 w-10 items-center justify-center">
                 <span
                   className={`block transition-all duration-200 ${
                     isActive
@@ -124,7 +124,8 @@ const MobileTabs = ({ announcement, onDismiss, badgeCounts = {} }) => {
                 >
                   {IconComponent && <IconComponent size={20} />}
                 </span>
-                <ContentCountBadge count={badgeForNav(id, badgeCounts)} language={language} />
+                <ContentCountBadge count={badgeForNav(id, badgeCounts)} language={language}
+                  className="absolute right-0 top-0 z-10 translate-x-1/4 -translate-y-1/4" />
               </span>
               <span
                 className={`text-[11px] max-[375px]:text-[10px] font-bold tracking-tight whitespace-nowrap

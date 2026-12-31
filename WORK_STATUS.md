@@ -1,5 +1,10 @@
 # Respawn — Frontend work status
 
+## Navigation badge stabilization — 2026-12-31
+
+- Topic `fix/content-siege-badges` targets dev `184050b`. Owner confirmed unseen registered clan counts, not total registration count. Add Castle/Statistics badges using the existing loaded Respawn snapshot, canonical clan names, occurrence-scoped baselines, expiry and local acknowledgment on Castles. Keep Epic/Media/Marketplace behavior. Avoid text overlap by placing desktop counts in flow and using a reserved mobile icon slot. No additional RTDB subscription, rules, backend, data or version changes (1.3.0).
+- Validation: seven focused Node tests passed against source files fetched from current dev with modified badge utilities. Full repo clone unavailable (TLS access failure), Chromium executable missing; full lint, Vite build and actual browser/device checks remain pending. Verify the preview at narrow mobile widths, 99+ counts, desktop dropdown, and Castles acknowledgment before release. No merge or deployment requested.
+
 ## Respawn clickable event details — 2026-12-31
 
 [PR #229](https://github.com/AntonOmelchuk/boss-schedule/pull/229) targets dev from `ed5e200c`, branch `feat/respawn-event-details`, implementation `f0fee48c`. Open for review, not merged.
