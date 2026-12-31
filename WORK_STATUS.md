@@ -165,6 +165,14 @@ Merged into dev:
 Merged: [#198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), feat/system-launches-and-versions @ 4e8bfc03 -> dev.
 Replaces opt-in installation heartbeat with one count per visible online page load; reload counts, route changes do not. Separate verified signed-in report, two device classes, search/filter by build/mode and nickname, seven-day retention. No guest names, no persistent installation ID for new launches. Settings wording already omits admin mention. Reported 69 tests on branch, 72 combined with #197, changed-file lint/build and local Chromium checks; 72 tests were re-run on the responsive UI branch based on merged dev. Backend #31 must be deployed first.
 
+## Manual siege participant verification time — 2026-12-31
+
+[PR #225](https://github.com/AntonOmelchuk/boss-schedule/pull/225) targets dev from `a0274bb1`, branch `feat/holdings-participant-check-time`, implementation `b3dd0834`. Open for review, not merged or deployed to production.
+
+Admin → Holdings Update confirms saved lists by writing only siegeParticipants/updatedAt with the server timestamp. Unsaved lists/conflicts disable the action; other draft fields are retained. Existing list saves still refresh the timestamp. No live data/rule changes.
+
+Validation: focused regression tests, combined reconstructed dev 130 Node tests, scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
 ## Backlog / verification, not confirmed open defects
 - Confirm #197 works on stable dev with API #30, correct links, member rankings, independent loot filters, mobile safe-area and no overflow. Confirm mobile Marketplace final-card contacts, currency and bump rules; older reports may have been addressed.
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
