@@ -1,5 +1,10 @@
 # Respawn — Frontend work status
 
+## DKP duplicate CP rows — 2026-12-31
+
+- Topic `fix/dkp-duplicate-cps` targets dev `867e9c0b`. Deduplicate CP totals rows by trimmed case-insensitive name before either DKP leaderboard mode sorts/filters. Use the first API row consistently; do not combine points. Preserve the >150 DKP ratio cutoff and >0 points roster cutoff, including the cached older API response. Backend corrects identical source rows prior to aggregates.
+- Validation: Three focused Node tests passed, including duplicate low-point CP, 150/151 threshold, alternating tabs, casing and unmodified input. Full Vite build, lint and browser preview not run (checkout/dependencies unavailable). No live data or version changes. Deploy compatible backend first; verify both ranking modes after preview is available. No merge or deployment requested.
+
 ## Navigation badge stabilization — 2026-12-31
 
 - Topic `fix/content-siege-badges` targets dev `184050b`. Owner confirmed unseen registered clan counts, not total registration count. Add Castle/Statistics badges using the existing loaded Respawn snapshot, canonical clan names, occurrence-scoped baselines, expiry and local acknowledgment on Castles. Keep Epic/Media/Marketplace behavior. Avoid text overlap by placing desktop counts in flow and using a reserved mobile icon slot. No additional RTDB subscription, rules, backend, data or version changes (1.3.0).
