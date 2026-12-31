@@ -1,5 +1,13 @@
 # Respawn — Frontend work status
 
+## Calendar local-week dates — 2026-12-31
+
+[PR #227](https://github.com/AntonOmelchuk/boss-schedule/pull/227) targets dev from `a0274bb1`, branch `fix/calendar-week-dates`, implementation `46e0cf43`. Open for review, not merged or deployed to production.
+
+Calendar columns match exact local dates, including year/week boundaries and DST, not weekday alone. Current week advances as time ticks. Event IDs are forwarded to the existing cards. Existing filters and UTC event scheduling are unchanged.
+
+Validation: focused regression tests, combined reconstructed dev 130 Node tests, scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
 ## Offline handler — 2026-12-30
 
 [PR #220](https://github.com/AntonOmelchuk/boss-schedule/pull/220), implementation `fc4e1901`. Merged into dev; combined reconstructed dev source passed 115 Node tests and production PWA build.
