@@ -34,7 +34,7 @@ export default function PartyDialog({ name, rankings, history, close }) {
     <dialog ref={ref} aria-labelledby="party-title" onCancel={close}
       onClick={(e) => { if (e.target === ref.current) close(); }}
       className="fixed inset-0 m-auto max-h-[90dvh] w-[94vw] max-w-lg overflow-y-auto overscroll-contain
-        rounded-2xl border border-slate-700 bg-[#090f1d] text-slate-100 shadow-2xl backdrop:bg-black/75">
+        rounded-2xl border border-slate-700 bg-black text-slate-100 shadow-2xl backdrop:bg-black/75">
       <div className="space-y-4 p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <PartyHeading party={party} />

@@ -2,6 +2,11 @@ import { EVENT_FIELDS, FULL_PARTY_SIZE, isMyParty, PERIODS } from "./partyAttend
 
 const DAY = 86400000;
 
+// Rankings use only members who attended at least one event in the selected period.
+export function membersWithAttendance(members) {
+  return members.filter((member) => member.attended_events > 0);
+}
+
 export function periodDays(value) {
   return PERIODS.find((days) => String(days) === value) ?? 30;
 }
