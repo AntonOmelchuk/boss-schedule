@@ -9,6 +9,10 @@
 
 ---
 
+## Respawn OCR from a phone
+
+In Admin → Respawn, select a screenshot or choose **Take photo** to open the rear camera on supported devices. Crop to the boss list, rotate or zoom if necessary, and recognize the selected area. Large crops are resized or compressed before upload to the existing OCR endpoint. Review the detected UTC dates and explicitly apply them; no data is saved by OCR alone. On devices without native camera capture, use the ordinary image picker.
+
 ## 🏗️ Architecture & Tech Stack
 
 - **Backend:** Python, FastAPI, Pandas, Firebase Admin SDK, APScheduler, PyWebPush (`alliance-analytics`)
