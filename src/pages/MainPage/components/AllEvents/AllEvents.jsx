@@ -10,7 +10,7 @@ import AllEventsItem from "./AllEventsItem";
 import Dropdown from "./Dropdown";
 import FilterModal from "./FilterModal"; // Path to your new FilterModal file
 
-const AllEvents = () => {
+const AllEvents = ({ onDetails }) => {
   const { t, language } = useTranslation();
 
   const { filteredEvents, timeFilter } = useFilterEvents();
@@ -79,6 +79,7 @@ const AllEvents = () => {
                 id={id}
                 ts={ts}
                 key={id}
+                onDetails={() => onDetails(event)}
                 icon={icon}
                 name={name}
                 category={event.category}

@@ -1,11 +1,11 @@
 import BadgeOwner from "../../../../components/BadgeOwner/BadgeOwner";
-import EventIcon from "../../../../components/EventIcon/EventIcon";
 import LocationTitle from "../../../../components/LocationTitle/LocationTitle";
 import OutPrime from "../../../../components/OutPrime/OutPrime";
 import { EPIC_COLORS } from "../../../../constants/general";
 import useFilterEvents from "../../../../hooks/useFilterEvents";
 import useTranslation from "../../../../hooks/useTranslation";
 import { formatRemaining, getDiplomacyConfig } from "../../../../utils/general";
+import EventDetailsIcon from "../EventDetailsIcon";
 
 const getBossColor = (bossName, relation) => {
   if (relation === "alliance") return "#10b981";
@@ -19,7 +19,7 @@ const getBossColor = (bossName, relation) => {
   return key ? EPIC_COLORS[key] : "#38bdf8";
 };
 
-const MainBlock = () => {
+const MainBlock = ({ onDetails }) => {
   const { t } = useTranslation();
   const { filteredEvents, now } = useFilterEvents();
 
@@ -48,7 +48,8 @@ const MainBlock = () => {
           gap-2 md:gap-6 text-left"
       >
         <div className="flex min-w-0 items-center gap-4 md:gap-5">
-          <EventIcon
+          <EventDetailsIcon
+            onClick={nearestEvent ? () => onDetails(nearestEvent) : undefined}
             icon={icon}
             name={name}
             category={nearestEvent?.category}

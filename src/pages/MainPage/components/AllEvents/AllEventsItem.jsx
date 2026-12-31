@@ -2,7 +2,6 @@
 import { MapPin } from "lucide-react";
 
 import BadgeOwner from "../../../../components/BadgeOwner/BadgeOwner";
-import EventIcon from "../../../../components/EventIcon/EventIcon";
 import OutPrime from "../../../../components/OutPrime/OutPrime";
 import { BREAKPOINTS } from "../../../../constants/general";
 import { useIsPWA } from "../../../../hooks/useIsPWA";
@@ -13,6 +12,7 @@ import useAuthStore from "../../../../store/useAuthStore";
 import { getBossColor, getDiplomacyConfig } from "../../../../utils/general";
 import { shouldShowAlertBell } from "../../../../utils/pushAlertState";
 import { updatePushAlert } from "../../../../utils/pushNotifications";
+import EventDetailsIcon from "../EventDetailsIcon";
 import AlertButton from "./AlertButton";
 
 const AllEventsItem = ({
@@ -26,6 +26,7 @@ const AllEventsItem = ({
   relation,
   isOutPrime,
   location,
+  onDetails,
 }) => {
   const config = getDiplomacyConfig(relation);
   const { titleClass, badgeClass, badgeIcon } = config || {};
@@ -89,7 +90,8 @@ const AllEventsItem = ({
         borderBottom: `1px solid rgba(255, 255, 255, 0.08)`,
       }}
     >
-      <EventIcon
+      <EventDetailsIcon
+        onClick={onDetails}
         size={isMobile ? 54 : 72}
         icon={icon}
         name={name}

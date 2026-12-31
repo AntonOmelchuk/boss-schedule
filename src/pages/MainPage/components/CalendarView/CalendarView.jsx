@@ -6,7 +6,7 @@ import useTranslation from "../../../../hooks/useTranslation";
 import { calendarWeek } from "../../../../utils/calendarWeek";
 import AllEventsItem from "../AllEvents/AllEventsItem";
 
-const CalendarView = () => {
+const CalendarView = ({ onDetails }) => {
   const { t, language } = useTranslation();
   const { filteredEvents, now } = useFilterEvents();
 
@@ -89,6 +89,7 @@ const CalendarView = () => {
                         id={id}
                         ts={ts}
                         key={id}
+                        onDetails={() => onDetails(event)}
                         icon={icon}
                         name={name}
                         category={event.category}

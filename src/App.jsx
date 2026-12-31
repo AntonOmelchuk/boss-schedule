@@ -29,6 +29,7 @@ import {
   getEmojiIcon,
   getNextWeeklyEvent,
 } from "./utils/general";
+import { siegeDetails } from "./utils/respawnEventDetails";
 
 const AdminPage = lazy(() => import("./pages/AdminPage/AdminPage"));
 const AfkProofPage = lazy(() => import("./pages/AfkProofPage/AfkProofPage"));
@@ -121,6 +122,7 @@ function App() {
             time,
             category,
             location,
+            siegeParticipants,
           }) => {
             const hall = isClanHall({ type, category });
             const ts =
@@ -136,6 +138,8 @@ function App() {
               type: hall ? EVENT_TYPES.CH : type,
               category: hall ? CATEGORIES.CH : category,
               location: hallLocation({ type, category, location }),
+              participants: category === CATEGORIES.Siege || type === EVENT_TYPES.Siege
+                ? siegeDetails(siegeParticipants, ts) : null,
               owner: owner || null,
               icon: getEmojiIcon(hall ? EVENT_TYPES.CH : type),
               isOutPrime:
