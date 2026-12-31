@@ -5,10 +5,12 @@ import toast from "react-hot-toast";
 import Button from "../../../components/UI/Button";
 import NativeSelect from "../../../components/UI/NativeSelect";
 import { holdingLabels } from "../../../constants/holdingStats";
+import useCurrentTime from "../../../hooks/useCurrentTime";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import { eventGroups } from "../../../utils/allianceDirectory";
 import { hallLocation, holdingChanges, isClanHall, MAX_LOCATION_LENGTH } from "../../../utils/clanHall";
+import { nextHoldingSiege } from "../../../utils/holdingStats";
 import {
   participantEdit, participantLists, participantRefreshPatch, participantSides,
 } from "../../../utils/siegeParticipants";
@@ -22,6 +24,7 @@ const RELATIONS = {
 
 const HoldingsModule = () => {
   const { t, language } = useTranslation();
+  const now = useCurrentTime(30_000);
   const labels = holdingLabels[language] || holdingLabels.en;
   const { holdings: tHoldings = {} } = t.admin || {};
 
@@ -64,8 +67,9 @@ const HoldingsModule = () => {
   const skip = currentObj.skip === true;
   useEffect(() => setSkipInput(skip), [selectedKey, skip]);
 
+  const siegeTime = nextHoldingSiege(currentObj, now);
   const saved = participantLists(currentObj.siegeParticipants);
-  const edit = participantEdit(saved, { ...saved, ...draft });
+  const edit = participantEdit(currentObj.siegeParticipants, { ...saved, ...draft }, siegeTime);
   const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
   if (isClanHall(currentObj) && skipInput !== skip) changes.skip = skipInput;
 
@@ -94,7 +98,13 @@ const HoldingsModule = () => {
   };
 
   const handleSave = async () => {
-    if (!selectedKey || edit.conflict || isSaving) return;
+    if (!selectedKey || edit.conflict || isSaving || !Object.keys(changes).length) return;
+    // Do not close a different siege if the scheduled occurrence rolled over before the click.
+    if ("siegeParticipants/registrationClosedFor" in changes &&
+      nextHoldingSiege(currentObj, Date.now()) !== siegeTime) {
+      toast.error(labels.registrationDateChanged);
+      return;
+    }
 
     setSavingAction("save");
     try {
@@ -228,6 +238,19 @@ const HoldingsModule = () => {
             </Button>
           </div>
           <p className="mb-3 text-xs text-slate-400">{labels.refreshHint}</p>
+          <label className="mb-4 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+            <input type="checkbox" checked={edit.registrationClosed} disabled={!siegeTime}
+              onChange={(event) => setDraft({
+                ...draft, registration: { occurrence: siegeTime, closed: event.target.checked },
+              })}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-amber-500" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-amber-200">{labels.registrationClosed}</span>
+              <span className="mt-1 block text-xs text-slate-400">
+                {siegeTime ? labels.registrationHint : labels.registrationDateRequired}
+              </span>
+            </span>
+          </label>
           <div className="grid gap-4 md:grid-cols-2">
             {participantSides.map((side) => (
               <div className="min-w-0" key={side}>

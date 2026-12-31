@@ -18,7 +18,16 @@ export function participantLists(value) {
   return { alliance: names(value?.alliance), enemy: names(value?.enemy) };
 }
 
-export function participantEdit(saved, draft) {
+// A closed registration belongs to one scheduled siege, not to the holding forever.
+export function registrationIsClosed(value, occurrence) {
+  return Number.isSafeInteger(occurrence) && occurrence > 0 && value?.registrationClosedFor === occurrence;
+}
+
+export function hasParticipantInfo(lists) {
+  return lists.registrationClosed || participantSides.some((side) => lists[side].length > 0);
+}
+
+export function participantEdit(saved, draft, occurrence) {
   const before = participantLists(saved);
   const lists = participantLists(draft);
   const allies = new Set(lists.alliance.map(nameKey));
@@ -29,7 +38,15 @@ export function participantEdit(saved, draft) {
       changes[`siegeParticipants/${side}`] = lists[side].length ? lists[side] : null;
     }
   }
-  return { lists, conflict, changes };
+  const wasClosed = registrationIsClosed(saved, occurrence);
+  const registrationDraft = draft?.registration;
+  const registrationClosed = registrationDraft?.occurrence === occurrence &&
+    Number.isSafeInteger(occurrence) && occurrence > 0 && typeof registrationDraft.closed === "boolean"
+    ? registrationDraft.closed : wasClosed;
+  if (registrationClosed !== wasClosed) {
+    changes["siegeParticipants/registrationClosedFor"] = registrationClosed ? occurrence : null;
+  }
+  return { lists, conflict, changes, registrationClosed };
 }
 
 // Confirm the persisted participant lists without sending ownership or list writes.

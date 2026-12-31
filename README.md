@@ -401,8 +401,12 @@ Desktop also opens DKP Points. Direct links to each tab work on both layouts.
 In **Admin → Holdings**, select a castle or clan hall and paste participating clans
 on each side, separated by commas or line breaks. Save to publish or clear a list.
 Entries under `regroups/events/{key}/siegeParticipants/{alliance,enemy}` remain public
-until changed. Review them before each siege. The participant button appears when either
-side has entries. These lists do not change territory control or the siege schedule.
+until changed. Review them before each siege. Check **Registration closed** and Save to mark the
+current dated siege's list final, or uncheck and Save to reopen it. The stored UTC occurrence
+`registrationClosedFor` (milliseconds) applies only to that siege; new/changed dates never inherit it.
+The participant button appears when either side has entries or registration is closed, even for
+an empty final list. This is an informational flag, not an in-game registration control.
+These lists do not change territory control or the siege schedule. Closing/reopening also refreshes the check time.
 
 ### Clan PVP
 
