@@ -1,5 +1,13 @@
 # Respawn — Frontend work status
 
+## Respawn clickable event details — 2026-12-31
+
+[PR #229](https://github.com/AntonOmelchuk/boss-schedule/pull/229) targets dev from `ed5e200c`, branch `feat/respawn-event-details`, implementation `f0fee48c`. Open for review, not merged.
+
+The next-event card, Grid and Calendar open a single responsive black dialog from the event icon. Countdown ticks locally, hall locations and castle clan lists come from the existing RTDB event snapshot; show the last check time and occurrence-specific registration closure. Independent alert buttons and existing event scheduling/filtering are preserved. No new network requests, Firebase writes/rules or backend changes.
+
+Validation: 139 Node tests, scoped ESLint and Vite/PWA build passed on reconstructed dev with generated startup assets and existing dependencies. Full lint retains two unrelated max-len errors in FeatureAnnouncement and ScheduleBuilder. Browser/device smoke test remains pending; local Chromium unavailable. Loot Randomizer was reported working again by the owner; no 429 entries were returned in the Render status-code query and no fix was applied without a confirmed failing endpoint.
+
 ## CP Details rankings and modal theme — 2026-12-31
 
 [PR #228](https://github.com/AntonOmelchuk/boss-schedule/pull/228) targets dev from `0470259b`, branch `fix/cp-dialog-member-rankings`, implementation `f7e0f4d1`. Open for review, not merged.
