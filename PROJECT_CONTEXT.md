@@ -143,3 +143,7 @@ Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combin
 ### Siege content badges
 
 Statistics navigation combines unseen Epic and Siege counts; Epic and Castles sub-tabs show their own count. Siege counts newly added clan names per upcoming castle occurrence, case-insensitive across both sides, using the existing Respawn store snapshot (no extra Firebase subscription). A first snapshot or changed siege timestamp establishes a silent baseline, since lists can carry across occurrences. An empty confirmed list is valid. Opening Statistics → Castles does not acknowledge registrations. Unread clans are shown per castle occurrence with a gold card ring and localized count; its participant dialog highlights the new clan names. Closing that dialog while visible/online acknowledges only the names actually displayed for that castle and occurrence, intersected with the latest loaded Respawn snapshot. Other castles remain unread. Checking timestamps, changing sides, removals and expired occurrences do not create new counts. Existing local storage is backward compatible. Desktop badges are in-flow; mobile icon slots contain their badges.
+
+### DKP totals duplicate protection
+
+Deduplicate CP totals rows by trimmed case-insensitive name before either DKP leaderboard mode sorts/filters. Use the first API row consistently; do not combine points. Preserve the >150 DKP ratio cutoff and >0 points roster cutoff, including the cached older API response. Backend corrects identical source rows prior to aggregates.
