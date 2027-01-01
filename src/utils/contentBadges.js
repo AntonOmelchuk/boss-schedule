@@ -25,16 +25,19 @@ export function readSeenBadges(storage, value) {
 export function reconcileBadge(kind, previousSeen, snapshot, viewing) {
   if (kind === "siege") {
     if (!validSiege(snapshot)) return null;
+    const unreadEntries = [];
     let count = 0;
     const seen = Object.fromEntries(Object.entries(snapshot).map(([id, entry]) => {
       const previous = validSiege(previousSeen) && Object.hasOwn(previousSeen, id) ? previousSeen[id] : null;
       const active = [...new Set(entry.ids)];
       // A new occurrence starts silently: Firebase may still contain the prior siege's lists.
-      const known = !viewing && previous?.ts === entry.ts ? previous.ids : active;
-      count += viewing ? 0 : active.filter((name) => !known.includes(name)).length;
+      const known = previous?.ts === entry.ts ? previous.ids : active;
+      const unread = active.filter((name) => !known.includes(name));
+      if (unread.length) unreadEntries.push([id, { ts: entry.ts, ids: unread }]);
+      count += unread.length;
       return [id, { ts: entry.ts, ids: [...new Set(known)] }];
     }));
-    return { seen, count };
+    return { seen, count, unread: Object.fromEntries(unreadEntries) };
   }
   if (kind === "epic") {
     if (!validTotal(snapshot)) return null;
@@ -49,9 +52,24 @@ export function reconcileBadge(kind, previousSeen, snapshot, viewing) {
   return { seen, count };
 }
 
+// Acknowledge only registrations actually displayed in the selected occurrence.
+// A newer snapshot can arrive before the card/list subscription catches up.
+export function acknowledgeCastle(previousSeen, snapshot, { id, ts, ids }, now = Date.now()) {
+  if (!validSiege(snapshot) || !validIds(ids) || ts <= now || !Object.hasOwn(snapshot, id)) return null;
+  const entry = snapshot[id];
+  if (entry.ts !== ts) return null;
+  const result = reconcileBadge("siege", previousSeen, snapshot, false);
+  const displayed = new Set(ids);
+  const viewed = entry.ids.filter((name) => displayed.has(name));
+  const seen = {
+    ...result.seen,
+    [id]: { ts, ids: [...new Set([...result.seen[id].ids, ...viewed])] },
+  };
+  return reconcileBadge("siege", seen, snapshot, false);
+}
+
 export function badgeKindForLocation(pathname, hash) {
   if (pathname === "/statistics" && hash === "#epic") return "epic";
-  if (pathname === "/statistics" && hash === "#castles") return "siege";
   if (pathname === "/media") return "media";
   if (pathname === "/alliance/marketplace") return "marketplace";
   return null;

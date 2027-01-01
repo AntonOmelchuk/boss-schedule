@@ -1,5 +1,10 @@
 # Respawn — Frontend work status
 
+## Per-castle siege notifications — 2027-01-01
+
+- Topic `feat/per-castle-siege-badges` targets dev `867e9c0b`. Gold card ring, localized +N new and highlighted new participant rows. Acknowledgment on closing the specific participant dialog, gated by matching occurrence, visible online page and names actually displayed. Existing device-local storage and cross-tab sync retained; no extra Firebase queries, backend or rules changes. Owner requested version 1.3.1; package manifest and lockfile updated together.
+- Validation: 16 targeted Node tests passed (content badges and participant refresh), including exact event ID/occurrence mapping, independent castle counts, legacy storage, late arrivals and expiry. Full clone/build/lint and desktop/mobile visual preview remain unverified (TLS clone failure). No merge or deployment requested.
+
 ## Navigation badge stabilization — 2026-12-31
 
 - Topic `fix/content-siege-badges` targets dev `184050b`. Owner confirmed unseen registered clan counts, not total registration count. Add Castle/Statistics badges using the existing loaded Respawn snapshot, canonical clan names, occurrence-scoped baselines, expiry and local acknowledgment on Castles. Keep Epic/Media/Marketplace behavior. Avoid text overlap by placing desktop counts in flow and using a reserved mobile icon slot. No additional RTDB subscription, rules, backend, data or version changes (1.3.0).

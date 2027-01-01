@@ -11,3 +11,12 @@ export function siegeBadgeSnapshot(events, now = Date.now()) {
       return [id, { ts, ids: [...new Set([...alliance, ...enemy].map(nameKey))].sort() }];
     }));
 }
+
+export function displayedCastleIds(lists) {
+  return [...new Set([...lists.alliance, ...lists.enemy].map(({ title }) => nameKey(title)))];
+}
+
+export function unreadCastleIds(unread, id, ts) {
+  const entry = Object.hasOwn(unread, id) ? unread[id] : null;
+  return entry && entry.ts === ts ? entry.ids : [];
+}

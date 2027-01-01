@@ -79,6 +79,8 @@ export function getHoldings(events, clans, category, now) {
         : null;
     rows.push({
       key,
+      // Respawn identifies badge entries by the original event label, not the display name.
+      badgeId: raw.event,
       category,
       name,
       owner,

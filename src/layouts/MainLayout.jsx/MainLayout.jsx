@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { getUnseenAnnouncement } from "../../constants/announcements";
 import { BREAKPOINTS } from "../../constants/general";
 import { MARKETPLACE_ROUTE } from "../../constants/routes";
+import { SiegeBadgeContext } from "../../hooks/SiegeBadgeContext";
 import useContentBadges from "../../hooks/useContentBadges";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import MagicSparks from "../../pages/IronGates/components/MagicSparks";
@@ -15,7 +16,7 @@ import MobileTabs from "../MobileTabs/MobileTabs";
 
 const MainLayout = ({ children }) => {
   const { pathname, hash, key } = useLocation();
-  const badgeCounts = useContentBadges();
+  const { counts: badgeCounts, siegeUnread, acknowledgeSiege } = useContentBadges();
   const isDesktop = useMediaQuery(BREAKPOINTS.IS_DESKTOP);
 
   // List of routes where mobile tabs SHOULD be visible
@@ -93,7 +94,11 @@ const MainLayout = ({ children }) => {
       {/* 2. Main content takes all available free space */}
       <Toaster />
       <SkyStars />
-      <main className="flex-1 w-full mx-auto p-2.5 md:p-8">{children}</main>
+      <main className="flex-1 w-full mx-auto p-2.5 md:p-8">
+        <SiegeBadgeContext.Provider value={{ siegeUnread, acknowledgeSiege }}>
+          {children}
+        </SiegeBadgeContext.Provider>
+      </main>
 
       {/* 3. Footer automatically snaps to the bottom if space allows */}
       {isDesktop ? (

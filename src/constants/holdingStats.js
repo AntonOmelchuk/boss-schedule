@@ -2,6 +2,7 @@ export const holdingLabels = {
   en: {
     updated: "Last updated", noUpdate: "Last update unknown",
     participants: "Siege participants", close: "Close",
+    newRegistrations: "new", newClan: "New",
     instructions: "One clan per line or separated by commas. Lists stay public until edited or cleared.",
     refresh: "Update", refreshing: "Updating…",
     refreshHint: "Confirm the saved lists are up to date without changing them. Save participant edits first.",
@@ -22,6 +23,7 @@ export const holdingLabels = {
   ua: {
     updated: "Останнє оновлення", noUpdate: "Час оновлення невідомий",
     participants: "Учасники облоги", close: "Закрити",
+    newRegistrations: "нових", newClan: "Новий",
     instructions: "Назви кланів через кому або з нового рядка. Списки публічні до зміни або очищення.",
     refresh: "Оновити", refreshing: "Оновлення…",
     refreshHint: "Підтвердьте актуальність списків без змін. Спочатку збережіть правки учасників.",

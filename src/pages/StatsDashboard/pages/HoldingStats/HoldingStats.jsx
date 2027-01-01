@@ -2,12 +2,13 @@ import "./balance.css";
 
 import { onValue, ref } from "firebase/database";
 import { CalendarDays, Castle, Crown, Landmark, Shield } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import logo from "../../../../assets/ally-logo.webp";
 import LocationTitle from "../../../../components/LocationTitle/LocationTitle";
 import PageBadgeTitle from "../../../../components/UI/PageBadgeTitle";
 import { holdingLabels } from "../../../../constants/holdingStats";
+import { SiegeBadgeContext } from "../../../../hooks/SiegeBadgeContext";
 import useTranslation from "../../../../hooks/useTranslation";
 import { db } from "../../../../services/firebase";
 import { hallLocation } from "../../../../utils/clanHall";
@@ -16,6 +17,7 @@ import {
   pictureSources,
   sides,
 } from "../../../../utils/holdingStats";
+import { displayedCastleIds, unreadCastleIds } from "../../../../utils/siegeBadge";
 import { hasParticipantInfo } from "../../../../utils/siegeParticipants";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 import Participants from "./Participants";
@@ -157,13 +159,16 @@ function Picture({ sources, Icon }) {
 
 function HoldingCard({ row, labels, formatter, Icon }) {
   const { name, src, clan, owner, side, ts } = row;
+  const { siegeUnread, acknowledgeSiege } = useContext(SiegeBadgeContext);
+  const unread = row.category === "siege" ? unreadCastleIds(siegeUnread, row.badgeId, ts) : [];
 
   const location = hallLocation(row);
   console.log("location: ", location);
 
   return (
     <article
-      className={`rounded-2xl overflow-hidden border bg-slate-900/75 ${cardStyles[side]}`}
+      className={`rounded-2xl overflow-hidden border bg-slate-900/75 ${cardStyles[side]}
+        ${unread.length ? "ring-2 ring-amber-400/80 shadow-amber-500/20" : ""}`}
     >
       <div className="group relative aspect-[1.65] overflow-hidden">
         <Picture
@@ -181,6 +186,11 @@ function HoldingCard({ row, labels, formatter, Icon }) {
         >
           {labels[side]}
         </div>
+        {unread.length > 0 && (
+          <span className="absolute top-3 right-3 rounded-md bg-amber-400 px-2 py-1 text-xs font-bold text-slate-950">
+            +{unread.length} {labels.newRegistrations}
+          </span>
+        )}
         <h2 className="absolute inset-x-4 bottom-3 font-bold text-xl text-white drop-shadow-lg wrap-anywhere">
           {name}
           {location && <LocationTitle location={location} />}
@@ -208,7 +218,16 @@ function HoldingCard({ row, labels, formatter, Icon }) {
           </strong>
         </div>
         {hasParticipantInfo(row.participants) && (
-          <Participants name={name} lists={row.participants} labels={labels} />
+          <Participants
+            key={ts}
+            name={name}
+            lists={row.participants}
+            labels={labels}
+            unread={unread}
+            onViewed={row.category === "siege" ? () => acknowledgeSiege({
+              id: row.badgeId, ts, ids: displayedCastleIds(row.participants),
+            }) : undefined}
+          />
         )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 pt-3 border-t border-slate-800">
           <CalendarDays size={16} className="text-sky-400" /> {labels.siege}

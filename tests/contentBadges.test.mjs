@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { siegeBadgeSnapshot } from "../src/utils/siegeBadge.js";
-import { badgeForNav, badgeKindForLocation, readSeenBadges, reconcileBadge } from "../src/utils/contentBadges.js";
+import { displayedCastleIds, siegeBadgeSnapshot, unreadCastleIds } from "../src/utils/siegeBadge.js";
+import { acknowledgeCastle, badgeForNav, badgeKindForLocation, readSeenBadges, reconcileBadge } from "../src/utils/contentBadges.js";
+import { getHoldings } from "../src/utils/holdingStats.js";
 
 test("initial snapshot is seen; only newly created item IDs count", () => {
   const initial = reconcileBadge("marketplace", null, ["a", "b"], false);
@@ -50,7 +51,7 @@ test("siege badges count new unique clans, not list refreshes, moves or removals
   const result = reconcileBadge("siege", initial.seen, next, false);
   assert.equal(result.count, 1);
   assert.equal(reconcileBadge("siege", result.seen, original, false).count, 0);
-  assert.equal(reconcileBadge("siege", result.seen, next, true).count, 0);
+  assert.equal(reconcileBadge("siege", result.seen, next, true).count, 1);
   assert.equal(reconcileBadge("siege", result.seen, next, false).count, 1);
 });
 
@@ -74,10 +75,55 @@ test("siege navigation totals and persisted baselines preserve existing badge ki
   assert.equal(badgeForNav("statistics_castles", counts), 3);
   assert.equal(badgeForNav("castles", counts), 3);
   assert.equal(badgeForNav("statistics_epic", counts), 2);
-  assert.equal(badgeKindForLocation("/statistics", "#castles"), "siege");
+  assert.equal(badgeKindForLocation("/statistics", "#castles"), null);
   assert.equal(badgeKindForLocation("/statistics", "#clan-halls"), null);
   const siege = { Aden: { ts: 2000, ids: ["a"] } };
   assert.deepEqual(readSeenBadges(undefined, JSON.stringify({ siege })).siege, siege);
   assert.equal(readSeenBadges(undefined, '{"siege":{"Aden":{"ts":"bad","ids":[]}}}').siege, null);
   assert.equal(reconcileBadge("siege", null, undefined, false), null);
+});
+
+test("opening the castles page leaves both castles unread; closing one list clears only that castle", () => {
+  const baseline = { Aden: { ts: 2000, ids: ["a"] }, Giran: { ts: 2000, ids: ["b"] } };
+  const snapshot = { Aden: { ts: 2000, ids: ["a", "new", "second"] },
+    Giran: { ts: 2000, ids: ["b", "new"] } };
+  const initial = reconcileBadge("siege", baseline, snapshot, true);
+  assert.equal(initial.count, 3);
+  assert.deepEqual(unreadCastleIds(initial.unread, "Aden", 2000), ["new", "second"]);
+  assert.deepEqual(unreadCastleIds(initial.unread, "Giran", 2000), ["new"]);
+  const lists = { alliance: [{ title: "A" }, { title: " NEW " }], enemy: [{ title: "New" }, { title: "Second" }] };
+  const acknowledged = acknowledgeCastle(initial.seen, snapshot, {
+    id: "Aden", ts: 2000, ids: displayedCastleIds(lists),
+  }, 1000);
+  assert.equal(acknowledged.count, 1);
+  assert.deepEqual(acknowledged.unread, { Giran: { ts: 2000, ids: ["new"] } });
+  assert.deepEqual(acknowledged.seen.Giran, baseline.Giran);
+  assert.deepEqual(readSeenBadges(undefined, JSON.stringify({ siege: acknowledged.seen })).siege, acknowledged.seen);
+});
+
+test("late arrivals, unopened castles and a changed occurrence cannot be accidentally acknowledged", () => {
+  const baseline = { Aden: { ts: 2000, ids: ["a"] } };
+  const snapshot = { Aden: { ts: 2000, ids: ["a", "new", "late"] } };
+  const viewed = { id: "Aden", ts: 2000, ids: ["a", "new"] };
+  const result = acknowledgeCastle(baseline, snapshot, viewed, 1000);
+  assert.deepEqual(result.unread.Aden.ids, ["late"]);
+  assert.equal(reconcileBadge("siege", result.seen, snapshot, false).count, 1);
+  assert.equal(acknowledgeCastle(baseline, snapshot, { ...viewed, id: "Giran" }, 1000), null);
+  assert.equal(acknowledgeCastle(baseline, snapshot, { ...viewed, ts: 3000 }, 1000), null);
+  assert.equal(acknowledgeCastle(baseline, snapshot, viewed, 2000), null);
+  assert.deepEqual(unreadCastleIds(result.unread, "Aden", 3000), []);
+  assert.deepEqual(unreadCastleIds(result.unread, "Unknown", undefined), []);
+});
+
+test("holding cards use the original Respawn event ID and exact occurrence, not the display name or DB key", () => {
+  const ts = 2000;
+  const raw = { event: "Siege: Aden", category: "siege", respawnTimestamp: ts / 1000,
+    siegeParticipants: { alliance: ["Old", "New"] } };
+  const { rows: [row] } = getHoldings({ databaseKey: raw }, {}, "siege", 1000);
+  const snapshot = siegeBadgeSnapshot([{ id: raw.event, ts, participants: raw.siegeParticipants }], 1000);
+  const result = reconcileBadge("siege", { [raw.event]: { ts, ids: ["old"] } }, snapshot, false);
+  assert.equal(row.name, "Aden");
+  assert.equal(row.key, "databaseKey");
+  assert.deepEqual(unreadCastleIds(result.unread, row.badgeId, row.ts), ["new"]);
+  assert.deepEqual(displayedCastleIds(row.participants), ["old", "new"]);
 });

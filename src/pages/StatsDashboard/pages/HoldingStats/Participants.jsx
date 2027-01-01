@@ -2,10 +2,11 @@ import { ChevronRight, Clock3, LockKeyhole, Shield, Users, X } from "lucide-reac
 import { useEffect, useId, useRef } from "react";
 
 import useTranslation from "../../../../hooks/useTranslation";
+import { nameKey } from "../../../../utils/allianceDirectory";
 import { participantSides } from "../../../../utils/siegeParticipants";
 import ClanCrest from "../../../CpManagement/components/ClanCrest";
 
-export default function Participants({ name, lists, labels }) {
+export default function Participants({ name, lists, labels, unread = [], onViewed }) {
   const { language } = useTranslation();
   const updated = lists.updatedAt ? new Date(lists.updatedAt) : null;
   const dialog = useRef(null);
@@ -39,6 +40,7 @@ export default function Participants({ name, lists, labels }) {
         <ChevronRight size={16} className="shrink-0" />
       </button>
       <dialog ref={dialog} aria-labelledby={heading}
+        onClose={onViewed}
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current.close(); }}
         className="siege-participants m-auto w-[min(38rem,94vw)] max-h-[82dvh] overflow-hidden rounded-2xl border
           border-slate-700 bg-slate-950 p-0 text-slate-100 backdrop:bg-black/75 backdrop:backdrop-blur-sm">
@@ -87,11 +89,17 @@ export default function Participants({ name, lists, labels }) {
                 )}
                 <ul className="mt-2 divide-y divide-slate-800">
                   {lists[side].map(({ title, clan }) => (
-                    <li key={title} className="flex items-center gap-2 py-2 text-sm font-semibold wrap-anywhere">
+                    <li key={title} className={`flex items-center gap-2 py-2 text-sm font-semibold wrap-anywhere
+                      ${unread.includes(nameKey(title)) ? "rounded-md bg-amber-400/10 px-2 text-amber-200" : ""}`}>
                       <ClanCrest crest={clan?.crest} allyCrest={clan?.allyCrest}
                         combinedCrest={clan?.combinedCrest} crestMode={clan?.crestMode}
                         fallback={<Shield size={16} className="shrink-0 text-slate-500" />} />
-                      {title}
+                      <span className="min-w-0 flex-1">{title}</span>
+                      {unread.includes(nameKey(title)) && (
+                        <span className="shrink-0 rounded bg-amber-400/20 px-1.5 py-0.5 text-xs text-amber-200">
+                          {labels.newClan}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
