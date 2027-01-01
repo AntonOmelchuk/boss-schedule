@@ -6,6 +6,7 @@ import { BASE_URL } from "../constants/general";
 import { db } from "../services/firebase";
 import useAppStore from "../store/useAppStore";
 import {
+  acknowledgeCastle,
   BADGE_KINDS,
   BADGE_STORAGE_KEY,
   badgeKindForLocation,
@@ -20,17 +21,16 @@ export default function useContentBadges() {
   const { pathname, hash } = useLocation();
   const events = useAppStore((state) => state.events);
   const hasRespawnSnapshot = useAppStore((state) => state.hasRespawnSnapshot);
-  const [counts, setCounts] = useState({ epic: 0, media: 0, marketplace: 0, siege: 0 });
+  const [state, setState] = useState({
+    counts: { epic: 0, media: 0, marketplace: 0, siege: 0 },
+    siegeUnread: {},
+  });
   const [initialSeen] = useState(() => readSeenBadges());
   const seen = useRef(initialSeen);
   const latest = useRef({});
 
-  const observe = useCallback((kind, snapshot) => {
-    const viewing = document.visibilityState === "visible" && navigator.onLine &&
-      badgeKindForLocation(window.location.pathname, window.location.hash) === kind;
-    const result = reconcileBadge(kind, seen.current[kind], snapshot, viewing);
+  const applyResult = useCallback((kind, result) => {
     if (!result) return;
-    latest.current[kind] = snapshot;
     if (JSON.stringify(result.seen) !== JSON.stringify(seen.current[kind])) {
       seen.current[kind] = result.seen;
       try {
@@ -39,8 +39,30 @@ export default function useContentBadges() {
         // Counts still work in this session with storage disabled.
       }
     }
-    setCounts((current) => current[kind] === result.count ? current : { ...current, [kind]: result.count });
+    setState((current) => {
+      const counts = current.counts[kind] === result.count
+        ? current.counts : { ...current.counts, [kind]: result.count };
+      const siegeUnread = kind === "siege" ? result.unread : current.siegeUnread;
+      return counts === current.counts && JSON.stringify(siegeUnread) === JSON.stringify(current.siegeUnread)
+        ? current : { counts, siegeUnread };
+    });
   }, []);
+
+  const observe = useCallback((kind, snapshot) => {
+    const viewing = document.visibilityState === "visible" && navigator.onLine &&
+      badgeKindForLocation(window.location.pathname, window.location.hash) === kind;
+    const result = reconcileBadge(kind, seen.current[kind], snapshot, viewing);
+    if (!result) return;
+    latest.current[kind] = snapshot;
+    applyResult(kind, result);
+  }, [applyResult]);
+
+  const acknowledgeSiege = useCallback((castle) => {
+    if (document.visibilityState !== "visible" || !navigator.onLine ||
+      window.location.pathname !== "/statistics" || window.location.hash !== "#castles") return;
+    const result = acknowledgeCastle(seen.current.siege, latest.current.siege, castle);
+    applyResult("siege", result);
+  }, [applyResult]);
 
   const acknowledgeVisible = useCallback(() => {
     if (document.visibilityState !== "visible" || !navigator.onLine) return;
@@ -124,13 +146,17 @@ export default function useContentBadges() {
       seen.current = readSeenBadges(undefined, event.newValue);
       // Reflect another tab's acknowledgment without writing back an older
       // cached snapshot and causing a cross-tab storage event loop.
-      setCounts((current) => {
-        const next = { ...current };
+      setState((current) => {
+        const counts = { ...current.counts };
+        let siegeUnread = current.siegeUnread;
         for (const kind of BADGE_KINDS) {
           const result = reconcileBadge(kind, seen.current[kind], latest.current[kind], false);
-          if (result) next[kind] = result.count;
+          if (result) {
+            counts[kind] = result.count;
+            if (kind === "siege") siegeUnread = result.unread;
+          }
         }
-        return next;
+        return { counts, siegeUnread };
       });
     }
 
@@ -153,5 +179,5 @@ export default function useContentBadges() {
     };
   }, [acknowledgeVisible, observe]);
 
-  return counts;
+  return { ...state, acknowledgeSiege };
 }

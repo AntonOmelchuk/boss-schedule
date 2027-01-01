@@ -1,9 +1,9 @@
 # Respawn — Frontend work status
 
-## DKP duplicate CP rows — 2026-12-31
+## Per-castle siege notifications — 2027-01-01
 
-- Topic `fix/dkp-duplicate-cps` targets dev `867e9c0b`. Deduplicate CP totals rows by trimmed case-insensitive name before either DKP leaderboard mode sorts/filters. Use the first API row consistently; do not combine points. Preserve the >150 DKP ratio cutoff and >0 points roster cutoff, including the cached older API response. Backend corrects identical source rows prior to aggregates.
-- Validation: Three focused Node tests passed, including duplicate low-point CP, 150/151 threshold, alternating tabs, casing and unmodified input. Full Vite build, lint and browser preview not run (checkout/dependencies unavailable). No live data or version changes. Deploy compatible backend first; verify both ranking modes after preview is available. No merge or deployment requested.
+- Topic `feat/per-castle-siege-badges` targets dev `867e9c0b`. Gold card ring, localized +N new and highlighted new participant rows. Acknowledgment on closing the specific participant dialog, gated by matching occurrence, visible online page and names actually displayed. Existing device-local storage and cross-tab sync retained; no extra Firebase queries, backend or rules changes. Owner requested version 1.3.1; package manifest and lockfile updated together.
+- Validation: 16 targeted Node tests passed (content badges and participant refresh), including exact event ID/occurrence mapping, independent castle counts, legacy storage, late arrivals and expiry. Full clone/build/lint and desktop/mobile visual preview remain unverified (TLS clone failure). No merge or deployment requested.
 
 ## Navigation badge stabilization — 2026-12-31
 
@@ -253,3 +253,9 @@ No deployed UI/device verification, live data writes, rules changes, merge or de
 Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.
 
 Feature branch: `feat/combined-clan-flags`, based on `f0f73e0`. Targeted roster/crest tests: 14 passed; scoped ESLint passed. Live Firebase rules and real writes unverified. No changes to main or production data.
+
+## DKP duplicate CP rows — 2026-12-31
+
+- Topic `fix/dkp-duplicate-cps` targets dev `867e9c0b`. Deduplicate CP totals rows by trimmed case-insensitive name before either DKP leaderboard mode sorts/filters. Use the first API row consistently; do not combine points. Preserve the >150 DKP ratio cutoff and >0 points roster cutoff, including the cached older API response. Backend corrects identical source rows prior to aggregates.
+
+- Validation: Three focused Node tests passed, including duplicate low-point CP, 150/151 threshold, alternating tabs, casing and unmodified input. Full Vite build, lint and browser preview not run (checkout/dependencies unavailable). No live data or version changes. Deploy compatible backend first; verify both ranking modes after preview is available. No merge or deployment requested.
