@@ -56,6 +56,11 @@ Reloads count again. A running PWA, an older cached client or an offline visit m
 report. Use these totals to compare launches, not to identify people or count installations.
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
+The **Notification badges** switch controls new Epic, Media, Marketplace and Siege registration
+counts, including new-castle and participant highlights. It is enabled by default and saved in
+the current browser/PWA. Turning it off clears counts and pauses badge-only reads; turning it
+back on starts at zero from fresh snapshots. It does not disable personal push reminders,
+event details or registration status.
 Both can change language and check the app version, including in PWA mode.
 Settings fills the screen below 768px, with a fixed back button and independently scrollable
 content. At 768px and above it opens as a right-hand drawer. Escape or the close button

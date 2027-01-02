@@ -6,9 +6,9 @@ const validSiege = (value) => value !== null && typeof value === "object" && !Ar
   Object.values(value).every((entry) => Number.isSafeInteger(entry?.ts) && entry.ts > 0 && validIds(entry.ids));
 const validTotal = (value) => Number.isSafeInteger(value) && value >= 0;
 
-export function readSeenBadges(storage, value) {
+export function readSeenBadges(storage, value, key = BADGE_STORAGE_KEY) {
   try {
-    const stored = JSON.parse(value ?? (storage ?? globalThis.localStorage).getItem(BADGE_STORAGE_KEY));
+    const stored = JSON.parse(value ?? (storage ?? globalThis.localStorage).getItem(key));
     return {
       epic: validTotal(stored?.epic) ? stored.epic : null,
       media: validIds(stored?.media) ? stored.media : null,

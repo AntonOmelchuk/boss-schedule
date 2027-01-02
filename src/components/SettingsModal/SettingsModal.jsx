@@ -14,6 +14,7 @@ import { partyLink } from "../../utils/partyLink";
 import ProfileIdentityForm from "../FormControls/ProfileIdentityForm";
 import AlertsSlider from "./AlertsSlider";
 import AppUpdates from "./AppUpdates";
+import ContentBadgeToggle from "./ContentBadgeToggle";
 import DeveloperCredits from "./DeveloperCredits";
 import LanguageSwitcher from "./LanguageSwitcher";
 import RoleBadge from "./RoleBadge";
@@ -194,6 +195,8 @@ const SettingsModal = ({ isOpen, onClose }) => {
 
           {/* Section 2: Language Switcher */}
           <LanguageSwitcher />
+
+          <ContentBadgeToggle />
 
           {/* Section 3: Default Push Notification Lead Time Slider */}
           {isPWA && <AlertsSlider />}
