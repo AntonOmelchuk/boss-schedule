@@ -24,6 +24,15 @@ Both stable websites use the same live Firebase data and forward /api requests t
 
 New media and marketplace entries are counted by existing public record IDs; repeated edits/publication bumps are not new IDs. Epic badge reads `GET /api/epics/badge-count` from the existing public dashboard cache on a five-minute visible-tab cadence and uses net total-farmed increases. Device-local first successful snapshots are silent baselines, and the visible destination acknowledges them; no new Firebase writes or account tracking. The current Media page has video only, so audio needs a future source. Backend API must be deployed first.
 
+**Settings → Notification badges** is available to guests and signed-in users, enabled by default,
+and stored locally per browser/PWA with cross-tab synchronization. Turning it off hides all content
+counts and siege registration highlights, discards the current baseline, pauses the badge-only
+Media/Marketplace subscriptions and Epic polling, and stops the siege badge timer. Re-enabling
+starts a new storage generation and uses the first successful snapshots as silent baselines;
+old tab snapshots cannot restore disabled-period notifications. Existing users keep their
+original baselines until opting out. Page-level Firebase data and personal Web Push reminders
+are independent and unchanged.
+
 ## Cross-repository contracts
 
 - Time calculations use UTC for schedules and statistics periods; Respawn Calendar displays seven exact local dates of the current Monday–Sunday week. User-facing times may be localized. Clan PVP is Mon–Fri 19:00–20:00 UTC, an independent recurring event. `regroups/clanPvp/skips/YYYY-MM-DD` suppresses only its automatic Discord reminder; `disabled/YYYY-MM-DD` cancels that occurrence on the site, in /event, in automatic Discord alerts and personal Web Push. Restore removes only the selected flag. Already sent messages are not deleted. All three apps must stay aligned.

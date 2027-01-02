@@ -1,5 +1,11 @@
 # Respawn — Frontend work status
 
+## Notification badge preference — 2027-01-02
+
+- [PR #233](https://github.com/AntonOmelchuk/boss-schedule/pull/233), branch `feat/content-badge-preference` from dev `bb0c61480c209863e3ecd8c93246ebfcf1d47c6a`, implementation `78cc1c90dede406b4ddf1002d79a4536244ec508`. Open, not merged; keep pending version 1.3.1 (main is 1.3.0).
+- Settings offers a bilingual, accessible device-local toggle to guests and members. Off immediately clears navigation counts and castle/clan highlights and pauses badge-only subscriptions/polling/expiry timer; on starts new first-success silent baselines. Existing default-on baselines, cross-tab preference and acknowledgment sync, regular page data, registration status and personal Web Push are preserved. No additional Firebase reads/writes, rules, backend or bot changes.
+- Validation: 152 Node tests (4 new), scoped ESLint and production Vite/PWA build passed on SHA-verified dev source with locally regenerated existing startup images. Mocked Chromium at 320/390/768/1440px (EN/UA, guest/member) verified Settings layout/toggle, existing counts, unsubscribing, reload persistence, silent re-enable, subsequent changes, cross-tab preference, and unchanged registration-closed status. Full lint still has two unrelated pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder. Actual deployed browser/PWA smoke testing pending. No live requests/writes, merge or release.
+
 ## Per-castle siege notifications — 2027-01-01
 
 - Topic `feat/per-castle-siege-badges` targets dev `867e9c0b`. Gold card ring, localized +N new and highlighted new participant rows. Acknowledgment on closing the specific participant dialog, gated by matching occurrence, visible online page and names actually displayed. Existing device-local storage and cross-tab sync retained; no extra Firebase queries, backend or rules changes. Owner requested version 1.3.1; package manifest and lockfile updated together.

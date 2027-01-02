@@ -171,6 +171,10 @@ export default {
     // Settings
     settingsTitle: "Налаштування",
     languageLabel: "Мова",
+    contentBadgesLabel: "Лічильники сповіщень",
+    contentBadgesDesc:
+      "Показувати нові епіки, медіа, оголошення та реєстрації на облоги. " +
+      "Після повторного ввімкнення лічильники почнуться з нуля.",
     pushLeadTimeLabel: "Час сповіщення",
     pushLeadTimeDesc:
       "За скільки хвилин до респавну надсилати пуш-сповіщення при увімкненні сповіщень.",
@@ -1155,6 +1159,10 @@ export default {
     // Settings
     settingsTitle: "Settings",
     languageLabel: "Language",
+    contentBadgesLabel: "Notification badges",
+    contentBadgesDesc:
+      "Show new epics, media, listings and siege registrations. " +
+      "Counts start from zero when turned back on.",
     pushLeadTimeLabel: "Push Lead Time",
     pushLeadTimeDesc:
       "How many minutes before respawn to receive a push notification when enabling the alert.",

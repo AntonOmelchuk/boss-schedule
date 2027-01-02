@@ -6,35 +6,58 @@ import { BASE_URL } from "../constants/general";
 import { db } from "../services/firebase";
 import useAppStore from "../store/useAppStore";
 import {
+  badgePreferenceEnabled,
+  badgeStorageKey,
+  contentBadgePreference,
+} from "../utils/contentBadgePreference";
+import {
   acknowledgeCastle,
   BADGE_KINDS,
-  BADGE_STORAGE_KEY,
   badgeKindForLocation,
   readSeenBadges,
   reconcileBadge,
 } from "../utils/contentBadges";
 import { siegeBadgeSnapshot } from "../utils/siegeBadge";
+import useContentBadgePreference from "./useContentBadgePreference";
 
 const REFRESH_MS = 5 * 60 * 1000;
+
+function emptyBadgeState(preference) {
+  return {
+    preference,
+    counts: { epic: 0, media: 0, marketplace: 0, siege: 0 },
+    siegeUnread: {},
+  };
+}
 
 export default function useContentBadges() {
   const { pathname, hash } = useLocation();
   const events = useAppStore((state) => state.events);
   const hasRespawnSnapshot = useAppStore((state) => state.hasRespawnSnapshot);
-  const [state, setState] = useState({
-    counts: { epic: 0, media: 0, marketplace: 0, siege: 0 },
-    siegeUnread: {},
-  });
-  const [initialSeen] = useState(() => readSeenBadges());
-  const seen = useRef(initialSeen);
+  const preference = useContentBadgePreference();
+  const enabled = badgePreferenceEnabled(preference);
+  const storageKey = badgeStorageKey(preference);
+  const [state, setState] = useState(() => emptyBadgeState(preference));
+  const seen = useRef(null);
   const latest = useRef({});
 
+  // Discard previous snapshots on both toggle transitions, including across tabs.
+  // The new enabled generation starts from the first successful source snapshots.
+  useEffect(() => {
+    seen.current = readSeenBadges(undefined, undefined, storageKey);
+    latest.current = {};
+    setState(emptyBadgeState(preference));
+  }, [preference, storageKey]);
+
+  const isTracking = useCallback(() => enabled && contentBadgePreference.getSnapshot() === preference,
+    [enabled, preference]);
+
   const applyResult = useCallback((kind, result) => {
-    if (!result) return;
+    if (!isTracking() || !result) return;
     if (JSON.stringify(result.seen) !== JSON.stringify(seen.current[kind])) {
       seen.current[kind] = result.seen;
       try {
-        localStorage.setItem(BADGE_STORAGE_KEY, JSON.stringify(seen.current));
+        localStorage.setItem(storageKey, JSON.stringify(seen.current));
       } catch {
         // Counts still work in this session with storage disabled.
       }
@@ -44,36 +67,37 @@ export default function useContentBadges() {
         ? current.counts : { ...current.counts, [kind]: result.count };
       const siegeUnread = kind === "siege" ? result.unread : current.siegeUnread;
       return counts === current.counts && JSON.stringify(siegeUnread) === JSON.stringify(current.siegeUnread)
-        ? current : { counts, siegeUnread };
+        ? current : { preference, counts, siegeUnread };
     });
-  }, []);
+  }, [isTracking, preference, storageKey]);
 
   const observe = useCallback((kind, snapshot) => {
+    if (!isTracking()) return;
     const viewing = document.visibilityState === "visible" && navigator.onLine &&
       badgeKindForLocation(window.location.pathname, window.location.hash) === kind;
     const result = reconcileBadge(kind, seen.current[kind], snapshot, viewing);
     if (!result) return;
     latest.current[kind] = snapshot;
     applyResult(kind, result);
-  }, [applyResult]);
+  }, [applyResult, isTracking]);
 
   const acknowledgeSiege = useCallback((castle) => {
-    if (document.visibilityState !== "visible" || !navigator.onLine ||
+    if (!isTracking() || document.visibilityState !== "visible" || !navigator.onLine ||
       window.location.pathname !== "/statistics" || window.location.hash !== "#castles") return;
     const result = acknowledgeCastle(seen.current.siege, latest.current.siege, castle);
     applyResult("siege", result);
-  }, [applyResult]);
+  }, [applyResult, isTracking]);
 
   const acknowledgeVisible = useCallback(() => {
-    if (document.visibilityState !== "visible" || !navigator.onLine) return;
+    if (!isTracking() || document.visibilityState !== "visible" || !navigator.onLine) return;
     const kind = badgeKindForLocation(window.location.pathname, window.location.hash);
     if (kind && latest.current[kind] !== undefined) observe(kind, latest.current[kind]);
-  }, [observe]);
+  }, [isTracking, observe]);
 
   useEffect(acknowledgeVisible, [pathname, hash, acknowledgeVisible]);
 
   useEffect(() => {
-    if (!hasRespawnSnapshot) return;
+    if (!enabled || !hasRespawnSnapshot) return;
     const refreshSiege = () => observe("siege", siegeBadgeSnapshot(events));
     refreshSiege();
     // Expire past occurrences even if Firebase has not updated their timestamps yet.
@@ -85,9 +109,10 @@ export default function useContentBadges() {
       window.removeEventListener("focus", refreshSiege);
       document.removeEventListener("visibilitychange", refreshSiege);
     };
-  }, [events, hasRespawnSnapshot, observe]);
+  }, [enabled, events, hasRespawnSnapshot, observe]);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     let stopMedia;
     let stopMarketplace;
@@ -96,7 +121,7 @@ export default function useContentBadges() {
     const ignoreError = () => {}; // An unavailable source is not an empty snapshot.
 
     async function fetchEpics() {
-      if (!active || request || Date.now() < retryAt ||
+      if (!active || !isTracking() || request || Date.now() < retryAt ||
         document.visibilityState !== "visible" || !navigator.onLine) return;
       request = new AbortController();
       const timeout = setTimeout(() => request?.abort(), 15000);
@@ -125,6 +150,7 @@ export default function useContentBadges() {
     // Let the main page start first. Existing page-level Firebase queries and the
     // badge subscriptions use the same public paths, never write permissions.
     const launch = setTimeout(() => {
+      if (!isTracking()) return;
       stopMedia = onValue(ref(db, "media/youtube"), (snapshot) => {
         if (!active) return;
         const ids = Object.entries(snapshot.val() || {})
@@ -133,7 +159,7 @@ export default function useContentBadges() {
         observe("media", ids);
       }, ignoreError);
       import("../pages/Marketplace/marketplaceService").then(({ subscribeToListings }) => {
-        if (active) stopMarketplace = subscribeToListings(
+        if (active && isTracking()) stopMarketplace = subscribeToListings(
           (listings) => active && observe("marketplace", listings.map(({ id }) => id)),
           ignoreError,
         );
@@ -142,8 +168,8 @@ export default function useContentBadges() {
     }, 1200);
 
     function syncStorage(event) {
-      if (event.key !== BADGE_STORAGE_KEY || !event.newValue) return;
-      seen.current = readSeenBadges(undefined, event.newValue);
+      if (!isTracking() || event.key !== storageKey || !event.newValue) return;
+      seen.current = readSeenBadges(undefined, event.newValue, storageKey);
       // Reflect another tab's acknowledgment without writing back an older
       // cached snapshot and causing a cross-tab storage event loop.
       setState((current) => {
@@ -156,7 +182,7 @@ export default function useContentBadges() {
             if (kind === "siege") siegeUnread = result.unread;
           }
         }
-        return { counts, siegeUnread };
+        return { preference, counts, siegeUnread };
       });
     }
 
@@ -177,7 +203,9 @@ export default function useContentBadges() {
       window.removeEventListener("focus", onResume);
       window.removeEventListener("storage", syncStorage);
     };
-  }, [acknowledgeVisible, observe]);
+  }, [acknowledgeVisible, enabled, isTracking, observe, preference, storageKey]);
 
-  return { ...state, acknowledgeSiege };
+  // Suppress all counts and siege highlights immediately, before effects clean up.
+  const visibleState = enabled && state.preference === preference ? state : emptyBadgeState(preference);
+  return { ...visibleState, acknowledgeSiege };
 }
