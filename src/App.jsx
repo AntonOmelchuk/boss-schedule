@@ -15,6 +15,7 @@ import AdminRouteGuard from "./guards/AdminRouteGuard";
 import DesktopOnlyGuard from "./guards/DesktopOnlyGuard";
 import MaintenanceGuard from "./guards/MaintenanceGuard";
 import { useAuthSync } from "./hooks/useAuthSync";
+import { usePushAlertSync } from "./hooks/usePushAlertSync";
 import MainLayout from "./layouts/MainLayout.jsx/MainLayout";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import MainPage from "./pages/MainPage/MainPage";
@@ -28,6 +29,7 @@ import {
   getEmojiIcon,
   getNextWeeklyEvent,
 } from "./utils/general";
+import { siegeDetails } from "./utils/respawnEventDetails";
 
 const AdminPage = lazy(() => import("./pages/AdminPage/AdminPage"));
 const AfkProofPage = lazy(() => import("./pages/AfkProofPage/AfkProofPage"));
@@ -52,6 +54,7 @@ function PageContent({ children }) {
 
 function App() {
   useAuthSync();
+  usePushAlertSync();
 
   const setEvents = useAppStore((state) => state.setEvents);
   const setPrimeTime = useAppStore((state) => state.setPrimeTime);
@@ -119,6 +122,7 @@ function App() {
             time,
             category,
             location,
+            siegeParticipants,
           }) => {
             const hall = isClanHall({ type, category });
             const ts =
@@ -134,6 +138,8 @@ function App() {
               type: hall ? EVENT_TYPES.CH : type,
               category: hall ? CATEGORIES.CH : category,
               location: hallLocation({ type, category, location }),
+              participants: category === CATEGORIES.Siege || type === EVENT_TYPES.Siege
+                ? siegeDetails(siegeParticipants, ts) : null,
               owner: owner || null,
               icon: getEmojiIcon(hall ? EVENT_TYPES.CH : type),
               isOutPrime:
@@ -220,3 +226,4 @@ function App() {
 }
 
 export default App;
+

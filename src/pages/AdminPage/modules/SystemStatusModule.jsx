@@ -7,6 +7,8 @@ import useTranslation from "../../../hooks/useTranslation";
 import { matchesLaunch, summarizeActivity } from "../../../services/activity";
 import { environment, loadActivity, pingApi, publishedRelease } from "../../../services/systemStatus";
 import useAuthStore from "../../../store/useAuthStore";
+import DiagnosticsPanel from "./DiagnosticsPanel";
+import { diagnosticTranslations } from "./diagnosticTranslations";
 import { statusTranslations } from "./statusTranslations";
 
 const cards = [
@@ -107,6 +109,8 @@ export default function SystemStatusModule() {
   const locale = language === "ua" ? "uk-UA" : "en-GB";
   const uid = useAuthStore((state) => state.user?.discord_id);
   const [period, setPeriod] = useState("week");
+  const [tab, setTab] = useState("overview");
+  const diagnosticsCopy = diagnosticTranslations[language] || diagnosticTranslations.en;
   const [filter, setFilter] = useState("total");
   const [refresh, setRefresh] = useState(0);
   const { data, release, latency, checked } = useStatus(uid, period, refresh);
@@ -163,9 +167,20 @@ export default function SystemStatusModule() {
           </button>
         </div>
       </header>
-      {data === null && <p role="alert" className="text-sm text-rose-300">{copy.failed}</p>}
-      {data === undefined && <p role="status" className="text-sm text-slate-400">{copy.loading}</p>}
-      {counts && <>
+      <nav className="grid grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1">
+        {["overview", "logs", "versions"].map((key) => (
+          <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
+            className="min-h-10 rounded-lg px-2 text-sm font-semibold text-slate-400
+              aria-pressed:bg-slate-700 aria-pressed:text-white">
+            {diagnosticsCopy[key]}
+          </button>
+        ))}
+      </nav>
+      {tab !== "versions" && <DiagnosticsPanel uid={uid} refresh={refresh} period={period}
+        tab={tab} copy={diagnosticsCopy} latency={latency} locale={locale} />}
+      {tab !== "logs" && data === null && <p role="alert" className="text-sm text-rose-300">{copy.failed}</p>}
+      {tab !== "logs" && data === undefined && <p role="status" className="text-sm text-slate-400">{copy.loading}</p>}
+      {tab !== "logs" && counts && <>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-6">
           {cards.map(([key, Icon, color]) => {
             const unknown = !release && (key === "latest" || key === "outdated");
@@ -188,10 +203,10 @@ export default function SystemStatusModule() {
         <p className="text-xs leading-5 text-slate-400">
           {copy.note}
         </p>
-        <MemberVersions data={data} build={release?.build} filter={activeFilter} copy={copy} />
-        {counts.total > 0 ? (
+        {tab === "versions" && <MemberVersions data={data} build={release?.build} filter={activeFilter} copy={copy} />}
+        {tab === "versions" && (counts.total > 0 ? (
           <LaunchTable data={data} build={release?.build} filter={activeFilter} copy={copy} />
-        ) : <p role="status" className="py-6 text-center text-slate-400">{copy.noData}</p>}
+        ) : <p role="status" className="py-6 text-center text-slate-400">{copy.noData}</p>)}
       </>}
     </section>
   );

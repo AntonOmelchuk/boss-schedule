@@ -4,6 +4,7 @@ import Tab from "../../../../../../components/UI/Tab";
 import { SORT } from "../../../../../../constants/general";
 import useTranslation from "../../../../../../hooks/useTranslation";
 import useAppStore from "../../../../../../store/useAppStore";
+import { dkpLeaderboardRows } from "../../../../../../utils/dkpLeaderboard";
 import CPList from "./CPList";
 import InfoBlock from "./InfoBlock";
 
@@ -13,15 +14,7 @@ const Leaderboard = ({ filter }) => {
 
   const pareto = useAppStore((state) => state.statsData?.pareto || []);
 
-  const sortedData = [...pareto]
-    .sort((a, b) => {
-      if (viewMode === SORT.PRIORITY) {
-        return (a.gb_pts_ratio ?? 0) - (b.gb_pts_ratio ?? 0);
-      }
-
-      return b.points - a.points;
-    })
-    .filter((item) => item.points > (viewMode === "points" ? 0 : 150));
+  const sortedData = dkpLeaderboardRows(pareto, viewMode === SORT.PRIORITY);
 
   return (
     <div className="h-full bg-slate-900/30 rounded-xl border border-slate-800 p-2 md:p-4">

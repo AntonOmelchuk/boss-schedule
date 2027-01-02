@@ -1,7 +1,7 @@
 import { eventLabel, nameKey } from "./allianceDirectory.js";
 import { isClanHall } from "./clanHall.js";
 import { holdingArtwork } from "./holdingIcons.js";
-import { participantLists, participantSides } from "./siegeParticipants.js";
+import { participantLists, participantSides, registrationIsClosed } from "./siegeParticipants.js";
 
 export const sides = ["alliance", "neutral", "enemy"];
 
@@ -22,9 +22,9 @@ export function pictureSources(src, category, cdnOrigin = CASTLE_ART_ORIGIN) {
   return origin ? [origin + hd, hd, src] : [hd, src];
 }
 
-function nextSiege(event, now) {
+export function nextHoldingSiege(event, now) {
   if (
-    event.category === "ch" &&
+    isClanHall(event) &&
     /^[0-6]$/.test(event.day) &&
     /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(event.time)
   ) {
@@ -61,7 +61,9 @@ export function getHoldings(events, clans, category, now) {
     const side =
       !npc && sides.includes(event.relation) ? event.relation : "neutral";
     counts[side]++;
+    const ts = nextHoldingSiege(event, now);
     const participants = participantLists(event.siegeParticipants);
+    participants.registrationClosed = registrationIsClosed(event.siegeParticipants, ts);
     for (const group of participantSides) {
       participants[group] = participants[group].map((title) => ({
         title,
@@ -77,6 +79,8 @@ export function getHoldings(events, clans, category, now) {
         : null;
     rows.push({
       key,
+      // Respawn identifies badge entries by the original event label, not the display name.
+      badgeId: raw.event,
       category,
       name,
       owner,
@@ -84,7 +88,7 @@ export function getHoldings(events, clans, category, now) {
       clan,
       participants,
       location,
-      ts: nextSiege(event, now),
+      ts,
       src: illustration(name, category),
     });
   }

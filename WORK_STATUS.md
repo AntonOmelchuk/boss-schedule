@@ -1,9 +1,70 @@
 # Respawn — Frontend work status
 
+## Notification badge preference — 2027-01-02
+
+- [PR #233](https://github.com/AntonOmelchuk/boss-schedule/pull/233), branch `feat/content-badge-preference` from dev `bb0c61480c209863e3ecd8c93246ebfcf1d47c6a`, implementation `78cc1c90dede406b4ddf1002d79a4536244ec508`. Open, not merged; keep pending version 1.3.1 (main is 1.3.0).
+- Settings offers a bilingual, accessible device-local toggle to guests and members. Off immediately clears navigation counts and castle/clan highlights and pauses badge-only subscriptions/polling/expiry timer; on starts new first-success silent baselines. Existing default-on baselines, cross-tab preference and acknowledgment sync, regular page data, registration status and personal Web Push are preserved. No additional Firebase reads/writes, rules, backend or bot changes.
+- Validation: 152 Node tests (4 new), scoped ESLint and production Vite/PWA build passed on SHA-verified dev source with locally regenerated existing startup images. Mocked Chromium at 320/390/768/1440px (EN/UA, guest/member) verified Settings layout/toggle, existing counts, unsubscribing, reload persistence, silent re-enable, subsequent changes, cross-tab preference, and unchanged registration-closed status. Full lint still has two unrelated pre-existing max-len errors in FeatureAnnouncement and ScheduleBuilder. Actual deployed browser/PWA smoke testing pending. No live requests/writes, merge or release.
+
+## Per-castle siege notifications — 2027-01-01
+
+- Topic `feat/per-castle-siege-badges` targets dev `867e9c0b`. Gold card ring, localized +N new and highlighted new participant rows. Acknowledgment on closing the specific participant dialog, gated by matching occurrence, visible online page and names actually displayed. Existing device-local storage and cross-tab sync retained; no extra Firebase queries, backend or rules changes. Owner requested version 1.3.1; package manifest and lockfile updated together.
+- Validation: 16 targeted Node tests passed (content badges and participant refresh), including exact event ID/occurrence mapping, independent castle counts, legacy storage, late arrivals and expiry. Full clone/build/lint and desktop/mobile visual preview remain unverified (TLS clone failure). No merge or deployment requested.
+
+## Navigation badge stabilization — 2026-12-31
+
+- Topic `fix/content-siege-badges` targets dev `184050b`. Owner confirmed unseen registered clan counts, not total registration count. Add Castle/Statistics badges using the existing loaded Respawn snapshot, canonical clan names, occurrence-scoped baselines, expiry and local acknowledgment on Castles. Keep Epic/Media/Marketplace behavior. Avoid text overlap by placing desktop counts in flow and using a reserved mobile icon slot. No additional RTDB subscription, rules, backend, data or version changes (1.3.0).
+- Validation: seven focused Node tests passed against source files fetched from current dev with modified badge utilities. Full repo clone unavailable (TLS access failure), Chromium executable missing; full lint, Vite build and actual browser/device checks remain pending. Verify the preview at narrow mobile widths, 99+ counts, desktop dropdown, and Castles acknowledgment before release. No merge or deployment requested.
+
+## Respawn clickable event details — 2026-12-31
+
+[PR #229](https://github.com/AntonOmelchuk/boss-schedule/pull/229) targets dev from `ed5e200c`, branch `feat/respawn-event-details`, implementation `f0fee48c`. Open for review, not merged.
+
+The next-event card, Grid and Calendar open a single responsive black dialog from the event icon. Countdown ticks locally, hall locations and castle clan lists come from the existing RTDB event snapshot; show the last check time and occurrence-specific registration closure. Independent alert buttons and existing event scheduling/filtering are preserved. No new network requests, Firebase writes/rules or backend changes.
+
+Validation: 139 Node tests, scoped ESLint and Vite/PWA build passed on reconstructed dev with generated startup assets and existing dependencies. Full lint retains two unrelated max-len errors in FeatureAnnouncement and ScheduleBuilder. Browser/device smoke test remains pending; local Chromium unavailable. Loot Randomizer was reported working again by the owner; no 429 entries were returned in the Render status-code query and no fix was applied without a confirmed failing endpoint.
+
+## CP Details rankings and modal theme — 2026-12-31
+
+[PR #228](https://github.com/AntonOmelchuk/boss-schedule/pull/228) targets dev from `0470259b`, branch `fix/cp-dialog-member-rankings`, implementation `f7e0f4d1`. Open for review, not merged.
+
+The points CP dialog uses the black application background. Member attendance, streak and activity rankings exclude zero-event rows for the selected period without changing the full CP roster, period totals, or Iron Gates roster matching. EN/UA empty state distinguishes zero attendance from unavailable data.
+
+Validation: 137 Node tests, scoped ESLint and Vite/PWA build passed on reconstructed dev with existing dependencies and generated startup assets. Full lint retains two pre-existing max-len errors (FeatureAnnouncement and ScheduleBuilder). Local Chromium executable is missing; desktop/mobile visual smoke tests remain pending. No Firebase data/rules changes, backend dependency or production deployment.
+
+## Calendar local-week dates — 2026-12-31
+
+[PR #227](https://github.com/AntonOmelchuk/boss-schedule/pull/227) targets dev from `a0274bb1`, branch `fix/calendar-week-dates`, implementation `46e0cf43`. Open for review, not merged or deployed to production.
+
+Calendar columns match exact local dates, including year/week boundaries and DST, not weekday alone. Current week advances as time ticks. Event IDs are forwarded to the existing cards. Existing filters and UTC event scheduling are unchanged.
+
+Validation: focused regression tests, combined reconstructed dev 130 Node tests, scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
+## Offline handler — 2026-12-30
+
+[PR #220](https://github.com/AntonOmelchuk/boss-schedule/pull/220), implementation `fc4e1901`. Merged into dev; combined reconstructed dev source passed 115 Node tests and production PWA build.
+
+- Proposed branch `feat/offline-handler` from dev 5f11c201. Browser online/offline/resume events drive a bilingual full-screen state. An initial offline launch defers the app; a mid-session interruption leaves mounted pages and unsaved inputs intact behind an inert screen. No cached boss/loot data is presented as current. An installed service worker falls back to its precached shell for navigation failures, not API or asset requests.
+- Connectivity status reflects the browser network signal rather than individual API failures; 502/API errors remain existing errors. A first visit with no cached app shell still requires internet. Device/browser smoke test remains pending; focused Node test and changed-file ESLint passed.
+
+## Current handoff — 2026-12-29: System diagnostics
+
+- Branch `feat/system-diagnostics` from dev `365b5334f0fc1bc0395c162429e770884ae23622`. Proposed, not merged or deployed.
+- System Status now has Overview, Logs and Versions tabs. Diagnostics use fixed anonymous event codes, client cooldown and stable dev/prod origins only. Admin reads grouped diagnostics via backend; service observations are not synthetic health probes. No version change or changes to existing activity reporting. Deploy compatible backend first; shared backend messages are not separated by frontend environment.
+- Validation: 81 Node tests passed on local snapshot including two diagnostics tests; scoped ESLint passed. Full build blocked by missing unrelated AppUpdateManager in the local snapshot; current-dev CI and browser checks pending.
+
+
 ## Current handoff — 2026-12-29: instant Loot Randomizer mode switching
 
 - Branch `fix/loot-mode-switch-loader` targets dev `ae6ed8d12db0dca288fc6c9fae3fcaf895323290` (merged #214). The weekly preview loads once per page session and is reused when switching between Classic and Weighted. Explicit Refresh, retry and stale-snapshot (409) recovery invalidate the preview and fetch updated data without the full-page overlay; weighted rolls remain disabled until valid eligible data arrives. Initial roster/preview loader and roll animation are unchanged. No additional version bump (1.3.0); no backend, roles, DKP, randomizer, or persistence changes.
 - 103 Node tests passed, including two source-level lifecycle regression guards; scoped ESLint, Vite/PWA production build and diff check passed. Local Chromium executable is unavailable. Live mobile/desktop checks are pending; no official/test draw was saved.
+
+## Selective content skeletons — 2026-12-30
+
+[PR #219](https://github.com/AntonOmelchuk/boss-schedule/pull/219), implementation `52c969c1`. Merged into dev; combined reconstructed dev source passed 115 Node tests and production PWA build.
+
+- Proposed branch `polish/selective-content-skeletons` from dev 5f11c201. Only Marketplace's loading listing grid and CP Management's initial board need new placeholders. Schedule and Media already use appropriate local skeletons. Keep the animated-logo loader for lazy routes, dashboard fetches, tournament bootstrap and loot randomizer, and preserve existing error/empty states.
+- Two focused source tests and scoped ESLint passed; real responsive browser smoke test pending. No changes to data or business logic.
 
 ## Previous handoff — 2026-12-29: 1.3.0 milestone and Epic Stats polish (merged #214)
 
@@ -97,6 +158,14 @@
 - [PR #200](https://github.com/AntonOmelchuk/boss-schedule/pull/200) follow-up: DKP Points summary cards use a compact 2×2 mobile grid with wrapped titles, values and details, matching CP Details. PWA Push Lead Time slider tick labels now use actual range positions and thumb insets; native 5-minute steps preserved. Chromium verified EN/UA cards at 320/390/430/767/768/1440px and exact click alignment plus keyboard steps at 320/390/1440px.
 - PR #200 is now merged; verify deployed Settings, comparison, DKP cards and slider (especially iOS Safari); preserve backend-first release dependency.
 
+## Content count badges — 2026-12-30
+
+[PR #221](https://github.com/AntonOmelchuk/boss-schedule/pull/221), implementation `9aa1da94`; paired backend [#41](https://github.com/AntonOmelchuk/alliance-analytics/pull/41). Prepared for owner-approved dev merge.
+
+- Proposed branch `feat/content-count-badges` from dev 5f11c201. Existing public Firebase media/video and marketplace paths provide new-item IDs; Marketplace edits and bumps do not count as new posts. Epic badge uses net increase in the total farmed statistic, not the loot distribution status or regenerated sheet row IDs. Counts are browser-local, with a silent initial baseline, read on visiting the matching visible section, and cross-tab read acknowledgment. No Web Push, authentication changes, Firebase writes, new rules, or personal telemetry.
+- Add lightweight backend `GET /api/epics/badge-count` (paired backend PR) with a five-minute visible-tab polling interval, never forcing a sheet refresh. The present Media page supports YouTube videos only; an audio badge awaits an audio content source. Epic count cannot distinguish corrections/deletions from net change.
+- Four focused Node tests and scoped ESLint passed. The reconstructed dev source with push, offline, skeleton and badge changes passed 115 Node tests and Vite/PWA production build. Full lint retains two pre-existing max-len errors. Browser/device and production API smoke tests pending; deploy compatible API before frontend.
+
 ## Historical shared checkpoint — 2026-12-27 (GitHub snapshot before docs)
 
 | Repo / branch | Head at audit | State |
@@ -136,8 +205,63 @@ Merged into dev:
 Merged: [#198](https://github.com/AntonOmelchuk/boss-schedule/pull/198), feat/system-launches-and-versions @ 4e8bfc03 -> dev.
 Replaces opt-in installation heartbeat with one count per visible online page load; reload counts, route changes do not. Separate verified signed-in report, two device classes, search/filter by build/mode and nickname, seven-day retention. No guest names, no persistent installation ID for new launches. Settings wording already omits admin mention. Reported 69 tests on branch, 72 combined with #197, changed-file lint/build and local Chromium checks; 72 tests were re-run on the responsive UI branch based on merged dev. Backend #31 must be deployed first.
 
+## Manual siege participant verification time and registration closure — 2026-12-31
+
+[PR #225](https://github.com/AntonOmelchuk/boss-schedule/pull/225) targets dev from `a0274bb1`, branch `feat/holdings-participant-check-time`, implementation `b3dd0834`, registration closure `b1c086cb`. Open for review, not merged or deployed to production.
+
+Admin → Holdings Update confirms saved lists by writing only siegeParticipants/updatedAt with the server timestamp. Unsaved lists/conflicts disable the action; other draft fields are retained. Existing list saves still refresh the timestamp. The new checkbox persists registrationClosedFor (UTC milliseconds) for the exact upcoming siege, with a visible lock badge and final participant list, including empty lists. Reopening removes the field, and a new or changed siege date automatically makes the previous closure irrelevant. Undated sieges cannot be closed. Existing authorization path retained; deployed field validation and actual writes unverified. No live data/rule changes.
+
+Validation: combined reconstructed dev 136 Node tests (including six new close/reopen/rollover/empty-list tests), scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
 ## Backlog / verification, not confirmed open defects
 - Confirm #197 works on stable dev with API #30, correct links, member rankings, independent loot filters, mobile safe-area and no overflow. Confirm mobile Marketplace final-card contacts, currency and bump rules; older reports may have been addressed.
 - Check dev/main release diffs and PR checks; do not assume main includes latest CP pages.
 - Reconcile outdated README Bot tests channel description with current bot DM implementation before future documentation cleanup; verify actual site and bot runtime.
 - AI screenshot DKP idea from earlier chat: recognize party names, map to CP and mark attendance in a chosen event. Existing backend OCR endpoint is respawn parsing, not evidence of full DKP write flow. Confirm design/permissions and dataset before implementing; no automatic writes until explicitly authorized.
+
+## Manual loot restoration — 2026-12-30
+
+Merged into dev via PR #222: branch feat/manual-loot-restoration from dev 5f11c201. Admin-only Add manually
+form, EN/UK strings, restored history date and audit labels. Scoped ESLint passed;
+full build/browser verification pending. Requires the matching backend endpoint.
+No actual December 29 result was written; confirm the original mode and complete pool,
+or recover a server-issued pending weighted draft before restoring history.
+
+## Respawn OCR phone camera — 2026-12-31
+
+[PR #226](https://github.com/AntonOmelchuk/boss-schedule/pull/226) targets dev from `a0274bb1`, branch `feat/respawn-ocr-camera`, implementation `d5f5b367`. Open for review, not merged or deployed to production.
+
+Native rear-camera capture is separate from screenshot/gallery selection. Crop/rotate/zoom, bounded PNG/JPEG payload, visible errors and explicit preview/apply use the existing OCR API. No backend or automatic database writes. Real Android/iOS camera and OCR quality require device testing.
+
+Validation: focused regression tests, combined reconstructed dev 130 Node tests, scoped ESLint and Vite/PWA build passed. Full lint retains two pre-existing unrelated max-len errors. Chromium smoke test could not start because its executable is missing. Runtime checks pending; no live writes.
+
+## PWA alert reconciliation — 2026-12-30
+
+[PR #218](https://github.com/AntonOmelchuk/boss-schedule/pull/218), implementation `1072fe98`; paired backend [#40](https://github.com/AntonOmelchuk/alliance-analytics/pull/40). Merged into dev via PR #218. The combined reconstructed dev source passed 115 Node tests and Vite/PWA production build; full lint has two known unrelated max-len errors.
+
+Proposed branch `fix/pwa-alert-reconciliation` based on dev 5f11c201; coordinated backend branch `fix/pwa-alert-reconciliation` based on 0cb6d652. Mobile PWA only; no desktop web-push expansion. Restore state on launch/resume/notification/reconnect; one-shot alerts are removed after successful dispatch, recurring alerts remain armed. Active bells remain cancelable inside the lead window. Existing cache is retained on a failed read. Preserve prior local notification permissions and the five-alert limit.
+Validation: three focused Node tests and changed-file ESLint; full current-dev build, real iOS/Android delivery and live Firebase not verified. Backend must be deployed before frontend rollout; no live sends, database/rule changes or deployment requested. Offline handler, selective skeletons and count badges are separate work.
+
+
+## Unified loot counts — 2026-12-30
+
+Branch `fix/loot-unified-statistics` targets dev `df47ad0e6068f484ec9bbd8fe31c48c0ad535093`.
+Admin Analytics always requests both Classic and Weighted; its mode selector is removed.
+History retains the optional mode filter. Date, CP and official/test filters remain independent.
+Public Loot Randomizer counts already use the shared official endpoint, so no backend change is required.
+Six focused Node tests and scoped ESLint passed. A local fixture using current backend aggregation
+verified mixed Classic, Weighted and manual draws, void exclusion and test isolation.
+No deployed UI/device verification, live data writes, rules changes, merge or deployment performed.
+
+
+### Combined clan flags
+
+Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.
+
+Feature branch: `feat/combined-clan-flags`, based on `f0f73e0`. Targeted roster/crest tests: 14 passed; scoped ESLint passed. Live Firebase rules and real writes unverified. No changes to main or production data.
+
+## DKP duplicate CP rows — 2026-12-31
+
+- Topic `fix/dkp-duplicate-cps` targets dev `867e9c0b`. Deduplicate CP totals rows by trimmed case-insensitive name before either DKP leaderboard mode sorts/filters. Use the first API row consistently; do not combine points. Preserve the >150 DKP ratio cutoff and >0 points roster cutoff, including the cached older API response. Backend corrects identical source rows prior to aggregates.
+
+- Validation: Three focused Node tests passed, including duplicate low-point CP, 150/151 threshold, alternating tabs, casing and unmodified input. Full Vite build, lint and browser preview not run (checkout/dependencies unavailable). No live data or version changes. Deploy compatible backend first; verify both ranking modes after preview is available. No merge or deployment requested.

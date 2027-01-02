@@ -5,11 +5,15 @@ import toast from "react-hot-toast";
 import Button from "../../../components/UI/Button";
 import NativeSelect from "../../../components/UI/NativeSelect";
 import { holdingLabels } from "../../../constants/holdingStats";
+import useCurrentTime from "../../../hooks/useCurrentTime";
 import useTranslation from "../../../hooks/useTranslation";
 import { db } from "../../../services/firebase";
 import { eventGroups } from "../../../utils/allianceDirectory";
 import { hallLocation, holdingChanges, isClanHall, MAX_LOCATION_LENGTH } from "../../../utils/clanHall";
-import { participantEdit, participantLists, participantSides } from "../../../utils/siegeParticipants";
+import { nextHoldingSiege } from "../../../utils/holdingStats";
+import {
+  participantEdit, participantLists, participantRefreshPatch, participantSides,
+} from "../../../utils/siegeParticipants";
 import EventSelect from "../components/EventSelect";
 
 const RELATIONS = {
@@ -20,6 +24,7 @@ const RELATIONS = {
 
 const HoldingsModule = () => {
   const { t, language } = useTranslation();
+  const now = useCurrentTime(30_000);
   const labels = holdingLabels[language] || holdingLabels.en;
   const { holdings: tHoldings = {} } = t.admin || {};
 
@@ -30,7 +35,8 @@ const HoldingsModule = () => {
   const [locationInput, setLocationInput] = useState("");
   const [skipInput, setSkipInput] = useState(false);
   const [draft, setDraft] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
+  const [savingAction, setSavingAction] = useState("");
+  const isSaving = Boolean(savingAction);
 
   useEffect(() => {
     const eventsRef = ref(db, "regroups/events");
@@ -61,8 +67,9 @@ const HoldingsModule = () => {
   const skip = currentObj.skip === true;
   useEffect(() => setSkipInput(skip), [selectedKey, skip]);
 
+  const siegeTime = nextHoldingSiege(currentObj, now);
   const saved = participantLists(currentObj.siegeParticipants);
-  const edit = participantEdit(saved, { ...saved, ...draft });
+  const edit = participantEdit(currentObj.siegeParticipants, { ...saved, ...draft }, siegeTime);
   const changes = holdingChanges(currentObj, ownerInput, relationInput, locationInput);
   if (isClanHall(currentObj) && skipInput !== skip) changes.skip = skipInput;
 
@@ -71,10 +78,35 @@ const HoldingsModule = () => {
     changes["siegeParticipants/updatedAt"] = serverTimestamp();
   }
 
-  const handleSave = async () => {
-    if (!selectedKey || edit.conflict || isSaving) return;
+  const refreshPatch = participantRefreshPatch(edit, serverTimestamp());
+  const updatedAt = currentObj.siegeParticipants?.updatedAt;
+  const updated = Number.isFinite(updatedAt) && updatedAt > 0 ? new Date(updatedAt) : null;
 
-    setIsSaving(true);
+  const handleRefresh = async () => {
+    if (!selectedKey || !refreshPatch || isSaving) return;
+
+    setSavingAction("refresh");
+    try {
+      await update(ref(db, `regroups/events/${selectedKey}`), refreshPatch);
+      toast.success(labels.refreshSuccess);
+    } catch (err) {
+      console.error("Error updating siege participants timestamp:", err);
+      toast.error(labels.refreshError);
+    } finally {
+      setSavingAction("");
+    }
+  };
+
+  const handleSave = async () => {
+    if (!selectedKey || edit.conflict || isSaving || !Object.keys(changes).length) return;
+    // Do not close a different siege if the scheduled occurrence rolled over before the click.
+    if ("siegeParticipants/registrationClosedFor" in changes &&
+      nextHoldingSiege(currentObj, Date.now()) !== siegeTime) {
+      toast.error(labels.registrationDateChanged);
+      return;
+    }
+
+    setSavingAction("save");
     try {
       await update(ref(db, `regroups/events/${selectedKey}`), changes);
 
@@ -84,7 +116,7 @@ const HoldingsModule = () => {
       console.error("Error updating holding owner:", err);
       toast.error(tHoldings.saveError);
     } finally {
-      setIsSaving(false);
+      setSavingAction("");
     }
   };
 
@@ -189,6 +221,36 @@ const HoldingsModule = () => {
         <fieldset disabled={isSaving || !selectedKey} className="min-w-0 border-t border-slate-800 pt-3">
           <legend className="pr-3 font-bold text-white">{labels.participants}</legend>
           <p className="mb-3 text-sm text-slate-400">{labels.instructions}</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-400">
+              {updated && Number.isFinite(updated.getTime()) ? (
+                <>
+                  {labels.updated} · <time dateTime={updated.toISOString()}>
+                    {updated.toLocaleString(language === "ua" ? "uk-UA" : "en-GB", {
+                      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+                    })}
+                  </time>
+                </>
+              ) : labels.noUpdate}
+            </p>
+            <Button onClick={handleRefresh} disabled={isSaving || !selectedKey || !refreshPatch}>
+              {savingAction === "refresh" ? labels.refreshing : labels.refresh}
+            </Button>
+          </div>
+          <p className="mb-3 text-xs text-slate-400">{labels.refreshHint}</p>
+          <label className="mb-4 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+            <input type="checkbox" checked={edit.registrationClosed} disabled={!siegeTime}
+              onChange={(event) => setDraft({
+                ...draft, registration: { occurrence: siegeTime, closed: event.target.checked },
+              })}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-amber-500" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-amber-200">{labels.registrationClosed}</span>
+              <span className="mt-1 block text-xs text-slate-400">
+                {siegeTime ? labels.registrationHint : labels.registrationDateRequired}
+              </span>
+            </span>
+          </label>
           <div className="grid gap-4 md:grid-cols-2">
             {participantSides.map((side) => (
               <div className="min-w-0" key={side}>
@@ -218,7 +280,7 @@ const HoldingsModule = () => {
           className="mt-2 bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20
             hover:text-amber-300 hover:border-amber-500/50 justify-center py-3"
         >
-          {isSaving ? tHoldings.saving : tHoldings.saveButton}
+          {savingAction === "save" ? tHoldings.saving : tHoldings.saveButton}
         </Button>
       </div>
     </div>

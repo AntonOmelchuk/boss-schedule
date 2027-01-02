@@ -1,5 +1,5 @@
 import { Calendar, LayoutGrid } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import AllEventsItemSkeleton from "../../components/skeletons/AllEventsItemSkeleton";
 import MainBlockSkeleton from "../../components/skeletons/MainBlockSkeleton";
@@ -11,23 +11,20 @@ import useAppStore from "../../store/useAppStore";
 import AllEvents from "./components/AllEvents/AllEvents";
 import CalendarView from "./components/CalendarView/CalendarView";
 import ClanPvp from "./components/ClanPvp";
+import EventDetailsDialog from "./components/EventDetailsDialog";
 import MainBlock from "./components/MainBlock/MainBlock";
 
 const MainPage = () => {
   const { t } = useTranslation();
   const canShowCalendar = useMediaQuery("(min-width: 1800px)");
 
-  const eventsData = useAppStore((state) => state.events);
-  const cleanExpiredAlerts = useAppStore((state) => state.cleanExpiredAlerts);
   const isRespawnLoading = useAppStore((state) => state.isRespawnLoading);
 
-  const [viewMode, setViewMode] = useState(RESPAWN_DATA_VIEW.GRID);
+  const events = useAppStore((state) => state.events);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const detail = selectedEvent && (events.find((event) => event.id === selectedEvent.id) || selectedEvent);
 
-  useEffect(() => {
-    if (eventsData?.length) {
-      cleanExpiredAlerts(eventsData);
-    }
-  }, [eventsData, cleanExpiredAlerts]);
+  const [viewMode, setViewMode] = useState(RESPAWN_DATA_VIEW.GRID);
 
   const toggleViewMode = () => {
     setViewMode((prev) =>
@@ -40,7 +37,7 @@ const MainPage = () => {
   return (
     <div id="clan-pvp" className="mx-auto px-2 sm:px-4 md:space-y-6">
       <ClanPvp />
-      {isRespawnLoading ? <MainBlockSkeleton /> : <MainBlock />}
+      {isRespawnLoading ? <MainBlockSkeleton /> : <MainBlock onDetails={setSelectedEvent} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:pt-2">
         {canShowCalendar && (
@@ -70,12 +67,14 @@ const MainPage = () => {
           ))}
         </div>
       ) : !canShowCalendar || viewMode === RESPAWN_DATA_VIEW.GRID ? (
-        <AllEvents />
+        <AllEvents onDetails={setSelectedEvent} />
       ) : (
-        <CalendarView />
+        <CalendarView onDetails={setSelectedEvent} />
       )}
+      {detail && <EventDetailsDialog event={detail} onClose={() => setSelectedEvent(null)} />}
     </div>
   );
 };
 
 export default MainPage;
+

@@ -7,15 +7,17 @@ import useMediaQuery from "../../../../hooks/useMediaQuery";
 import useTranslation from "../../../../hooks/useTranslation";
 import { memberAccent } from "../../../../utils/members";
 import { isMyParty } from "../../../../utils/partyAttendance";
+import { membersWithAttendance } from "../../../../utils/partyDetails";
 import IGAttendanceRateMatrix from "../../../IronGates/components/IGAnalytics/IGAttendanceRateMatrix";
 import IGMemberActivityChart from "../../../IronGates/components/IGAnalytics/IGMemberActivityChart";
 import IGStreakMatrix from "../../../IronGates/components/IGAnalytics/IGStreakMatrix";
 import { labels } from "./labels";
 
 function MemberBars({ members }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const copy = t.igAnalytics;
   const sorted = useMemo(() => [...members].sort((a, b) => b.attended_events - a.attended_events), [members]);
+  if (!sorted.length) return <p className="cp-panel text-sm text-slate-400">{labels(language).noAttendingMembers}</p>;
   return (
     <section className="cp-panel">
       <h3><ChartColumn />{copy.activityChartTitle}</h3>
@@ -56,26 +58,32 @@ export default function MemberActivity({ activity, name, period }) {
   const desktop = useMediaQuery(BREAKPOINTS.MIN_MD);
   const { t, language } = useTranslation();
   const copy = labels(language);
-  const members = activity.periods[period];
+  const periodMembers = activity.periods[period];
   if (activity.members === null) return <p role="status">{t.igAnalytics.activityRosterLoading}</p>;
-  if (!members?.length) return (
+  if (!periodMembers?.length) return (
     <p className="cp-panel text-sm text-slate-400">
       {activity.members === false || activity.failed ? copy.offline
         : activity.periods[0]?.length ? copy.unavailable : copy.noActivity}
     </p>
   );
+  const members = membersWithAttendance(periodMembers);
   return (
     <div className="space-y-4 text-left">
       <p className="text-sm text-slate-400">
-        {copy.source} · <b className="text-amber-400">{members[0].total_events}</b>
+        {copy.source} · <b className="text-amber-400">{periodMembers[0].total_events}</b>
       </p>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <IGAttendanceRateMatrix members={members} />
-        <IGStreakMatrix members={members} />
-      </div>
-      {desktop && (isMyParty(name, "Iron Gates")
-        ? <IGMemberActivityChart membersAnalytics={members} renderChart={(rows) => <MemberBars members={rows} />} />
-        : <MemberBars members={members} />)}
+      {members.length ? (
+        <>
+          <div className="grid gap-4 xl:grid-cols-2">
+            <IGAttendanceRateMatrix members={members} />
+            <IGStreakMatrix members={members} />
+          </div>
+          {desktop && (isMyParty(name, "Iron Gates")
+            ? <IGMemberActivityChart membersAnalytics={periodMembers}
+              renderChart={(rows) => <MemberBars members={membersWithAttendance(rows)} />} />
+            : <MemberBars members={members} />)}
+        </>
+      ) : <p className="cp-panel text-sm text-slate-400">{copy.noAttendingMembers}</p>}
     </div>
   );
 }

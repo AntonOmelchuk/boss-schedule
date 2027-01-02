@@ -16,3 +16,13 @@ export function createLootDraw(parties, results, id = globalThis.crypto.randomUU
 export function indexLootStats(parties) {
   return new Map(parties.map(({ name, played, won }) => [name.trim().toLowerCase(), { played, won }]));
 }
+
+// Analytics always counts both distribution modes; the History tab can filter individual draws.
+export function buildLootHistoryQuery(filters, offset, view) {
+  const mode = view === "analytics" ? "all" : filters.mode;
+  const query = new URLSearchParams({ scope: filters.scope, mode, offset });
+  for (const key of ["cp", "start", "end"]) {
+    if (filters[key]) query.set(key, filters[key]);
+  }
+  return query;
+}

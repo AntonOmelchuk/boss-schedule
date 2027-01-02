@@ -9,6 +9,10 @@
 
 ---
 
+## Respawn OCR from a phone
+
+In Admin → Respawn, select a screenshot or choose **Take photo** to open the rear camera on supported devices. Crop to the boss list, rotate or zoom if necessary, and recognize the selected area. Large crops are resized or compressed before upload to the existing OCR endpoint. Review the detected UTC dates and explicitly apply them; no data is saved by OCR alone. On devices without native camera capture, use the ordinary image picker.
+
 ## 🏗️ Architecture & Tech Stack
 
 - **Backend:** Python, FastAPI, Pandas, Firebase Admin SDK, APScheduler, PyWebPush (`alliance-analytics`)
@@ -52,6 +56,11 @@ Reloads count again. A running PWA, an older cached client or an offline visit m
 report. Use these totals to compare launches, not to identify people or count installations.
 
 Guests open Settings using the gear next to Discord login; signed-in users use their profile icon.
+The **Notification badges** switch controls new Epic, Media, Marketplace and Siege registration
+counts, including new-castle and participant highlights. It is enabled by default and saved in
+the current browser/PWA. Turning it off clears counts and pauses badge-only reads; turning it
+back on starts at zero from fresh snapshots. It does not disable personal push reminders,
+event details or registration status.
 Both can change language and check the app version, including in PWA mode.
 Settings fills the screen below 768px, with a fixed back button and independently scrollable
 content. At 768px and above it opens as a right-hand drawer. Escape or the close button
@@ -401,8 +410,12 @@ Desktop also opens DKP Points. Direct links to each tab work on both layouts.
 In **Admin → Holdings**, select a castle or clan hall and paste participating clans
 on each side, separated by commas or line breaks. Save to publish or clear a list.
 Entries under `regroups/events/{key}/siegeParticipants/{alliance,enemy}` remain public
-until changed. Review them before each siege. The participant button appears when either
-side has entries. These lists do not change territory control or the siege schedule.
+until changed. Review them before each siege. Check **Registration closed** and Save to mark the
+current dated siege's list final, or uncheck and Save to reopen it. The stored UTC occurrence
+`registrationClosedFor` (milliseconds) applies only to that siege; new/changed dates never inherit it.
+The participant button appears when either side has entries or registration is closed, even for
+an empty final list. This is an informational flag, not an in-game registration control.
+These lists do not change territory control or the siege schedule. Closing/reopening also refreshes the check time.
 
 ### Clan PVP
 
@@ -431,7 +444,8 @@ For the actual Respawn layout, run npm run dev and append /?clanPvpPreview=30 to
 origin (0–59 elapsed minutes). The query override is disabled in production builds.
 
 Saving a changed participant list writes siegeParticipants/updatedAt in Firebase server
-milliseconds. Ownership or teleport edits leave it untouched. For manual Firebase imports,
+milliseconds. Use Update in Admin → Holdings to confirm unchanged participant lists and refresh only
+that timestamp. Ownership or teleport edits leave it untouched. For manual Firebase imports,
 set that timestamp with the lists. Older lists without a timestamp show an unknown update time.
 
 ### Weighted loot distribution
@@ -457,7 +471,8 @@ include saved classic and weighted distributions; no DKP balances are changed.
 ADMIN/CO_ADMIN (including legacy CO-ADMIN on the API) can open the Loot Distribution
 Settings, Analytics and History views. Server-side authorization applies to all
 admin routes. History and participation/win analytics filter by official/test scope,
-UTC save date (inclusive), CP and Classic/Weighted mode. A draw detail retains
+UTC draw date (inclusive) and CP. Analytics always combines Classic and Weighted;
+only History can filter by distribution mode. A draw detail retains
 participants, lots, winners and the weighted snapshot with per-lot probabilities
 when available. Analytics count one participation and at most one win per draw;
 voided official draws and removed test draws never count.
@@ -477,3 +492,8 @@ Before deployment verify effective RTDB rules deny client reads/writes throughou
 `loot_history`, including inherited grants. Shared dev and production use the same
 API/data, so test mode is not a separate Firebase project. Deploy backend first;
 do not test official mutations against live data.
+
+
+### Combined clan flags
+
+Clan profiles under `clans/{id}` may include `crestMode: "combined"` and `combinedCrest` (HTTPS URL or PNG/WebP/JPEG data URL, max 100 KiB decoded). Missing mode means legacy separate flags; both sets are retained when switching. The existing roster permission boundary and RTDB live subscriptions remain unchanged. No production migration or rules deployment. Live RTDB field permissions must be verified before real writes.

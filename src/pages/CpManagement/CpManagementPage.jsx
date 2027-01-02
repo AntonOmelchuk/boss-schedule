@@ -1,8 +1,8 @@
 import { Castle, Package, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import ClanBoardSkeleton from "../../components/skeletons/ClanBoardSkeleton";
 import PageBadgeTitle from "../../components/UI/PageBadgeTitle";
-import { PagePending } from "../../components/UI/PageLoading";
 import { PARTY_TYPES_LIST } from "../../constants/partyTypes";
 import { ROLES } from "../../constants/roles";
 import useTranslation from "../../hooks/useTranslation";
@@ -82,6 +82,8 @@ const CpManagementPage = () => {
         name: clan.name || id,
         crest: clan.crest || null,
         allyCrest: clan.allyCrest || null,
+        combinedCrest: clan.combinedCrest || null,
+        crestMode: clan.crestMode || null,
         cps: [],
       };
     });
@@ -177,9 +179,13 @@ const CpManagementPage = () => {
     if (confirm(t.cps.deleteClanConfirm)) deleteClan(clanId);
   };
 
-  // TODO: change to Skeleton
   if (isLoading) {
-    return <PagePending />;
+    return (
+      <div className="space-y-5 py-4">
+        <PageBadgeTitle badgeText={t.cps.badge} title={t.cps.pageTitle} bgColor="bg-red-600" />
+        <ClanBoardSkeleton label={t.loading} />
+      </div>
+    );
   }
 
   if (error)
@@ -218,6 +224,8 @@ const CpManagementPage = () => {
             id,
             allyCrest,
             crest,
+            combinedCrest,
+            crestMode,
             name,
             cps,
             playersCount,
@@ -225,7 +233,6 @@ const CpManagementPage = () => {
           } = column;
 
           const isUnassigned = id === UNASSIGNED_KEY;
-          const hasCrests = Boolean(allyCrest || crest);
 
           return (
             <div
@@ -242,17 +249,11 @@ const CpManagementPage = () => {
               {/* Column Header Main */}
               <div className="flex flex-col items-start gap-2 border-b border-slate-800/80 pb-2 px-1">
                 <div className="flex items-center gap-2 min-w-0">
-                  {hasCrests ? (
-                    <ClanCrest allyCrest={allyCrest} crest={crest} />
-                  ) : (
-                    <span className="text-sm shrink-0">
-                      {isUnassigned ? (
-                        <Package size="1em" />
-                      ) : (
-                        <Castle size="1em" />
-                      )}
-                    </span>
-                  )}
+                  <ClanCrest allyCrest={allyCrest} crest={crest}
+                    combinedCrest={combinedCrest} crestMode={crestMode}
+                    fallback={<span className="text-sm shrink-0">
+                      {isUnassigned ? <Package size="1em" /> : <Castle size="1em" />}
+                    </span>} />
                   <h3 className="font-bold text-sm min-[1800px]:text-base text-white break-words">
                     {clansMap[id]?.displayName || name}
                   </h3>

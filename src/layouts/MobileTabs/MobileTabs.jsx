@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import FeatureAnnouncement from "../../components/FeatureAnnouncement/FeatureAnnouncement";
+import ContentCountBadge from "../../components/UI/ContentCountBadge";
 import { NAV_CONFIG, NAV_ITEMS } from "../../constants/routes";
 import useTranslation from "../../hooks/useTranslation";
+import { badgeForNav } from "../../utils/contentBadges";
 
-const MobileTabs = ({ announcement, onDismiss }) => {
+const MobileTabs = ({ announcement, onDismiss, badgeCounts = {} }) => {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const isStatsRoute = pathname === "/statistics";
 
@@ -112,14 +114,18 @@ const MobileTabs = ({ announcement, onDismiss }) => {
                 transition-transform duration-200 active:scale-110
                 ${highlighted ? "feature-announcement-highlight" : ""}`}
             >
-              <span
-                className={`transition-all duration-200 ${
-                  isActive
-                    ? `scale-110 ${mobileActiveClass}`
-                    : opaqueTabs ? "text-slate-400" : "text-slate-500 opacity-50"
-                }`}
-              >
-                {IconComponent && <IconComponent size={20} />}
+              <span className="relative isolate flex h-6 w-10 items-center justify-center">
+                <span
+                  className={`block transition-all duration-200 ${
+                    isActive
+                      ? `scale-110 ${mobileActiveClass}`
+                      : opaqueTabs ? "text-slate-400" : "text-slate-500 opacity-50"
+                  }`}
+                >
+                  {IconComponent && <IconComponent size={20} />}
+                </span>
+                <ContentCountBadge count={badgeForNav(id, badgeCounts)} language={language}
+                  className="absolute right-0 top-0 z-10 translate-x-1/4 -translate-y-1/4" />
               </span>
               <span
                 className={`text-[11px] max-[375px]:text-[10px] font-bold tracking-tight whitespace-nowrap

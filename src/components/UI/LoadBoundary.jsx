@@ -1,5 +1,6 @@
 import { Component, Suspense } from "react";
 
+import { reportDiagnostic } from "../../services/diagnosticReporter";
 import Error from "../Error/Error";
 import { PagePending } from "./PageLoading";
 
@@ -10,6 +11,10 @@ export default class LoadBoundary extends Component {
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch() {
+    reportDiagnostic("render_error");
   }
 
   render() {

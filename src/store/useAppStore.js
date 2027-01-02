@@ -9,7 +9,7 @@ import {
 
 const useAppStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       // Initial state
       language: LANGUAGES.EN,
       timeFilter: TIME_FILTERS.AllTime,
@@ -22,6 +22,7 @@ const useAppStore = create(
       },
       events: [], // data from Firebase
       clanPvp: null,
+      hasRespawnSnapshot: false,
 
       selectedCPs: {},
 
@@ -35,13 +36,14 @@ const useAppStore = create(
       epicData: null,
 
       defaultLeadTime: 30, // Default lead time in minutes (for settings slider)
+      pushSyncPending: false,
       pushAlerts: {}, // Structure: { "zaken": { leadTimeMinutes: 30 } }
       primeTime: { from: "07:00", to: "23:00" },
       // Actions
       setPrimeTime: (primeTime) => set({ primeTime }),
       setLanguage: (lang) => set({ language: lang }),
       setIsRespawnLoading: (value) => set({ isRespawnLoading: value }),
-      setEvents: (events, clanPvp = {}) => set({ events, clanPvp, isRespawnLoading: false }),
+      setEvents: (events, clanPvp = {}) => set({ events, clanPvp, isRespawnLoading: false, hasRespawnSnapshot: true }),
       setTimeFilter: (timeFilter) => set({ timeFilter }),
       setSelectedCPs: (selectedCPs) => set({ selectedCPs }),
 
@@ -49,70 +51,8 @@ const useAppStore = create(
       setDefaultLeadTime: (minutes) =>
         set({ defaultLeadTime: Number(minutes) }),
 
-      /**
-       * Toggles push alert for a specific event with limit check (max 5)
-       * @returns {boolean} true if alert was toggled, false if limit was reached
-       */
-      togglePushAlert: (eventId, customLeadTime) => {
-        const { pushAlerts, defaultLeadTime } = get();
-        const leadTimeMinutes = customLeadTime || defaultLeadTime;
-
-        // If alert already active -> remove it
-        if (pushAlerts[eventId]) {
-          const updatedAlerts = { ...pushAlerts };
-          delete updatedAlerts[eventId];
-          set({ pushAlerts: updatedAlerts });
-          return true;
-        }
-
-        // Check limit (max 5 active alerts)
-        if (Object.keys(pushAlerts).length >= 5) {
-          return false; // Limit reached
-        }
-
-        // Add new alert
-        set({
-          pushAlerts: {
-            ...pushAlerts,
-            [eventId]: { leadTimeMinutes },
-          },
-        });
-        return true;
-      },
-
-      removePushAlert: (eventId) =>
-        set((state) => {
-          const updatedAlerts = { ...state.pushAlerts };
-          delete updatedAlerts[eventId];
-          return { pushAlerts: updatedAlerts };
-        }),
-
-      cleanExpiredAlerts: (activeEventsList) => {
-        const { pushAlerts } = get();
-        const now = Date.now();
-        let hasChanges = false;
-        const updatedAlerts = { ...pushAlerts };
-
-        // Map with actual future events { [eventId]: timestamp }
-        const activeEventsMap = new Map(
-          activeEventsList.map((e) => [e.id, e.ts]),
-        );
-
-        Object.keys(updatedAlerts).forEach((eventId) => {
-          if (eventId === "clan-pvp") return; // Recurring schedule is calculated outside Firebase events.
-          const eventTs = activeEventsMap.get(eventId);
-
-          // If there is not event among active || respawn time left
-          if (!eventTs || eventTs <= now) {
-            delete updatedAlerts[eventId];
-            hasChanges = true;
-          }
-        });
-
-        if (hasChanges) {
-          set({ pushAlerts: updatedAlerts });
-        }
-      },
+      setPushAlerts: (pushAlerts) => set({ pushAlerts }),
+      setPushSyncPending: (pushSyncPending) => set({ pushSyncPending }),
 
       // Event filter
       toggleFilter: (key) =>
@@ -153,3 +93,4 @@ const useAppStore = create(
 );
 
 export default useAppStore;
+

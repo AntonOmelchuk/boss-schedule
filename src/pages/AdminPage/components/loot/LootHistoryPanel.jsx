@@ -12,12 +12,13 @@ const initialFilters = () => ({ scope: isSharedDev ? "test" : "official", mode: 
 const inputStyle = "w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200";
 const pageSize = 25;
 
-const LootHistoryPanel = ({ view }) => {
+const LootHistoryPanel = ({ view, initialOfficial = false }) => {
   const { t } = useTranslation();
   const l = t.admin.lootHistory;
   const uid = useAuthStore((state) => state.user?.discord_id);
-  const [draft, setDraft] = useState(initialFilters);
-  const [filters, setFilters] = useState(initialFilters);
+  const startFilters = () => ({ ...initialFilters(), ...(initialOfficial ? { scope: "official" } : {}) });
+  const [draft, setDraft] = useState(startFilters);
+  const [filters, setFilters] = useState(startFilters);
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(false);
@@ -29,7 +30,7 @@ const LootHistoryPanel = ({ view }) => {
     const controller = new AbortController();
     setResult(null);
     setError(false);
-    fetchLootHistory(uid, filters, offset, controller.signal)
+    fetchLootHistory(uid, filters, offset, controller.signal, view)
       .then((value) => {
         if (controller.signal.aborted) return;
         if (offset && !value.records.length) {
@@ -38,7 +39,7 @@ const LootHistoryPanel = ({ view }) => {
       })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, [uid, filters, offset, revision]);
+  }, [uid, filters, offset, revision, view]);
 
   const apply = (event) => {
     event.preventDefault();
@@ -77,13 +78,14 @@ const LootHistoryPanel = ({ view }) => {
           </button>
         ))}
       </div>
-      <form className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5" onSubmit={apply}>
+      <form className={`grid grid-cols-2 gap-2 sm:grid-cols-3
+        ${view === "analytics" ? "xl:grid-cols-4" : "xl:grid-cols-5"}`} onSubmit={apply}>
         <label className="col-span-2 text-xs text-slate-400 sm:col-span-1">
           {l.cp}
           <input className={inputStyle} maxLength={128} value={draft.cp}
             onChange={(event) => update("cp", event.target.value)} />
         </label>
-        <label className="text-xs text-slate-400">
+        {view === "history" && <label className="text-xs text-slate-400">
           {l.mode}
           <NativeSelect className={inputStyle} wrapperClassName="w-full" value={draft.mode}
             onChange={(event) => update("mode", event.target.value)}>
@@ -91,7 +93,7 @@ const LootHistoryPanel = ({ view }) => {
             <option value="classic">{t.loot.classicMode}</option>
             <option value="weighted">{t.loot.weightedMode}</option>
           </NativeSelect>
-        </label>
+        </label>}
         <label className="min-w-0 text-xs text-slate-400">
           {l.from}
           <input type="date" className={inputStyle} value={draft.start} max={draft.end || undefined}
@@ -167,8 +169,11 @@ const LootHistoryPanel = ({ view }) => {
                     onClick={() => setExpanded((old) => old === record.id ? null : record.id)}
                     className="flex w-full flex-wrap items-center justify-between gap-2 cursor-pointer text-left">
                     <div className="min-w-0 space-y-1">
-                      <p className="font-bold text-slate-100">{new Date(record.saved_at).toLocaleString()}</p>
+                      <p className="font-bold text-slate-100">
+                        {record.manual ? record.manual.draw_date : new Date(record.saved_at).toLocaleString()}
+                      </p>
                       <p className="text-xs text-slate-400">
+                        {record.manual && <span className="text-amber-300">{l.manual.label} · </span>}
                         {record.mode === "weighted" ? t.loot.weightedMode : t.loot.classicMode} ·
                         {" "}{record.participants} {l.participants} · {record.lots} {l.lots}
                       </p>

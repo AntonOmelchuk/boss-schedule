@@ -178,7 +178,7 @@ const RespawnModule = () => {
               <button
                 type="button"
                 onClick={handleSaveBatch}
-                disabled={isSaving}
+                disabled={isSaving || isOcrProcessing}
                 className="mt-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl
                   text-xs transition cursor-pointer"
               >
@@ -234,7 +234,7 @@ const RespawnModule = () => {
           <button
             type="button"
             onClick={handleSaveSingle}
-            disabled={isSaving || !selectedKey || !calculatedSeconds}
+            disabled={isSaving || isOcrProcessing || !selectedKey || !calculatedSeconds}
             className={cn(
               "mt-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400",
               "text-slate-950 font-black py-3 rounded-xl shadow-lg transition cursor-pointer active:scale-98",

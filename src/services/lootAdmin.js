@@ -1,6 +1,7 @@
 import { getAuth } from "firebase/auth";
 
 import { BASE_URL } from "../constants/general";
+import { buildLootHistoryQuery } from "../utils/lootHistory";
 import { getDiscordSession } from "./discordSession";
 
 async function request(path, uid, options = {}) {
@@ -13,15 +14,16 @@ async function request(path, uid, options = {}) {
     ...options,
     headers: { Authorization: "Bearer " + session.token, "Content-Type": "application/json" },
   });
-  if (!response.ok) throw new Error("Loot administration request failed");
+  if (!response.ok) {
+    const error = new Error("Loot administration request failed");
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
-export function fetchLootHistory(uid, filters, offset, signal) {
-  const query = new URLSearchParams({ scope: filters.scope, mode: filters.mode, offset });
-  for (const key of ["cp", "start", "end"]) {
-    if (filters[key]) query.set(key, filters[key]);
-  }
+export function fetchLootHistory(uid, filters, offset, signal, view = "history") {
+  const query = buildLootHistoryQuery(filters, offset, view);
   return request("history?" + query, uid, { signal });
 }
 
@@ -37,4 +39,9 @@ export function voidLootRecord(uid, id, reason) {
   return request(`history/${encodeURIComponent(id)}/void`, uid, {
     method: "POST", body: JSON.stringify({ reason }),
   });
+}
+
+
+export function saveManualLoot(uid, payload) {
+  return request("history/manual", uid, { method: "POST", body: JSON.stringify(payload) });
 }

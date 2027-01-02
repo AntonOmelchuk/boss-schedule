@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { canManageLoot, canSaveLoot, ROLES } from "../src/constants/roles.js";
-import { createLootDraw, indexLootStats } from "../src/utils/lootHistory.js";
+import { buildLootHistoryQuery, createLootDraw, indexLootStats } from "../src/utils/lootHistory.js";
 import { persistedLoot } from "../src/utils/lootParties.js";
 
 const parties = [{ id: "cp:alpha", name: "Alpha" }, { id: "cp:beta", name: "Beta" }];
@@ -54,4 +54,17 @@ test("test and administration access is limited to admins", () => {
       [ROLES.ADMIN, ROLES.CO_ADMIN].includes(role));
   }
   assert.equal(canManageLoot({ isAuthenticated: false, user: { role: ROLES.ADMIN } }), false);
+});
+
+
+test("analytics combines Classic and DKP regardless of mode while preserving scope and date filters", () => {
+  for (const scope of ["official", "test"]) {
+    for (const mode of ["classic", "weighted", "all"]) {
+      const filters = { scope, mode, cp: "Alpha", start: "2026-12-01", end: "2026-12-30" };
+      assert.deepEqual(Object.fromEntries(buildLootHistoryQuery(filters, 0, "analytics")), {
+        scope, mode: "all", offset: "0", cp: "Alpha", start: "2026-12-01", end: "2026-12-30",
+      });
+      assert.equal(buildLootHistoryQuery(filters, 25, "history").get("mode"), mode);
+    }
+  }
 });

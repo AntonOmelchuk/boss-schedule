@@ -3,6 +3,7 @@ const Tab = ({
   isActive,
   title,
   Icon,
+  badge,
   className = "",
   activeClassName = "bg-indigo-600 text-white shadow",
   inactiveClassName = "text-slate-400 hover:text-slate-200",
@@ -14,8 +15,9 @@ const Tab = ({
         isActive ? activeClassName : inactiveClassName
       } ${className}`}
     >
-      {Icon && <Icon />}
+      {Icon && <Icon className="shrink-0" />}
       {title && <span className="capitalize">{title}</span>}
+      {badge}
     </button>
   );
 };
